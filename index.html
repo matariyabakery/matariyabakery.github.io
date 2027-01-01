@@ -1095,6 +1095,53 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 .manualMode .top{padding:15px 0}
 #ledger .sourceTag{display:block;color:#8b304c;font-size:.75rem;font-weight:600}
 @media print{#manualBar{display:none!important}}
+</style><style>
+@media screen {
+ body.staffView:has(#deskList) .head{min-height:44px;padding-block:2px}
+ body.staffView:has(#deskList) .logo img{width:29px;height:29px}
+ body.staffView:has(#deskList) .logo span{font-size:1.12rem}
+ body.staffView .staffTop{margin:5px 0;gap:4px 9px}
+ body.staffView .staffTitleBox{flex-direction:row;align-items:center;gap:6px}
+ body.staffView .staffTop h1{font-size:1.08rem}
+ body.staffView .staffTop p{font-size:12px;line-height:1.3}
+ body.staffView .monitor>.deskBar{gap:5px}
+ body.staffView #reloadDesk{flex:0 0 44px;width:44px;padding:0;min-height:44px}
+ body.staffView .monthBar{margin:4px 0;gap:3px 9px}
+ body.staffView #ledger thead th{padding-block:5px;font-size:.81rem;line-height:1.4}
+}
+@media screen and (min-width:741px){
+ body.staffView:has(#deskList) :is(#exit,#privacy),body.staffView .quickDesk button,body.staffView #openBrief,body.staffView .monitor>.deskBar :is(button,select,#staffFind),body.staffView .monthControls :is(button,select){min-height:34px;height:34px;box-sizing:border-box;padding:3px 8px;line-height:1.25;border-radius:8px;font-size:14px}
+ body.staffView .quickDesk{width:auto;gap:4px}
+ body.staffView .quickDesk button{padding-inline:6px;gap:3px}
+ body.staffView .quickDesk b{padding:1px 4px}
+ body.staffView .monitor>.deskBar #staffFind{padding-left:32px}
+ body.staffView .deskSearch svg{left:9px;width:16px}
+ body.staffView .deskSearch{flex:1 1 220px;max-width:290px}
+ body.staffView .monitor>.deskBar :is(button,select){flex:0 0 auto;white-space:nowrap}
+ body.staffView .monitor>.deskBar #reloadDesk{flex:0 0 36px;width:36px;padding:0;min-height:34px}
+ body.staffView .pickupSort span{font-size:13px}
+ body.staffView .monthControls button{width:32px;font-size:18px}
+}
+@media screen and (max-width:890px){
+ body.staffView .staffTop p{display:none}
+ body.staffView .quickDesk{margin-left:auto}
+}
+@media screen and (max-width:740px){
+ body.staffView .staffTitleBox{width:100%;justify-content:space-between}
+ body.staffView .quickDesk{width:100%}
+ body.staffView .quickDesk button{flex:1;min-height:44px}
+ body.staffView .deskSearch{flex:1 1 165px}
+ body.staffView .monitor>.deskBar #filterDesk{width:108px;flex:0 0 108px;padding-inline:4px}
+ body.staffView .monitor>.deskBar .pickupSort{flex:1 1 132px}
+ body.staffView .monitor>.deskBar :is(button,#addManual){min-height:44px;padding:3px 5px;font-size:14px;white-space:nowrap}
+ body.staffView .monitor>.deskBar #addManual{flex:0 0 auto}
+ body.staffView .pickupSort button{flex:1}
+ body.staffView .pickupSort span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #reloadDesk[aria-busy="true"] svg{animation:deskSpin 1s linear infinite}
+ @keyframes deskSpin{to{transform:rotate(360deg)}}
+}
 </style></head>
 <body>
 <header>
@@ -1885,12 +1932,12 @@ function safeCake(x){
 function workspace(role,auth,rows){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button></div><p class="small">電話番号の表示と、お渡し済み以外の変更にはパスコードが必要です。<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
+ content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button></div><p class="small">電話番号の表示・お渡し済み以外の変更は要認証<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${[['today','本日'],['tomorrow','明日'],['pending','未承認'],['trash','ゴミ箱']].map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
- <button class="primary" type="button" id="addManual">＋ 手動予約</button><button class="white" id="reloadDesk">↻ リロード</button></div>
+ <button class="primary" type="button" id="addManual">＋ 手動予約</button><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></div>
  <p id="trashNotice" class="small" hidden>ゴミ箱の予約は集計対象外です。削除から60日後に自動で完全削除されます。「詳細」から復元できます。</p><div class="monthBar" aria-label="月別集計">
  <div id="monthSummary" class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
@@ -2154,8 +2201,8 @@ function workspace(role,auth,rows){
  };
  filter.onchange=()=>{previousView=null;paint()};$('reloadDesk').onclick=async function(){
  if(busy||gate.open)return;
- this.disabled=true;this.textContent='読込中…';
- try{await refresh()}finally{this.disabled=false;this.textContent='↻ リロード'}
+ this.disabled=true;this.setAttribute('aria-busy','true');
+ try{await refresh()}finally{this.disabled=false;this.setAttribute('aria-busy','false')}
  };
  function finishManual(force=false){
  if(!manual)return;
