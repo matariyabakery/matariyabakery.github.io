@@ -994,7 +994,13 @@ body:has(#checkOrder:checked){overflow:hidden}
  #ledger .lineRow td:last-child{grid-column:3;grid-row:1 / 3;padding:0}
  #ledger .testlabel{display:inline}
 }
-</style><style>#access [hidden]{display:none!important}</style></head>
+</style><style>#access [hidden]{display:none!important}</style><style>
+.mbReload,#ledgerReload,#reloadDesk{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#902e49;border:1px solid #d7b1bb;border-radius:10px;background:#fff;min-height:44px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.mbReload{margin-left:12px;vertical-align:middle}
+.mbReload:hover,#reloadDesk:hover{background:#fff1f4}
+#reloadDesk:disabled{color:#74344a;background:#f9eaee}
+@media print{.mbReload{display:none!important}}
+</style></head>
 <body>
 <header>
  <div class="wrap head">
@@ -1011,7 +1017,7 @@ body:has(#checkOrder:checked){overflow:hidden}
  </div>
 </header>
 <main class="wrap" id="customer"><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
- <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a></div>
+ <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage">↻ リロード</button></div>
  <nav id="steps" aria-label="予約の手順"></nav>
  </div>
  <form id="checkTicket" hidden autocomplete="off">
@@ -1462,6 +1468,12 @@ async function desk(p){
  const out=await r.json();if(typeof out==='string')throw Error(deskErrors[out]||'再度お試しください。');return out
  }finally{clearTimeout(timer)}
 }
+$('reloadPage').onclick=()=>{
+ if(sending)return;
+ if(state.step===3){if(!confirm('受付番号と確認コードの控えが消えます。保存してからリロードしてください。続けますか？'))return}
+ else if((state.items.length||state.day||state.name||state.tel||state.notes||$('ticketDigits').value)&&!confirm('選択した商品や入力内容を消してページを読み直しますか？'))return;
+ location.reload();
+};
 let ticketData=null;
 const ticketStates={pending:'店舗確認待ちです。まだ予約は確定していません。',confirmed:'ご予約が確定しました。',done:'お渡し済みです。',cancelled:'キャンセル済みです。',declined:'今回はお受けできません。'};
 const digits=$('ticketDigits'),answer=$('checkResult');
@@ -1823,6 +1835,7 @@ function signIn(role) {
  <button type="button" id="startOver" class="text full" hidden>パスコード入力に戻る</button>
  <button type="button" id="replaceKey" class="text full" hidden>端末を再登録する</button>
  <button type="button" id="roles" class="text full">予約ページに戻る</button>
+ <button type="button" class="mbReload" id="reloadLogin">↻ リロード</button>
  </form></section>`;
  const form=$('access'), pw=$('pw'), enter=$('enter'), error=$('err'), toggle=$('reveal'),fileBtn=$('readKey'),replace=$('replaceKey'),back=$('startOver');
  function screen(reg){
@@ -1838,6 +1851,7 @@ function signIn(role) {
   fileBtn.disabled=back.disabled=false;error.textContent='';pw.focus();
  }
  screen(false);
+ $('reloadLogin').onclick=()=>{if(enter.disabled)return;if(!(pw.value||pendingPin)||confirm('入力を消してログイン画面を読み直しますか？'))location.reload()};
  $('roles').onclick=()=>{pendingPin='';home(role)};
  back.onclick=()=>{pendingPin='';screen(false)};
  replace.onclick=()=>{code='';screen(false)};
@@ -1910,7 +1924,7 @@ function workspace(role,data,auth,rows,deviceKey){
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
  content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'スタッフモード　確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
  <div class="monitor"><div class="deskBar"><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
- <button class="white" id="reloadDesk">更新</button><button id="forgetDesk" class="text" ${role==='owner'?'hidden style="display:none"':''}>端末登録を解除</button></div>
+ <button class="white" id="reloadDesk">↻ リロード</button><button id="forgetDesk" class="text" ${role==='owner'?'hidden style="display:none"':''}>端末登録を解除</button></div>
  <p id="reportDesk" role="status" class="small"></p><div id="deskList"></div></div>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
  <h2 id="onceTitle"></h2><p id="onceInfo"></p><label class="field">店主パスコード<input id="oncePin" type="password" inputmode="numeric" required maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label><p class="small">今回の操作だけ許可します。お客様への自動通知はありません。</p><div id="onceError" role="alert" class="danger"></div><div class="deskBar"><button id="onceCancel" type="button" class="white">戻る</button><button class="primary" type="submit" id="onceOK">実行する</button></div></form></dialog>
@@ -2019,7 +2033,11 @@ const limited=role==='owner';
  const del=to==='delete',o=r.order;
  if(confirm('受付 #'+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
  };
- filter.onchange=paint;$('reloadDesk').onclick=()=>refresh();
+ filter.onchange=paint;$('reloadDesk').onclick=async function(){
+ if(busy||gate.open)return;
+ this.disabled=true;this.textContent='読込中…';
+ try{await refresh()}finally{this.disabled=false;this.textContent='↻ リロード'}
+ };
  $('forgetDesk').onclick=()=>{if(confirm('この端末で次回から登録キーの再入力が必要になります。解除しますか？')){if(!limited)forgetDevice()}};
  paint();$('heading').focus();window.scrollTo(0,0);
  function tick(){if(document.hidden)hidePhone();if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
