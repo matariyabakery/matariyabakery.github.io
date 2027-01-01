@@ -1322,11 +1322,13 @@ body.staffView .head:has(#heading) #privacy{display:none}
 @keyframes mbNewRequest{50%{background:#942543;color:#fff;box-shadow:0 0 0 3px #f7b34b}}
 @media(prefers-reduced-motion:no-preference){#quick_pending #quickCount_pending.newRequest{animation:mbNewRequest .8s ease-in-out 6}}
 @media(max-width:420px){body.staffView .monitor>.deskBar .deskTools{width:100%;justify-content:flex-end;gap:4px;flex-wrap:wrap}body.staffView .monitor>.deskBar .deskTools :is(#deskChime,button.langSwitch){padding-inline:5px;font-size:13px}body.staffView .monitor>.deskBar .deskTools #deskChime{margin-right:auto}}
-#bookingArrival{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:fit-content;max-width:calc(100vw - 24px);height:fit-content;padding:20px clamp(14px,4vw,34px);border:1px solid #d6a8b4;border-radius:18px;background:#fffaf7;color:#862943;box-shadow:0 10px 40px #42132138,0 2px 8px #42132114;pointer-events:none;user-select:none;z-index:2147483647;text-align:center;font-size:clamp(17px,4.6vw,23px);line-height:1.45;font-weight:700;overflow:visible}
+#bookingArrival{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:fit-content;max-width:calc(100vw - 24px);height:fit-content;padding:24px clamp(14px,4vw,34px);border:1px solid #d6a8b4;border-radius:18px;background:#fffaf7;color:#862943;box-shadow:0 10px 40px #42132138,0 2px 8px #42132114;pointer-events:auto;user-select:none;z-index:2147483647;text-align:center;font-size:clamp(17px,4.6vw,23px);line-height:1.45;font-weight:700;overflow:visible;padding-top:26px}
 #bookingArrival::backdrop{pointer-events:none;background:transparent}
+#bookingArrival .arrivalClose{pointer-events:auto;position:absolute;top:2px;right:2px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:none;border-radius:50%;background:transparent;color:#862943;font:500 28px/1 system-ui;cursor:pointer}
+#bookingArrival .arrivalClose:hover,#bookingArrival .arrivalClose:focus-visible{background:#fae9ee;outline:2px solid #a3405d;outline-offset:-4px}
 #bookingArrival svg{display:block;margin:0 auto 8px;color:#9c3550}
-@keyframes mbArrival{0%{opacity:0;transform:scale(.86) translateY(10px)}7%{opacity:1;transform:scale(1.035)}11%,89%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-5px)}}
-@media(prefers-reduced-motion:no-preference){#bookingArrival{animation:mbArrival 3.5s ease-out both}}
+@keyframes mbArrival{0%{opacity:0;transform:scale(.86) translateY(10px)}1.2%{opacity:1;transform:scale(1.035)}2%,98%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:no-preference){#bookingArrival{animation:mbArrival 20s ease-out both}}
 @media print{#bookingArrival{display:none!important}}
 </style></head>
 <body>
@@ -2404,16 +2406,21 @@ function setupChimes(role,initial){
  }
  box.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 20q2 3 4 0M12 1v2"/></svg>';
  box.append(count===1?t('新規予約が入りました。','New booking received.'):t('新規予約が'+count+'件入りました。',count+' new bookings received.'));
- arrival=box;arrivalTimer=setTimeout(hideArrival,3500);
+ const closeButton=document.createElement('button');
+ closeButton.type='button';closeButton.className='arrivalClose';closeButton.textContent='×';
+ closeButton.setAttribute('aria-label',t('新規予約の通知を閉じる','Dismiss new booking notification'));
+ closeButton.onclick=hideArrival;box.append(closeButton);
+ arrival=box;arrivalTimer=setTimeout(hideArrival,20000);
  }
- function clear(){hideArrival();clearTimeout(timeout);badge.classList.remove('newRequest')}
+ function clearBadge(){clearTimeout(timeout);badge.classList.remove('newRequest')}
+ function clear(){hideArrival();clearBadge()}
  function update(rows){
  const fresh=rows.filter(r=>!seen.has(String(r.num))&&!r.trashed_at&&r.status==='pending'&&!/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.test(r.order.notes||''));
  if(disposed||document.hidden||manual)return;
  for(const r of rows)seen.add(String(r.num));
  if(!rows.some(r=>!r.trashed_at&&r.status==='pending'))clear();
  if(!fresh.length)return;
- clear();void badge.offsetWidth;badge.classList.add('newRequest');timeout=setTimeout(clear,4800);
+ clear();void badge.offsetWidth;badge.classList.add('newRequest');timeout=setTimeout(clearBadge,4800);
  showArrival(fresh.length);
  if(choice!=='off')play(choice);
  }
