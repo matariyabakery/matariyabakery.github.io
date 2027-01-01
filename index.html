@@ -1009,7 +1009,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 .deskBar .pickupSort button[aria-pressed="true"]{background:#91334d;color:white;border-color:#91334d}
 .pickupSort button:focus-visible{outline:2px solid #753348;outline-offset:2px}
 @media(min-width:760px){.staffTop h1{white-space:nowrap}}
-@media(max-width:600px){.pickupSort{order:5;flex:1 0 100%}.pickupSort button{flex:1}.deskSearch{flex:1 0 100%}}
+@media(max-width:600px){.pickupSort{flex:1 0 210px}#addManual,#reloadDesk{flex:1 0 42%;white-space:nowrap}.pickupSort button{flex:1}.deskSearch{flex:1 0 100%}}
 </style><style>
 body.staffView .head{min-height:56px;padding-block:4px}
 body.staffView .logo{gap:7px}
@@ -1890,7 +1890,7 @@ function workspace(role,auth,rows){
  </div></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
- <button class="white" id="reloadDesk">↻ リロード</button><button class="primary" type="button" id="addManual">＋ 手動予約</button></div>
+ <button class="primary" type="button" id="addManual">＋ 手動予約</button><button class="white" id="reloadDesk">↻ リロード</button></div>
  <p id="trashNotice" class="small" hidden>ゴミ箱の予約は集計対象外です。削除から60日後に自動で完全削除されます。「詳細」から復元できます。</p><div class="monthBar" aria-label="月別集計">
  <div id="monthSummary" class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
