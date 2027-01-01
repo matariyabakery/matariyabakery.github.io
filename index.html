@@ -956,6 +956,11 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger th,#ledger .lineRow td{padding:12px 7px;vertical-align:middle}
 #ledger .lineRow{border-top:1px solid #eadbd8;cursor:pointer}
 #ledger .lineRow:is(:hover,:focus-within,.expanded){background:#fff6ef}
+#ledger tr.lineRow.freshBooking{background:#ffefb6 linear-gradient(#c57b0b,#c57b0b) left top/4px 100% no-repeat}
+@keyframes mbFreshBooking{0%,100%{background-color:#ffe596}50%{background-color:#fffbee}}
+@media screen and (prefers-reduced-motion:no-preference){
+ #ledger tr.lineRow.freshBooking{animation:mbFreshBooking 2.5s ease-in-out 12;animation-delay:var(--fresh-delay,0ms)}
+}
 #ledger .who{max-width:10em;overflow-wrap:anywhere}
 #ledger .badge{display:inline-block;font-weight:bold;background:#fff1cc;color:#754906;border-radius:7px;padding:4px 6px;font-size:.82rem}
 #ledger .confirmed{background:#e2f5ec;color:#175642}
@@ -2379,6 +2384,31 @@ async function staffProof(role,code,pin){
 function setupChimes(role,initial){
  const t=calText,button=$('deskChime'),badge=$('quickCount_pending'),pending=$('quick_pending');
  const key='mb.chime.1.'+role,seen=new Set(initial.map(r=>String(r.num)));
+ const ledger=$('deskList'),freshUntil=new Map(),highlightMs=30000;
+ let highlightTimer;
+ function highlightRows(){
+ if(disposed||!freshUntil.size)return;
+ clearTimeout(highlightTimer);
+ const now=Date.now();
+ let next=Infinity;
+ for(const row of ledger.querySelectorAll('tr.lineRow[data-open]')){
+ const until=freshUntil.get(row.dataset.open);
+ if(until>now&&row.querySelector('.badge.pending')){
+ if(!row.classList.contains('freshBooking')){
+ row.style.setProperty('--fresh-delay',(until-now-highlightMs)+'ms');
+ row.classList.add('freshBooking');
+ }
+ }else if(row.classList.contains('freshBooking')){
+ row.classList.remove('freshBooking');
+ row.style.removeProperty('--fresh-delay');
+ }
+ }
+ for(const [num,until] of freshUntil){
+ if(until<=now)freshUntil.delete(num);
+ else next=Math.min(next,until);
+ }
+ if(next!==Infinity)highlightTimer=setTimeout(highlightRows,next-now);
+ }
  const tones={
   bell:['やさしいベル','Soft bell',[76,81,83],.22,.86,.086,[[1,1],[2.01,.19],[3.98,.05]]],
   wood:['陽だまりの木琴','Sunny marimba',[72,79,76,84],.145,.39,.115,[[1,1],[3.98,.15],[6.1,.032]]],
@@ -2454,10 +2484,17 @@ function setupChimes(role,initial){
  function update(rows){
  const fresh=rows.filter(r=>!seen.has(String(r.num))&&!r.trashed_at&&r.status==='pending'&&!/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.test(r.order.notes||''));
  if(disposed||document.hidden||manual)return;
- for(const r of rows)seen.add(String(r.num));
+ for(const r of rows){
+ const num=String(r.num);
+ seen.add(num);
+ if(r.trashed_at||r.status!=='pending')freshUntil.delete(num);
+ }
  if(!rows.some(r=>!r.trashed_at&&r.status==='pending'))clear();
  if(!fresh.length)return;
  clear();void badge.offsetWidth;badge.classList.add('newRequest');timeout=setTimeout(clearBadge,4800);
+ const until=Date.now()+highlightMs;
+ for(const r of fresh)freshUntil.set(String(r.num),until);
+ highlightRows();
  showArrival(fresh.length);
  if(choice!=='off')play(choice);
  }
@@ -2484,7 +2521,7 @@ function setupChimes(role,initial){
  document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
  document.addEventListener('visibilitychange',visibility);
  pending.addEventListener('click',clear);draw();
- return {draw,update,dispose(){disposed=true;stop();clear();
+ return {draw,update,highlightRows,dispose(){disposed=true;stop();clear();clearTimeout(highlightTimer);freshUntil.clear();
  document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);
  document.removeEventListener('visibilitychange',visibility);pending.removeEventListener('click',clear);
  if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
@@ -2990,6 +3027,7 @@ if(role==='admin'){
  }).join(''):'<tr><td colspan="10" class="moreCell"><p class="panel">該当する予約はありません。</p></td></tr>')+'</tbody></table>';
  version=signature;
  if(focusedSort)list.querySelector('button[data-desk-sort="'+focusedSort+'"]')?.focus({preventScroll:true});
+ chimes.highlightRows();
  }
  report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+scope.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+' 更新</span>';
  }
