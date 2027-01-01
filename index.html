@@ -1081,6 +1081,11 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 #pickupBrief .briefPending{color:#8b5106;font-weight:600}
 #pickupBrief p{margin:12px 0;font-size:.82rem;line-height:1.55}
 #pickupBrief .primary{width:100%;min-height:44px}
+</style><style>
+.staffTitleBox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#openBrief{display:inline-flex;align-items:center;gap:5px;min-height:40px;border-radius:10px;padding:6px 10px;font-size:.86rem;color:#892d47;background:#fff5f7;border:1px solid #deb6c3;cursor:pointer;white-space:nowrap}
+#openBrief:hover{background:#f9e4ea}
+@media(min-width:821px) and (max-width:930px){.staffTitleBox{flex-direction:column;gap:4px;align-items:flex-start}}
 </style></head>
 <body>
 <header>
@@ -1837,7 +1842,7 @@ function safeCake(x){
 function workspace(role,auth,rows){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">電話番号の表示と、お渡し済み以外の変更にはパスコードが必要です。<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
+ content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button></div><p class="small">電話番号の表示と、お渡し済み以外の変更にはパスコードが必要です。<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${[['today','本日'],['tomorrow','明日'],['pending','未承認'],['trash','ゴミ箱']].map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
@@ -1980,7 +1985,7 @@ function workspace(role,auth,rows){
  }
  $('briefClose').onclick=()=>brief.close();
  for(const [id,key] of [['briefToday','today'],['briefTomorrow','tomorrow']]){
- $(id).onclick=()=>{brief.close();$('quick_'+key).click();$('quick_'+key).focus()};
+ $(id).onclick=()=>{brief.close();if(filter.value!==key)$('quick_'+key).click();else{search.value='';paint()}$('quick_'+key).focus()};
  }
  const quickKeys=['today','tomorrow','pending','trash'];
  const pickupFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -2048,15 +2053,21 @@ function workspace(role,auth,rows){
  }
  report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+scope.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+' 更新</span>';
  }
+ let openAfterRefresh=false;
+ $('openBrief').onclick=()=>{
+ if(brief.open||gate.open||busy)return;
+ openAfterRefresh=true;hidePhone();
+ return refresh();
+ };
  async function refresh(change){
  if(busy||gate.open||!list.isConnected)return;
- busy=true;
+ busy=true;$('openBrief').disabled=true;
  try{
  if(change)await desk({...auth,...change});
  const newer=await desk({...auth,action:'list',includeTrash:true});
- if(list.isConnected){rows=newer;paint()}
+ if(list.isConnected){rows=newer;paint();if(openAfterRefresh&&!brief.open&&!gate.open)brief.showModal()}
  }catch(e){if(list.isConnected&&e.message===deskErrors.expired){home(role);return}report.textContent=e.message+'　更新してください。';if(change&&list.isConnected)alert(report.textContent)}
- finally{busy=false}
+ finally{busy=false;openAfterRefresh=false;if(list.isConnected)$('openBrief').disabled=false}
  }
  search.oninput=paint;
  list.onclick=e=>{
