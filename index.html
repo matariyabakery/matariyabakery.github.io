@@ -5,9 +5,9 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src https://reaiafryaxuhdvuoqezn.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="theme-color" content="#fffaf8">
-<title>ホールケーキのご予約｜Matariya Bakery｜2027年1月・2月 テスト試作</title>
+<title>ホールケーキのご予約｜Matariya Bakery｜2027年1月・2月</title>
 <style>*{box-sizing:border-box}
 :root{--paper:#fffcf9;--ink:#352827;--dim:#745f5b;--red:#9f334c;--pink:#fbeded;--line:#eadfdb;--milk:#fff6f3;--serif:Georgia,"YuMincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;--shadow:0 5px 24px #57262a09}
 html{scroll-padding-top:16px}
@@ -798,10 +798,10 @@ body:has(#checkOrder:checked){overflow:hidden}
 .unit>label:last-child{display:block;margin:8px 0}
 .unit>label:last-child:before{content:"お誕生日プレートの文字（任意・30文字まで）";font-size:.85rem}
 .unit textarea{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;display:block;field-sizing:content;min-height:46px}
-.unit>label:last-child:has(textarea:not(:placeholder-shown)):after{content:"プレート料金は要確認です。表示額には含まれていません。";color:#85511d;display:block;font-size:.82rem}
+.unit>label:last-child:has(textarea:not(:placeholder-shown)):after{content:"プレート無料";color:#85511d;display:block;font-size:.82rem}
 .unit>label:has(.pv-extra:checked):after{content:var(--ask,"");font-size:.76rem;color:#885023}
 #configCart:has(#checkOrder:checked) .unit>label:first-child{display:none!important}
-#configCart:has(#checkOrder:checked) .unit:has(.pv-extra:not(:checked))>small:after{content:"フルーツ増量なし";display:block;color:#704749;margin-top:6px}
+#configCart:has(#checkOrder:checked) .unit:has(.pv-extra:not(:checked))>small:after{content:"フルーツトッピングなし";display:block;color:#704749;margin-top:6px}
 #configCart:has(#checkOrder:checked) .unit>label:last-child:has(textarea:placeholder-shown){display:block!important}
 #configCart:has(#checkOrder:checked) .unit>label:last-child:has(textarea:placeholder-shown):before{content:"プレートなし"}
 #configCart:has(#checkOrder:checked) .unit textarea:placeholder-shown{display:none}
@@ -873,6 +873,8 @@ body:has(#checkOrder:checked){overflow:hidden}
 .day.pendingDay:disabled{background:#f4f2f2;color:#766e6b;opacity:1;cursor:default;text-decoration:none}
 .pendingNote{font-size:14px;text-align:center;color:#674744;line-height:1.65;padding:10px 4px;background:#fff6ec;border-radius:10px;margin:10px 0 0}
 .pendingNote b{color:var(--red)}
+.monitor{max-width:830px;margin:0 auto 36px}.deskBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.deskBar select,.deskBar button{font:inherit;min-height:42px;padding:6px 11px;border-radius:10px}.deskBar select{background:white;border:1px solid #cba7ac;color:var(--red)}.deskBar button:disabled{background:var(--red);color:white}.danger{color:#ab2033}.orderCard{margin:12px 0;padding:17px;overflow-wrap:anywhere}.orderCard summary{font-weight:600;line-height:1.9;cursor:pointer}.orderCard[open] summary{margin-bottom:14px}.monitor .mini{margin:18px 0}.monitor .tag{display:inline-block;background:#fae6eb;color:#932d47;border-radius:12px;padding:0 9px}#reportDesk{margin-top:10px}#deviceEntry[hidden]{display:none}#deviceCode{letter-spacing:normal}
+@media print{.deskBar,#reportDesk,.monitor+details,.monitor:has(.chosenPrint) .orderCard:not(.chosenPrint){display:none!important}}
 </style>
 <link rel="manifest" href="./bakery.webmanifest" crossorigin="use-credentials">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/mb-rose-32.png">
@@ -925,7 +927,7 @@ body:has(#checkOrder:checked){overflow:hidden}
    <img src="./icons/mb-rose-192.png" width="50" height="50" alt="">
    <span>Matariya Bakery</span>
   </div>
-  <div class="righthead"><button type="button" data-act="guide" class="plain" id="guideBtn">ご予約ガイド</button><span class="lock" id="privacy">テストプレビュー</span>
+  <div class="righthead"><button type="button" data-act="guide" class="plain" id="guideBtn">ご予約ガイド</button><span class="lock" id="privacy">店頭受取</span>
   <div id="staffLinks" role="group" aria-label="スタッフログイン">
    <button type="button" id="owner" aria-controls="content">店主用</button>
    <button type="button" id="admin" aria-controls="content">管理者用</button>
@@ -933,7 +935,7 @@ body:has(#checkOrder:checked){overflow:hidden}
   <button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
  </div>
 </header>
-<main class="wrap" id="customer"><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">テスト版｜実際の予約はできません。架空のお名前・電話番号でお試しください。</div>
+<main class="wrap" id="customer"><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗からの確認連絡をもってご予約が確定します。</div>
  <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a></div>
  <nav id="steps" aria-label="予約の手順"></nav>
  </div>
@@ -1043,19 +1045,19 @@ body:has(#checkOrder:checked){overflow:hidden}
  <div class="legend"><span><i class="open"></i>営業日</span><span><i class="check"></i>要確認</span><span><i class="closed"></i>休業日</span></div></div><div class="febPanel"><div class="cal-name"><strong>2027年 2月</strong><i>February</i></div><div class="week"><div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div></div><div class="month"><div></div><button type="button" disabled class="day pendingDay" aria-label="2月1日 未発表">1</button><button type="button" disabled class="day pendingDay" aria-label="2月2日 未発表">2</button><button type="button" disabled class="day pendingDay" aria-label="2月3日 未発表">3</button><button type="button" disabled class="day pendingDay" aria-label="2月4日 未発表">4</button><button type="button" disabled class="day pendingDay" aria-label="2月5日 未発表">5</button><button type="button" disabled class="day pendingDay" aria-label="2月6日 未発表">6</button><button type="button" disabled class="day pendingDay" aria-label="2月7日 未発表">7</button><button type="button" disabled class="day pendingDay" aria-label="2月8日 未発表">8</button><button type="button" disabled class="day pendingDay" aria-label="2月9日 未発表">9</button><button type="button" disabled class="day pendingDay" aria-label="2月10日 未発表">10</button><button type="button" disabled class="day pendingDay" aria-label="2月11日 未発表">11</button><button type="button" disabled class="day pendingDay" aria-label="2月12日 未発表">12</button><button type="button" disabled class="day pendingDay" aria-label="2月13日 未発表">13</button><button type="button" disabled class="day pendingDay" aria-label="2月14日 未発表">14</button><button type="button" disabled class="day pendingDay" aria-label="2月15日 未発表">15</button><button type="button" disabled class="day pendingDay" aria-label="2月16日 未発表">16</button><button type="button" disabled class="day pendingDay" aria-label="2月17日 未発表">17</button><button type="button" disabled class="day pendingDay" aria-label="2月18日 未発表">18</button><button type="button" disabled class="day pendingDay" aria-label="2月19日 未発表">19</button><button type="button" disabled class="day pendingDay" aria-label="2月20日 未発表">20</button><button type="button" disabled class="day pendingDay" aria-label="2月21日 未発表">21</button><button type="button" disabled class="day pendingDay" aria-label="2月22日 未発表">22</button><button type="button" disabled class="day pendingDay" aria-label="2月23日 未発表">23</button><button type="button" disabled class="day pendingDay" aria-label="2月24日 未発表">24</button><button type="button" disabled class="day pendingDay" aria-label="2月25日 未発表">25</button><button type="button" disabled class="day pendingDay" aria-label="2月26日 未発表">26</button><button type="button" disabled class="day pendingDay" aria-label="2月27日 未発表">27</button><button type="button" disabled class="day pendingDay" aria-label="2月28日 未発表">28</button></div><p class="pendingNote"><b>2月の営業予定は未発表です</b><br>発表まで受取日は選べません。</p></div>
  <hr>
 <div class="paperForm" id="configCart"><div class="reviewSheet"><div class="reviewOnly ticketHead"><p>Matariya Bakery</p><h2>オーダー内容の確認</h2><p class="small">2027年1月・店頭受け取り ｜ 未送信</p><label for="checkOrder" class="editOrder">入力に戻る</label></div><h2 class="editOnly">1台ごとの仕上げ</h2><p class="small editOnly">仕上げとメッセージは1台ずつ指定できます。</p>
-<div class="staticSelection"><p class="notPicked">写真からケーキとサイズを選んでください。</p><section class="pvLine line-0-0" style='--base:4200;--set:4200;--cake:"フルーツのデコレーションケーキ";--size:"4号・12cm・3〜4名様用　¥4,200";'><div class="unit config"><label for=size0-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-0-1" style='--base:5500;--set:5500;--cake:"フルーツのデコレーションケーキ";--size:"5号・15cm・5〜6名様用　¥5,500";'><div class="unit config"><label for=size0-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-0-2" style='--base:7800;--set:7800;--cake:"フルーツのデコレーションケーキ";--size:"6号・18cm・7〜8名様用　¥7,800";'><div class="unit config"><label for=size0-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<div class="staticSelection"><p class="notPicked">写真からケーキとサイズを選んでください。</p><section class="pvLine line-0-0" style='--base:4200;--set:4200;--cake:"フルーツのデコレーションケーキ";--size:"4号・12cm・3〜4名様用　¥4,200";'><div class="unit config"><label for=size0-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-0-1" style='--base:5500;--set:5500;--cake:"フルーツのデコレーションケーキ";--size:"5号・15cm・5〜6名様用　¥5,500";'><div class="unit config"><label for=size0-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-0-2" style='--base:7800;--set:7800;--cake:"フルーツのデコレーションケーキ";--size:"6号・18cm・7〜8名様用　¥7,800";'><div class="unit config"><label for=size0-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
 <section class="pvLine line-1-0" style='--base:3300;--set:3300;--cake:"いちごのデコレーションケーキ";--size:"4号・12cm・3〜4名様用　¥3,300（料金要確認）";'><div class="unit config"><label for=size1-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
 <section class="pvLine line-1-1" style='--base:5500;--set:5500;--cake:"いちごのデコレーションケーキ";--size:"5号・15cm・5〜6名様用　¥5,500";'><div class="unit config"><label for=size1-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
 <section class="pvLine line-1-2" style='--base:7800;--set:7800;--cake:"いちごのデコレーションケーキ";--size:"6号・18cm・7〜8名様用　¥7,800";'><div class="unit config"><label for=size1-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-cream>チョコレート生クリーム ＋5%</label><label><input type=checkbox class=pv-sponge>チョコレートスポンジ ＋5%</label><label><input type=checkbox class=pv-sprinkle>スプリンクル ＋5%</label><label>ドリップ<select class=pvDrip><option value=0>なし<option value=1>1色 ＋5%<option value=2>2色 ＋10%</select></label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-2-0" style='--base:4410;--set:5040;--cake:"フルーツドリップケーキ";--size:"4号・12cm・3〜4名様用　¥4,410";--ask:"要確認";'><div class="unit config"><label for=size2-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><input type=checkbox class=pvCombo>チョコ生・2色ドリップ・スプリンクル（¥5,040）</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-2-1" style='--base:6050;--set:6600;--cake:"フルーツドリップケーキ";--size:"5号・15cm・5〜6名様用　¥6,050（料金要確認）";--ask:"要確認";'><div class="unit config"><label for=size2-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><input type=checkbox class=pvCombo>チョコ生・2色ドリップ・スプリンクル（¥6,600）</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-2-2" style='--base:8580;--set:9360;--cake:"フルーツドリップケーキ";--size:"6号・18cm・7〜8名様用　¥8,580（料金要確認）";--ask:"要確認";'><div class="unit config"><label for=size2-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><input type=checkbox class=pvCombo>チョコ生・2色ドリップ・スプリンクル（¥9,360）</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-3-0" style='--base:3500;--set:3500;--cake:"フルーツタルト";--size:"4.5号・14cm・3名様用　¥3,500";--ask:"要確認";'><div class="unit config"><label for=size3-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-3-1" style='--base:4200;--set:4200;--cake:"フルーツタルト";--size:"5.5号・16cm・4名様用　¥4,200";--ask:"要確認";'><div class="unit config"><label for=size3-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-3-2" style='--base:6300;--set:6300;--cake:"フルーツタルト";--size:"6号・18cm・6名様用　¥6,300";--ask:"要確認";'><div class="unit config"><label for=size3-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
-<section class="pvLine line-3-3" style='--base:8400;--set:8400;--cake:"フルーツタルト";--size:"7号・21cm・8名様用　¥8,400";--ask:"要確認";'><div class="unit config"><label for=size3-3 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツ増量 ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-2-0" style='--base:4410;--set:5040;--cake:"フルーツドリップケーキ";--size:"4号・12cm・3〜4名様用　¥4,410";--ask:"要確認";'><div class="unit config"><label for=size2-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><input type=checkbox class=pvCombo>チョコ生・2色ドリップ・スプリンクル（¥5,040）</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-2-1" style='--base:6050;--set:6600;--cake:"フルーツドリップケーキ";--size:"5号・15cm・5〜6名様用　¥6,050（料金要確認）";--ask:"要確認";'><div class="unit config"><label for=size2-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><input type=checkbox class=pvCombo>チョコ生・2色ドリップ・スプリンクル（¥6,600）</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-2-2" style='--base:8580;--set:9360;--cake:"フルーツドリップケーキ";--size:"6号・18cm・7〜8名様用　¥8,580（料金要確認）";--ask:"要確認";'><div class="unit config"><label for=size2-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><input type=checkbox class=pvCombo>チョコ生・2色ドリップ・スプリンクル（¥9,360）</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-3-0" style='--base:3500;--set:3500;--cake:"フルーツタルト";--size:"4.5号・14cm・3名様用　¥3,500";--ask:"要確認";'><div class="unit config"><label for=size3-0 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-3-1" style='--base:4200;--set:4200;--cake:"フルーツタルト";--size:"5.5号・16cm・4名様用　¥4,200";--ask:"要確認";'><div class="unit config"><label for=size3-1 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-3-2" style='--base:6300;--set:6300;--cake:"フルーツタルト";--size:"6号・18cm・6名様用　¥6,300";--ask:"要確認";'><div class="unit config"><label for=size3-2 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
+<section class="pvLine line-3-3" style='--base:8400;--set:8400;--cake:"フルーツタルト";--size:"7号・21cm・8名様用　¥8,400";--ask:"要確認";'><div class="unit config"><label for=size3-3 aria-label="この1台を削除"></label><b></b><small></small><label><input type=checkbox class=pv-extra>フルーツトッピング ＋25%</label><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
 <section class="pvLine line-4-0" style='--base:3500;--set:3500;--cake:"苺のタルト";--size:"4.5号・14cm・3名様用　¥3,500";--ask:"要確認";'><div class="unit config"><label for=size4-0 aria-label="この1台を削除"></label><b></b><small></small><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
 <section class="pvLine line-4-1" style='--base:4200;--set:4200;--cake:"苺のタルト";--size:"5.5号・16cm・4名様用　¥4,200";--ask:"要確認";'><div class="unit config"><label for=size4-1 aria-label="この1台を削除"></label><b></b><small></small><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
 <section class="pvLine line-4-2" style='--base:6300;--set:6300;--cake:"苺のタルト";--size:"6号・18cm・6名様用　¥6,300";--ask:"要確認";'><div class="unit config"><label for=size4-2 aria-label="この1台を削除"></label><b></b><small></small><label><textarea rows=1 maxlength="30" placeholder="例　お誕生日おめでとう" aria-label="プレートの文字"></textarea></label></div></section>
@@ -1119,7 +1121,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 </div></section>
 </main>
 <main class="wrap" id="content" hidden></main>
-<footer class="wrap"><span>Matariya Bakery</span><span>テストの試作です。お店への送信や予約の確定はありません。</span></footer>
+<footer class="wrap"><span>Matariya Bakery</span><span>予約の変更・キャンセルは営業時間内にお電話ください。</span></footer>
 <div id="dock"></div>
 <dialog id="pop" aria-labelledby="dlgTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1183,8 +1185,8 @@ function photo(k){
  return `<div class="photo c${k}" role="img" aria-label="${MENU[k].ja}"><span class="image" style="background-image:var(--pic${i});background-size:${zoom}% auto;background-position:${x}% ${y}%"></span></div>`;
 }
 const base=[[3,9,'1〜2',2800],[4,12,'3〜4',4200],[5,15,'5〜6',5500],[6,18,'7〜8',7800],[7,21,'9〜12',11100],[8,24,'13〜16',16800],[9,27,'17〜20',23000],[10,30,'21〜24',29000]];
-const allowsFruit=k=>MENU[k].ja.startsWith('フルーツ');
-const optData=[['cream','チョコレート生クリーム',5],['sponge','チョコレートスポンジ',5],['sprinkle','スプリンクル',5],['extra','フルーツ増量',25]];
+const allowsFruit=()=>true;
+const optData=[['cream','チョコレート生クリーム',5],['sponge','チョコレートスポンジ',5],['sprinkle','スプリンクル',5],['extra','フルーツトッピング',25]];
 const dripAlt=[5040,6600,9360];
 const categories=['すべて','デコレーション','タルト・パイ','チーズケーキ','チョコレート','その他'];
 const state={items:[],day:0,time:'',step:0,group:0,name:'',tel:'',notes:''};
@@ -1193,11 +1195,11 @@ let edit,editing=-1,toastTimer;
 function quote(it){
  const m=MENU[it.k],sz=it.other?base.find(x=>x[0]===it.other):m.sizes[it.si];
  let [go,cm,people,price]=sz,notes=[],choices=[],pct=0;
- if(it.plate?.trim())notes.push('プレート料金は要確認です。表示額には含まれていません。');
+ if(it.candle)choices.push('サービスキャンドル付き（無料）');
  if(it.other)notes.push('共通表の参考額です。この商品のサイズ対応と料金は要確認です。');
  if(it.k===1&&go===4)notes.push('いちご4号は写真の3,300円を使用。共通表の4,200円と異なるため要確認です。');
  if(it.k===2){
-   if(allowsFruit(it.k)&&it.extra){pct+=25;choices.push('フルーツ増量 ＋25%');notes.push('フルーツ増量の可否と料金は要確認です。')}
+   if(allowsFruit(it.k)&&it.extra){pct+=25;choices.push('フルーツトッピング ＋25%');}
    if(it.combo){price=dripAlt[it.si];choices.push('チョコ生・2色ドリップ・スプリンクル付き')}
    else{
      choices.push('写真のドリップ仕上げ');
@@ -1206,7 +1208,7 @@ function quote(it){
  }else{
    for(const [key,label,x] of optData)if(it[key]&&(key!=='extra'||allowsFruit(it.k))){choices.push(label+' ＋'+x+'%');pct+=x}
    if(it.drip){choices.push('ドリップ'+it.drip+'色 ＋'+(it.drip*5)+'%');pct+=it.drip*5}
-   if(it.k>2&&allowsFruit(it.k)&&it.extra)notes.push('フルーツ追加の可否は要確認です。');
+   
  }
  return {m,go,cm,people,price,amt:Math.round(price*(100+pct)/100),choices,notes};
 }
@@ -1231,12 +1233,12 @@ function moreDialog(){
 }
 function guide(calendar=false){
  const originals=[['営業カレンダー',3],['共通の価格表',-1],['デコレーションケーキ',0],['タルト・パイ・チーズケーキほか',1],['チョコレートケーキほか',2]];
- const priceTable=`<details><summary>共通の価格表</summary><table class="priceTable"><caption>デコレーションケーキの基本料金（税込）</caption><thead><tr><th>号数</th><th>直径</th><th>人数</th><th>価格</th></tr></thead><tbody>${base.map(([go,cm,people,v])=>`<tr><th scope="row">${go}号</th><td>${cm}cm</td><td>${people}名</td><td>${yen(v)}</td></tr>`).join('')}</tbody></table><p>チョコレート生クリーム、チョコレートスポンジ、スプリンクルは各5%増。ドリップは1色ごとに5%増、フルーツ増量は商品名が「フルーツ」で始まるケーキのみ25%増です。商品ごとに選べるサイズや価格が異なります。</p></details>`;
+ const priceTable=`<details><summary>共通の価格表</summary><table class="priceTable"><caption>デコレーションケーキの基本料金（税込）</caption><thead><tr><th>号数</th><th>直径</th><th>人数</th><th>価格</th></tr></thead><tbody>${base.map(([go,cm,people,v])=>`<tr><th scope="row">${go}号</th><td>${cm}cm</td><td>${people}名</td><td>${yen(v)}</td></tr>`).join('')}</tbody></table><p>チョコレート生クリーム、チョコレートスポンジ、スプリンクルは各5%増。ドリップは1色ごとに5%増、フルーツトッピングは商品名が「フルーツ」で始まるケーキのみ25%増です。商品ごとに選べるサイズや価格が異なります。</p></details>`;
  const art=([t,i],j)=>i===-1?priceTable:`<details ${j===0?'open':''}><summary>${t}</summary><img loading="lazy" src="${IMAGES[i]}" alt="${t}の原本"></details>`;
  const explain=`<h3>店頭でのお受け取り</h3><p>通常営業は火〜土曜の12:00〜18:00。予約ホールケーキの受け取りは月〜土曜の10:00〜19:00です。月曜はカレンダーが空欄のため、受け取りの可否をご相談ください。1月11日は祝日です。</p>
  <h3>ご予約の目安</h3><p>お受け取りの2営業日前まで。締切の目安は、1月のカレンダーの○を営業日として計算します。お急ぎの場合は営業時間内にお電話でご相談ください。</p>
  <h3>価格と仕上がり</h3><p>表示は税込みです。果物や仕上げは季節・仕入れにより変わります。商品写真の掲載価格を優先し、共通表との差があるものには注記を付けました。</p>`;
- showPop(calendar?'2027年1月の営業カレンダー':'ご予約ガイド・価格表',`<div class="guideArt">${calendar?'':explain}${calendar?art(originals[0],0):originals.map(art).join('')}${calendar?explain:''}<div class="note">こちらはテストの見本です。店舗の空き状況とは連動していません。</div></div>`,true);
+ showPop(calendar?'2027年1月の営業カレンダー':'ご予約ガイド・価格表',`<div class="guideArt">${calendar?'':explain}${calendar?art(originals[0],0):originals.map(art).join('')}${calendar?explain:''}<div class="note">店舗の空き状況とは連動していません。</div></div>`,true);
 }
 function gallery(){
  const cat=$('categories');
@@ -1287,7 +1289,7 @@ function checkPlate(){
 function lineItem(it,i,editable,review=false){
  const a=quote(it);
  return `<div class="mini">${photo(it.k)}<div><strong class="pieceTag">${i+1}台目</strong><br><b>${a.m.ja}</b><p>${a.go}号（${a.cm}cm）・${a.people}名様用</p>${a.choices.length?'<p>'+a.choices.join('、')+'</p>':''}
- ${!allowsFruit(it.k)||it.extra?'':'<p>フルーツ増量なし</p>'}${plateSummary(it.plate)}
+ ${!allowsFruit(it.k)||it.extra?'':'<p>フルーツトッピングなし</p>'}${plateSummary(it.plate)}
  <p><span class="sum">${yen(a.amt)}</span>${a.notes.length?'　<span style="color:#965523">要確認</span>':''}</p>
  ${review?a.notes.map(n=>msg(n)).join(''):''}
  ${editable?'<div class="links">'+btn('edit:'+i,'変更','text')+btn('delete:'+i,'削除','text del')+'</div>':''}</div></div>`;
@@ -1321,13 +1323,13 @@ function cakeDialog(k,idx=-1){
  const m=MENU[k];
  const sizes=m.sizes.map(([go,cm,p,price],i)=>btn('size:'+i,`<strong>${go}号</strong><span>${cm}cm・${p}名</span><span class="amount">${yen(price)}</span>`,'','aria-pressed="false"')).join('');
  const others=k<2?`<details ${edit.other?'open':''}><summary>その他のサイズを相談する</summary><select class="lineSelect" aria-label="共通表の参考サイズ" id="moreSizes"><option value="0">上のサイズから選ぶ</option>${base.filter(([n])=>n===3||n>=7).map(([n,c,p,v])=>`<option value="${n}" ${n===edit.other?'selected':''}>${n}号・${p}名　${yen(v)}（参考）</option>`).join('')}</select></details>`:'';
- const opts=k===2?`${allowsFruit(k)?`<label class="opt"><input type="checkbox" data-option="extra" ${edit.extra?'checked':''}>フルーツ増量<span>＋25%</span></label>`:''}<label class="opt"><input type="checkbox" data-option="combo" ${edit.combo?'checked':''}>チョコ生・2色ドリップ・スプリンクル付き</label><p class="small">セットの掲載価格は4号 ¥5,040、5号 ¥6,600、6号 ¥9,360です。</p>`:
+ const opts=k===2?`${allowsFruit(k)?`<label class="opt"><input type="checkbox" data-option="extra" ${edit.extra?'checked':''}>フルーツトッピング<span>＋25%</span></label>`:''}<label class="opt"><input type="checkbox" data-option="combo" ${edit.combo?'checked':''}>チョコ生・2色ドリップ・スプリンクル付き</label><p class="small">セットの掲載価格は4号 ¥5,040、5号 ¥6,600、6号 ¥9,360です。</p>`:
  optData.filter(([key])=>key==='extra'?allowsFruit(k):k<=1).map(([key,name,p])=>`<label class="opt"><input type="checkbox" data-option="${key}" ${edit[key]?'checked':''}>${name}<span>＋${p}%</span></label>`).join('')+(k<=1?`<label class="split small">ドリップ<select class="lineSelect" style="width:auto" id="drip">${['なし','1色 ＋5%','2色 ＋10%'].map((t,i)=>`<option value="${i}" ${edit.drip===i?'selected':''}>${t}</option>`).join('')}</select></label>`:'');
  showPop((idx>=0?idx+1:state.items.length+1)+'台目・'+(idx>=0?'変更':'サイズと仕上げ'),`<div class="productLine">${photo(k)}<div><div class="english">${m.en}</div><h3>${m.ja}</h3><p>${m.description}</p></div></div><hr>
  <div class="split"><strong>サイズ</strong><span class="small">1台・税込</span></div><div class="sizeSet ${m.sizes.length===4?'four':''}" id="sizes">${sizes}</div>${others}
 
  <hr>${opts?'<strong>オプション</strong>'+opts:''}
- <label class="field">お誕生日プレートの文字 <span class="small">任意・${plateLimit}文字まで</span><input type="text" id="plate" aria-describedby="plateCount" autocomplete="off" placeholder="例　はるちゃん お誕生日おめでとう" value="${escape(edit.plate)}"><span id="plateCount" role="status" aria-atomic="true"></span></label>
+ <label class="opt"><input type="checkbox" data-option="candle" ${edit.candle?'checked':''}>サービスキャンドル<span>無料</span></label><label class="field">お誕生日プレートの文字（無料） <span class="small">任意・${plateLimit}文字まで</span><input type="text" id="plate" aria-describedby="plateCount" autocomplete="off" placeholder="例　はるちゃん お誕生日おめでとう" value="${escape(edit.plate)}"><span id="plateCount" role="status" aria-atomic="true"></span></label>
  <div id="advice"></div>`,false,`<div aria-live="polite" id="subtotal"></div>${btn('add',idx<0?(state.items.length+1)+'台目を決定':'変更を反映する','primary','id="confirmCake"')}`);
  updateProduct();
 }
@@ -1347,11 +1349,11 @@ function reservationForm(){
  <p class="chosenInfo">受取日　2027年${dateStr(state.day)}</p>
  ${dateNotice(true)}
  <label class="field">受取希望時刻<em>必須</em><select id="time" required><option value="">時刻を選んでください</option>${hours.map(t=>`<option ${t===state.time?'selected':''}>${t}</option>`).join('')}</select><span class="small">10:00〜19:00の間で30分ごとに選べます。</span></label>
- <p class="small" style="margin-top:8px">試作用の架空のお名前と電話番号でお試しください。</p>
- <div class="formgrid"><label class="field">お名前<em>必須</em><input id="name" type="text" autocomplete="off" placeholder="例　予約 はなこ" required value="${escape(state.name)}"></label>
+ <p class="small" style="margin-top:8px">店舗から確認のご連絡をするため、つながる電話番号をご入力ください。</p>
+ <div class="formgrid"><label class="field">お名前<em>必須</em><input id="name" maxlength="80" type="text" autocomplete="off" placeholder="例　予約 はなこ" required value="${escape(state.name)}"></label>
  <label class="field">電話番号<em>必須</em><input id="tel" type="tel" autocomplete="off" inputmode="tel" placeholder="例　000-0000-0000" required value="${escape(state.tel)}"></label></div>
- <label class="field">ご相談・備考 <span class="small">任意</span><textarea id="notes" rows="3" placeholder="ご希望の仕上げや、受取時間のご相談など">${escape(state.notes)}</textarea></label>
- <p class="safety">入力内容はお店に送信されません。</p>
+ <label class="field">ご相談・備考 <span class="small">任意</span><textarea id="notes" maxlength="500" rows="3" placeholder="ご希望の仕上げや、受取時間のご相談など">${escape(state.notes)}</textarea></label>
+ <p class="safety">お名前・電話番号・ご注文内容は、予約管理とご連絡のために保存し、店主と管理者が確認します。</p><label class="opt"><input type="checkbox" id="trial" ${state.test?'checked':''}>テスト予約（製造不要）</label>
  <div class="bottom">${btn('go:0','戻る','white')}<button class="primary" type="submit">オーダー内容を確認する</button></div></form>`;
 }
 function second(){
@@ -1369,14 +1371,43 @@ function second(){
  });
 }
 function syncFields(){
+ if($('trial'))state.test=$('trial').checked;
  if($('detailsForm'))for(const key of ['time','name','tel','notes'])state[key]=$(key).value;
 }
+const deskErrors={denied:'登録キーとパスコードをご確認ください。',closed:'この受取日時は選べません。別の日を選択してください。',busy:'受付が混み合っています。1分後に再度お試しください。',invalid:'入力内容を確認してください。1回のお申し込みは30台までです。',stale:'ほかの端末で更新済みです。再読み込みしてください。'};
+async function desk(p){
+ if(location.origin!=='https://matariyabakery.pages.dev')throw Error('公式予約ページを開いてください。');
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
+ try{
+ const r=await fetch('https://reaiafryaxuhdvuoqezn.supabase.co/rest/v1/rpc/mb_desk',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:'sb_publishable_hE5GmxTrSVFB_UCbMrHqiA_1XhJBp-t','Content-Type':'application/json'},body:JSON.stringify({p}),signal:ctrl.signal});
+ if(!r.ok)throw Error('通信に失敗しました。');
+ const out=await r.json();if(typeof out==='string')throw Error(deskErrors[out]||'再度お試しください。');return out
+ }finally{clearTimeout(timer)}
+}
+let receipt=0,attempt=null,sending=false;
+async function sendBooking(){
+ if(sending||state.step!==2)return;
+ const order={name:state.name.trim(),tel:state.tel.normalize('NFKC').replace(/[()ー−‐ 　-]/g,''),notes:state.notes.trim(),day:state.day,month:'2027-01',time:state.time,items:state.items,test:!!state.test};
+ const fingerprint=JSON.stringify(order);
+ if(attempt?.fingerprint!==fingerprint)attempt={id:crypto.randomUUID(),fingerprint};
+ sending=true;
+ const buttons=[...document.querySelectorAll('#customer button:not(:disabled),#steps button:not(:disabled)')];
+ buttons.forEach(b=>b.disabled=true);
+ $('sendInfo').textContent='送信しています…';
+ try{
+ const result=await desk({action:'book',id:attempt.id,order});
+ if(!result?.num)throw Error();
+ receipt=result.num;attempt=null;go(3);
+ }catch(e){$('sendInfo').textContent=Object.values(deskErrors).includes(e.message)?e.message:'受付を確認できません。画面を閉じず同じ内容で再度送信してください。'}
+ finally{buttons.forEach(b=>b.disabled=false);sending=false}
+}
+
 function review(done=false){
  const x=januaryDay(state.day);
  const attention=x.kind==='check'||!x.deadline||uncertain();
  const dateWarning=[x.reason,!x.deadline?'年末年始を挟むため、ご予約の締切は店舗にご確認ください。':''].filter(Boolean).join('。');
  $('page').innerHTML=`<section id="review"><div class="panel">
- <div class="ticketHead"><p>Matariya Bakery</p><h2>${done?'お客様控え（見本）':'オーダー内容の確認'}</h2><p class="small">試作版のため未送信です。予約は確定していません。</p></div>
+ <div class="ticketHead"><p>Matariya Bakery</p><h2>${done?'お客様控え　#'+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
  <div class="heads"><h2>${icon('cal',20)}お受け取り</h2>${btn('go:0','商品・日付を変更','text')}</div>
  <p class="chosenInfo">2027年${dateStr(state.day)}　${escape(state.time)}</p>
  ${msg(dateWarning)}<hr>
@@ -1384,19 +1415,21 @@ function review(done=false){
  ${state.items.map((it,i)=>lineItem(it,i,false,true)).join('')}${amount()}
  <hr><div class="heads"><h2>お客様情報</h2>${btn('go:1','時刻・連絡先を変更','text')}</div>
  <dl class="ticket"><dt>お名前</dt><dd>${escape(state.name.trim())} 様</dd><dt>電話番号</dt><dd>${escape(state.tel)}</dd><dt>備考</dt><dd>${escape(state.notes.trim()||'なし')}</dd></dl>
- ${msg(done?'この控えは見本です。画面を閉じると入力内容は消えます。':(attention?'受取日や料金など、確認が必要な項目があります。<br>':'')+'申し込みの流れをお試しいただけます。お店には送信されません。','safety')}
- <div class="bottom">${done?btn('again','最初から','white')+btn('print',icon('print')+'控えを印刷','primary'):btn('go:1','戻る','white')+btn('finish','予約申し込みを試す','primary')}</div></div></section>`;
+ ${msg(done?'受付済みです。連絡がない場合は営業時間内にお問い合わせください。':(attention?'受取日や料金など、確認が必要な項目があります。<br>':'')+'下のボタンで予約内容を店舗に送信します。まだ予約は確定しません。','safety')}
+ <p id="sendInfo" role="alert" class="danger"></p><div class="bottom">${done?btn('again','最初から','white')+btn('print',icon('print')+'控えを印刷','primary'):btn('go:1','戻る','white')+btn('finish','予約を申し込む','primary')}</div></div></section>`;
 }
 function go(step){
+ if(state.step===3&&step>0)return;
  if(step>0&&(!state.items.length||!state.day))return;
  syncFields();
  state.step=step;
  $('staffLinks').hidden=step!==0;
  $('dock').innerHTML='';$('toast').textContent='';
- $('title').textContent=['ホールケーキのご予約','受取時間とお客様情報','ご予約内容の確認','予約の体験はここまでです'][step];
- $('subtitle').textContent=['ご予約はお受け取りの2営業日前までにお願いします。','お受け取りは北海道・倶知安町の店頭です。','受取日時・商品・プレートの文字をご確認ください。','お店には送信されていません。下の控えで内容をご確認いただけます。'][step];
+ $('title').textContent=['ホールケーキのご予約','受取時間とお客様情報','ご予約内容の確認','予約を受け付けました'][step];
+ $('subtitle').textContent=['ご予約はお受け取りの2営業日前までにお願いします。','お受け取りは北海道・倶知安町の店頭です。','受取日時・商品・プレートの文字をご確認ください。','受付番号を控えてください。店舗の確認後に確定します。'][step];
  $('steps').innerHTML=['ケーキ・受取日','お客様情報','内容確認'].map((name,i)=>(i?'<span class="line"></span>':'')+btn('go:'+(i),'<i>'+(i<step?icon('check',15):i+1)+'</i>'+name,'step '+(i===step?'active':i<step?'past':''),i>=step?(i===step?'disabled aria-current="step"':'disabled'):'')).join('');
  if(step===0)first();else if(step===1)second();else review(step===3);
+ if(step===3){$('steps').innerHTML='';$('page').querySelectorAll('[data-act^="go:"]').forEach(b=>b.remove())}
  window.scrollTo(0,0);
  if(step>0)$('title').focus({preventScroll:true});
 }
@@ -1412,7 +1445,7 @@ function afterItem(del=false){
 }
 $('guideBtn').innerHTML=icon('book',19)+'ご予約ガイド';
 $('guideBtn').setAttribute('aria-label','ご予約ガイド・価格表');
-$('privacy').innerHTML=icon('lock',15)+'<span>テスト<span class="long">プレビュー</span></span>';
+$('privacy').innerHTML=icon('lock',15)+'<span>店頭受取</span>';
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-act]');if(!b||b.disabled)return;
  const [op,raw]=b.dataset.act.split(':'),id=Number(raw);
@@ -1431,7 +1464,7 @@ document.addEventListener('click',ev=>{
     <p class="number">${escape(number)}</p>
     <p>電話でのお問い合わせは営業時間内に<br>お願いいたします。</p>
     <p class="small">火〜土曜日　12:00〜18:00（祝日を除く）</p>
-    <p class="note">試作版ですが、実際のお店の電話番号です。<br>発信するとお店につながります。</p>
+    <p class="note">発信するとお店につながります。</p>
     <div class="bottom">${btn('close','戻る','white')}<a class="primary" href="tel:${number.replace(/[^0-9]/g,'')}">電話アプリを開く</a></div>
    </div>`);
    break;
@@ -1484,14 +1517,14 @@ document.addEventListener('click',ev=>{
    if(!state.items.length)seekCake();else if(!state.day)seekDay();else go(1);
    break;
  case 'go':go(id);break;
- case 'sample':
+ case 'sample':$('trial').checked=true;
    $('name').value='予約 はなこ';$('tel').value='000-0000-0000';
    $('name').setCustomValidity('');$('tel').setCustomValidity('');
    if(!$('time').value)$('time').value='14:00';syncFields();break;
- case 'finish':go(3);break;
+ case 'finish':sendBooking();break;
  case 'print':window.print();break;
  case 'again':showPop('全部最初からやり直しますか？',`<p>選んだケーキ、受取日時、お客様情報をすべて消して、最初に戻ります。</p><div class="bottom">${btn('close','戻る','white')}${btn('reset','やり直す','primary')}</div>`);break;
- case 'reset':pop.close();edit=null;editing=-1;Object.assign(state,{items:[],day:0,time:'',name:'',tel:'',notes:'',group:0});go(0);break;
+ case 'reset':pop.close();attempt=null;state.test=false;edit=null;editing=-1;Object.assign(state,{items:[],day:0,time:'',name:'',tel:'',notes:'',group:0});go(0);break;
  }
 });
 pop.addEventListener('input',ev=>{if(ev.target.id==='plate'){edit.plate=ev.target.value.trim();updateProduct()}});
@@ -1506,62 +1539,11 @@ pop.addEventListener('change',ev=>{
 });
 pop.addEventListener('close',()=>{if(!pop.open)pop.replaceChildren()});
 document.addEventListener('input',ev=>{if(['tel','name'].includes(ev.target.id))ev.target.setCustomValidity('')});
-go(0);
-
+if(location.origin==='https://matariyabakery.pages.dev')go(0);
+else $('customer').innerHTML='<a class="primary" href="https://matariyabakery.pages.dev/">マタリヤベーカリーの予約ページへ</a>';
 
 /* Staff access */
 (()=>{
-const boxes={"owner":{"salt":"5JdwrVwmFMwtyqgH0GL+6g==","iv":"F68KZm2DLAHnv3mi","rounds":600000,"payload":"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"},"admin":{"salt":"0eEEXmXuM+tib8r0La+UNg==","iv":"jsw998SJjXUZfwCK","rounds":600000,"payload":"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"}};
-function mountOwner(host,data){
- const {orders,images}=data;
- for(const [i,b] of Object.entries(images))host.style.setProperty('--pic'+i,'url("'+b+'")');
- const fields=['内容確認済み','お支払い済み','お渡し済み'];
- const status=o=>o.flags[2]?'お渡し済み':o.flags[0]?'確認済み':'確認待ち';
- host.innerHTML=`<div class="ownerWrap"><div class="sideOrders">
- <h2>注文票 <span class="small">${orders.length}件</span></h2>
- <div role="group" aria-label="注文を選択" class="orderList">
- ${orders.map((o,i)=>`<button type="button" class="panel chooseOrder" aria-pressed="false"><strong>${o.date}　${o.time}</strong><span>${o.name} 様</span><small>${o.lines.length}台　${yen(o.amount)}</small><span class="tag"></span></button>`).join('')}
- </div></div>
- <div id="ownerReview" class="orderDetail"></div></div>`;
- const select=[...host.querySelectorAll('.chooseOrder')],card=host.querySelector('.orderDetail');
- function paint(){
-  orders.forEach((o,i)=>{select[i].querySelector('.tag').textContent=status(o)});
- }
- function view(index){
-  const o=orders[index];
-  select.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
-  card.innerHTML=`<article class="panel">
-  <div class="ticketHead"><div class="split"><h2>店主用注文票</h2><span class="tag">見本　0${index+1}</span></div><p class="small">Matariya Bakery　／　架空の注文です</p></div>
-  <div class="heads"><h3>${icon('cal',20)}お受け取り</h3><span class="tag state" role="status"></span></div>
-  <p class="chosenInfo">2027年${o.date}　${o.time}</p>
-  <div class="who"><b>${o.name} 様</b><span>000-0000-0000</span></div>
-  <hr><h3>${icon('bag',20)}ケーキ　${o.lines.length}台</h3>
-  ${o.lines.join('')}
-  <div class="bill"><span>合計（税込）</span><span class="money">${yen(o.amount)}</span></div>
-  <p class="ownerNotes">備考　${o.notes}</p>
-  <hr><section class="handling"><h3>${icon('pen',19)}店頭記入欄</h3>
-  <div class="reception"><label class="field">受付日<input type="date" autocomplete="off" id="received" value="${escape(o.received)}"></label><label class="field">担当者<input type="text" id="by" autocomplete="off" placeholder="担当者名" maxlength="24" value="${escape(o.by)}"></label></div>
-  <div class="checks">${fields.map((label,j)=>`<label><input type="checkbox" ${o.flags[j]?'checked':''}>${label}</label>`).join('')}</div></section>
-  <button type="button" class="primary full printTicket">${icon('print',19)}注文票を印刷</button>
-  </article>`;
-  card.querySelector('.printTicket').onclick=()=>window.print();
-  card.querySelector('#received').oninput=e=>o.received=e.target.value;
-  card.querySelector('#by').oninput=e=>o.by=e.target.value;
-  const checkboxes=[...card.querySelectorAll('.checks input')];
-  const reflect=()=>{
-   card.querySelector('.state').textContent=status(o)+(o.flags[1]?'・支払済み':'・未払い');
-   paint();
-  };
-  checkboxes.forEach((c,i)=>c.onchange=()=>{
-   o.flags[i]=c.checked;
-   if(i===2&&c.checked)o.flags[0]=checkboxes[0].checked=true;
-   if(i===0&&!c.checked)o.flags[2]=checkboxes[2].checked=false;
-   reflect();
-  });
-  reflect();
- }
- select.forEach((b,i)=>b.onclick=()=>view(i));view(0);
-}
 
 function mountAdmin(host,data){
   const kinds={open:'営業日',check:'要確認',closed:'休業'};
@@ -1686,29 +1668,20 @@ function mountAdmin(host,data){
 
 const labels = {owner:'店主用',admin:'管理者用'};
 const content = $('content');
-const from64 = s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(role,password) {
- const box=boxes[role], encode=new TextEncoder();
- const baseKey=await crypto.subtle.importKey('raw',encode.encode(password),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(box.salt),iterations:box.rounds,hash:'SHA-256'},baseKey,{name:'AES-GCM',length:256},false,['decrypt']);
- const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(box.iv),additionalData:encode.encode(role)},key,from64(box.payload));
- return JSON.parse(new TextDecoder().decode(bytes));
-}
-
 function signIn(role) {
  content.innerHTML=`<section class="signin panel">
  <div class="seal">${icon(role==='owner'?'bag':'cal',28)}</div>
  <h1>${labels[role]}ログイン</h1>
- <p class="small">テスト用のパスワード（半角4桁）を入力してください。実際の注文・店舗データには接続していません。</p>
+ <p class="small">初回は専用の登録キーと4桁のパスコードを入力してください。登録キーはこのブラウザに保存されます。</p>
  <form id="access" autocomplete="off">
- <label for="pw" class="field">パスワード</label>
+ <label id="deviceEntry" class="field" ${remembered(role)?'hidden':''}>端末登録キー<input id="deviceCode" type="password" autocomplete="off" value="${escape(remembered(role))}"></label><label for="pw" class="field">パスコード</label>
  <div class="pwbox"><input id="pw" type="password" required inputmode="numeric" pattern="[0-9]{4}" title="半角数字4桁" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="err"><button type="button" id="reveal" aria-pressed="false">表示</button></div>
  <p id="err" role="alert"></p>
  <button type="submit" id="enter" class="primary full">${icon('lock')}ログイン</button>
  <button type="button" id="roles" class="text full">予約ページに戻る</button>
  </form></section>`;
  const form=$('access'), pw=$('pw'), enter=$('enter'), error=$('err'), toggle=$('reveal');
- pw.focus();
+ (remembered(role)?pw:$('deviceCode')).focus();
  $('roles').onclick=()=>home(role);
  toggle.onclick=()=>{
   const show=pw.type==='password';
@@ -1721,29 +1694,98 @@ function signIn(role) {
   if(enter.disabled)return;
   if(!window.crypto?.subtle){error.textContent='ファイルをダウンロードし、ChromeやSafariで開いてください。';return}
   enter.disabled=true;enter.textContent='確認中…';pw.readOnly=true;
-  let data;
-  try{data=await unlock(role,pw.value)}
-  catch(e){
+  try{
+   const code=$('deviceCode').value.trim();
+   const auth=await staffProof(role,code,pw.value);
+   const rows=await desk({...auth,action:'list'});
+   const data=role==='admin'?{menu:MENU,days:Array.from({length:31},(_,i)=>januaryDay(i+1))}:null;
    if(!form.isConnected)return;
-   enter.disabled=false;enter.innerHTML=icon('lock')+'ログイン';pw.readOnly=false;
-   error.textContent=e.name==='OperationError'?'パスワードが違います。'+labels[role]+'のものをご確認ください。':'このブラウザでは開けません。ChromeやSafariでお試しください。';
-   pw.value='';pw.setAttribute('aria-invalid','true');pw.focus();return;
+   try{localStorage.setItem(roleKey(role),code)}catch{}
+   pw.value='';workspace(role,data,auth,rows);
+  }catch(e){
+   if(!form.isConnected)return;
+   enter.disabled=false;enter.textContent='ログイン';pw.readOnly=false;
+   error.textContent=e.message===deskErrors.denied?e.message:'予約一覧に接続できません。再度お試しください。';
+   $('deviceEntry').hidden=false;
+   pw.value='';pw.focus()
   }
-  if(!form.isConnected)return;
-  pw.value='';workspace(role,data);
  };
 }
-function workspace(role,data){
- const owner=role==='owner';
- $('exit').hidden=false;
- content.innerHTML=`<div class="staffTop"><h1 tabindex="-1" id="heading">${labels[role]}</h1><p class="small">テストの試作です。変更はログアウトまたは再読み込みで元に戻ります。<br>${owner?'架空の注文を表示しています。お客様への連絡は行いません。':'お客様の予約ページには反映されません。'}</p></div><div id="workspace"></div>`;
- if(owner)mountOwner($('workspace'),data);else mountAdmin($('workspace'),data);
- $('heading').focus({preventScroll:true});
- window.scrollTo(0,0);
+let stopDesk=()=>{};
+const roleKey=r=>'mb-device-1-'+r;
+function remembered(r){try{return localStorage.getItem(roleKey(r))||''}catch{return ''}}
+async function staffProof(role,code,pin){
+ const bytes=new TextEncoder().encode(role+':'+code+':'+pin);
+ const h=await crypto.subtle.digest('SHA-256',bytes);
+ return {role,token:Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,'0')).join('')};
 }
-
+function safeCake(x){
+ const item=defaults();
+ for(const field of ['k','si','other','drip'])item[field]=Number(x[field]);
+ for(const field of ['combo','cream','sponge','sprinkle','extra','candle'])item[field]=x[field]===true;
+ item.plate=String(x.plate||'');
+ return item;
+}
+function workspace(role,data,auth,rows){
+ $('exit').hidden=false;
+ const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
+ content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">店主と管理者で共有中。30秒ごとに更新します。</p></div>
+ <div class="monitor"><div class="deskBar"><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
+ <button class="white" id="reloadDesk">更新</button><button id="forgetDesk" class="text">端末登録を解除</button></div>
+ <p id="reportDesk" role="status" class="small"></p><div id="deskList"></div></div>
+ ${role==='admin'?'<details style="margin-top:32px"><summary>営業日・価格設定の見本（予約には反映されません）</summary><div id="workspace"></div></details>':''}`;
+ if(role==='admin')mountAdmin($('workspace'),data);
+ const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
+ let busy=false,last=Date.now(),version='',timer;
+ const resetIdle=()=>last=Date.now();
+ function paint(){
+ const show=rows.filter(r=>filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value);
+ const signature=JSON.stringify([filter.value,...show.map(r=>[r.num,r.rev])]);
+ if(signature!==version){
+ const open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.id));
+ list.innerHTML=show.map(r=>{
+ const o=r.order,items=o.items.map(safeCake);
+ return `<details class="panel orderCard" id="entry${r.num}" ${open.has('entry'+r.num)?'open':''}><summary><span class="tag">${states[r.status]}</span> ${o.test?'【テスト】':''}受付 #${r.num}　${dateStr(o.day)} ${escape(o.time)}<br>${escape(o.name)} 様　${items.length}台　${yen(items.reduce((a,it)=>a+quote(it).amt,0))}</summary>
+ <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
+ <p>電話　${escape(o.tel)}</p><p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
+ ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
+ <div class="deskBar">${Object.entries(states).map(([s,label])=>'<button class="white" data-num="'+r.num+'" data-to="'+s+'" '+(s===r.status?'disabled':'')+'>'+label+'</button>').join('')}
+ <button class="white" data-num="${r.num}" data-to="print">印刷</button>
+ <button class="text danger" data-num="${r.num}" data-to="delete">完全削除</button></div></details>`
+ }).join('')||'<p class="panel">該当する予約はありません。</p>';
+ version=signature;
+ }
+ report.textContent='表示 '+show.length+'件 ／ 全'+rows.length+'件　'+new Date().toLocaleTimeString('ja-JP')+' 更新';
+ }
+ async function refresh(change){
+ if(busy||!list.isConnected)return;
+ busy=true;
+ try{
+ if(change)await desk({...auth,...change});
+ const newer=await desk({...auth,action:'list'});
+ if(list.isConnected){rows=newer;paint()}
+ }catch(e){report.textContent=e.message+'　更新してください。';if(change&&list.isConnected)alert(report.textContent)}
+ finally{busy=false}
+ }
+ list.onclick=e=>{
+ const b=e.target.closest('button[data-num]');if(!b||busy)return;
+ const r=rows.find(r=>r.num===Number(b.dataset.num)),to=b.dataset.to;
+ if(to==='print'){const el=b.closest('details');el.classList.add('chosenPrint');try{window.print()}finally{el.classList.remove('chosenPrint')}return}
+ const del=to==='delete',o=r.order;
+ if(confirm('受付 #'+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
+ };
+ filter.onchange=paint;$('reloadDesk').onclick=()=>refresh();
+ $('forgetDesk').onclick=()=>{if(confirm('この端末で次回から登録キーの再入力が必要になります。解除しますか？')){try{localStorage.removeItem(roleKey(role))}catch{}home(role)}};
+ paint();$('heading').focus();window.scrollTo(0,0);
+ function tick(){if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
+ timer=setInterval(tick,30000);
+ document.addEventListener('visibilitychange',tick);
+ for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
+ stopDesk=()=>{clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+}
 let lastEntry='',previousY=0;
 function home(focus=''){
+ stopDesk();
  if(content.hidden)return;
  content.replaceChildren();
  content.hidden=true;
