@@ -2080,7 +2080,7 @@ function workspace(role,auth,rows){
  const parts=fullDay.formatToParts(ms);
  const part=k=>parts.find(p=>p.type===k).value;
  const label=(title?title+'　':'')+part('month')+'月'+part('day')+'日（'+part('weekday')+'）';
- const html='<span>'+label+'</span>'+(note?'<small class="briefPending">'+note+'</small>':'')+'<span class="briefCounts"><span>受け渡し前<b>'+count(live)+'</b></span><span class="briefDone">受け渡し済み<b>'+count(completed)+'</b></span></span>'+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
+ const html='<span>'+label+'</span>'+(note?'<small class="briefPending">'+note+'</small>':'')+(completed?'<span class="briefCounts"><span>受け渡し前<b>'+count(live)+'</b></span><span class="briefDone">受け渡し済み<b>'+count(completed)+'</b></span></span>':'<span>受け渡し予定</span><b>'+count(live)+'</b>')+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
  if($(id).innerHTML!==html)$(id).innerHTML=html;
  }
  $('briefClose').onclick=()=>brief.close();
@@ -2138,8 +2138,8 @@ function workspace(role,auth,rows){
  const ms=now+offset*86400000,day=dayKey(ms);
  const info=day.startsWith('2027-01-')?januaryDay(Number(day.slice(-2))):null;
  const orders=active.filter(r=>due(r,day));
- const completed=active.filter(r=>r.status==='done'&&!r.order.test&&onDay(r,day));
- if(!orders.length&&!completed.length&&(!info||info.kind==='closed'))continue;
+ const completed=day===today?active.filter(r=>r.status==='done'&&!r.order.test&&onDay(r,day)):null;
+ if(!orders.length&&!completed?.length&&(!info||info.kind==='closed'))continue;
  const note=!info?'予定未発表・予約あり':info.kind==='closed'?'休業日・予約あり（要確認）':info.kind==='check'?'受け渡し要確認':'';
  briefCard(cards[found++],offset===0?'本日':offset===1?'明日':'',ms,orders,note,completed);
  }
