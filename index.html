@@ -1180,6 +1180,13 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 </style><style>
 #detailGate,#savedOrder{width:100%;min-width:0;border-top:1px solid #ebcdd4;padding-top:10px}
 #detailGate .lookupRow{margin-top:8px}
+.suffixField{display:flex;flex:1;min-width:0;position:relative}
+#checkTicket #phoneLast{padding-right:44px;letter-spacing:.12em}
+#phoneLast::-ms-reveal{display:none}
+#checkTicket #suffixEye{position:absolute;right:1px;top:1px;bottom:1px;width:44px;min-height:0;padding:0;display:grid;place-items:center;background:transparent;border:0;color:#91334d;cursor:pointer;border-radius:8px}
+#suffixEye svg{pointer-events:none}
+#phoneLast[type=password]+#suffixEye .eyeSlash{display:none}
+@media(max-width:390px){#detailGate .lookupRow{flex-direction:column;align-items:stretch}.suffixField{flex:auto}}
 #detailError{color:#91334d}
 #savedOrder{overflow-wrap:anywhere}
 #savedOrder .mini{margin:14px 0;border-top:1px dashed #decdd1;padding-top:12px}
@@ -1214,7 +1221,7 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 <p class="small" id="ticketExpiry" style="width:100%;margin:0">確認コードはお受け取り予定日の40日後まで有効です。</p><div id="checkResult" role="status" aria-live="polite"></div>
 <div id="detailGate" hidden>
 <label for="phoneLast">予約内容を見るには、予約時の電話番号の下4桁を入力してください。</label>
-<div class="lookupRow"><input id="phoneLast" type="password" autocomplete="off" inputmode="numeric" enterkeyhint="go" maxlength="4" placeholder="下4桁"><button id="detailBtn" class="primary" type="button">予約内容を表示</button></div>
+<div class="lookupRow"><span class="suffixField"><input id="phoneLast" type="password" autocomplete="off" inputmode="numeric" enterkeyhint="go" maxlength="4" placeholder="下4桁"><button type="button" id="suffixEye" aria-controls="phoneLast" aria-label="下4桁を表示" title="下4桁を表示"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eyeSlash" d="M3 3L21 21"/></svg></button></span><button id="detailBtn" class="primary" type="button">予約内容を表示</button></div>
 <div id="detailError" role="status"></div></div>
 <section id="savedOrder" hidden aria-label="ご予約内容"><div id="orderReadback"></div><button type="button" id="hideReadback" class="white">予約内容を閉じる</button></section>
 <p class="small" style="width:100%;margin:0">確認コードを忘れた方や直接確認したい方は、<a href="tel:08060910445">営業時間内にお電話ください</a>。</p></form>
@@ -1683,7 +1690,15 @@ const ticketStates={pending:'店舗確認待ちです。まだ予約は確定し
 const digits=$('ticketDigits'),answer=$('checkResult');
 const lastFour=$('phoneLast'),detailGate=$('detailGate'),savedOrder=$('savedOrder'),readback=$('orderReadback'),detailBtn=$('detailBtn');
 let lookupVersion=0,readbackTimer,verifiedCode='';
+const suffixEye=$('suffixEye');
+function revealSuffix(visible){
+ lastFour.type=visible?'text':'password';
+ suffixEye.title=visible?'下4桁を隠す':'下4桁を表示';
+ suffixEye.setAttribute('aria-label',suffixEye.title);
+}
+suffixEye.onclick=()=>revealSuffix(lastFour.type==='password');
 function clearReadback(reset=false){
+ revealSuffix(false);
  lookupVersion++;clearTimeout(readbackTimer);
  if(reset)verifiedCode='';
  lastFour.value='';$('detailError').textContent='';readback.replaceChildren();
@@ -1700,6 +1715,7 @@ lastFour.oninput=()=>{lookupVersion++;lastFour.value=lastFour.value.normalize('N
 lastFour.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();detailBtn.click()}};
 detailBtn.onclick=async()=>{
  if(detailBtn.disabled||!verifiedCode||digits.value!==verifiedCode)return;
+ revealSuffix(false);
  const suffix=lastFour.value,code=verifiedCode,errBox=$('detailError');
  if(!/^[0-9]{4}$/.test(suffix)){errBox.textContent='電話番号の下4桁を入力してください。';lastFour.focus();return}
  const version=++lookupVersion;
@@ -1711,12 +1727,12 @@ detailBtn.onclick=async()=>{
  const pickup=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(res.month+'-'+String(res.day).padStart(2,'0')+'T00:00:00+09:00'));
  const totalPrice=items.reduce((sum,item)=>sum+quote(item).amt,0);
  const html='<h3>ご予約内容</h3><p>受取日時　'+escape(pickup)+'　'+escape(String(res.time))+'</p>'+items.map((item,i)=>lineItem(item,i,false,true,true)).join('')+'<div class="bill"><strong>合計（税込）　'+items.length+'台</strong><strong>'+yen(totalPrice)+'</strong></div><p class="small">金額は現在の価格表に基づく目安です。予約内容は3分後に閉じます。</p>';
- showLookupStatus(res);lastFour.value='';detailGate.hidden=true;errBox.textContent='';
+ showLookupStatus(res);revealSuffix(false);lastFour.value='';detailGate.hidden=true;errBox.textContent='';
  readback.innerHTML=html;savedOrder.hidden=false;
  readbackTimer=setTimeout(()=>clearReadback(),180000);
  }catch(err){
  if(version!==lookupVersion)return;
- lastFour.value='';
+ revealSuffix(false);lastFour.value='';
  errBox.textContent=err.message===deskErrors.limited?err.message:err.message===deskErrors.missing?'確認コードと電話番号の下4桁をご確認ください。':'予約内容を取得できませんでした。時間をおいてお試しください。';
  }finally{detailBtn.disabled=false}
 };
