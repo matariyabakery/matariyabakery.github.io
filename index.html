@@ -1086,7 +1086,16 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 #openBrief{display:inline-flex;align-items:center;gap:5px;min-height:40px;border-radius:10px;padding:6px 10px;font-size:.86rem;color:#892d47;background:#fff5f7;border:1px solid #deb6c3;cursor:pointer;white-space:nowrap}
 #openBrief:hover{background:#f9e4ea}
 @media(min-width:821px) and (max-width:930px){.staffTitleBox{flex-direction:column;gap:4px;align-items:flex-start}}
-</style><style>#pickupBrief .briefDay[hidden],#briefUnpublished[hidden]{display:none!important}#briefUnpublished{color:#86480a}</style></head>
+</style><style>#pickupBrief .briefDay[hidden],#briefUnpublished[hidden]{display:none!important}#briefUnpublished{color:#86480a}</style><style>
+#manualBar:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;background:#fff2f3;border:1px solid #ebccd2;padding:10px 14px;border-radius:12px;margin-top:12px}
+#manualBar select{margin-left:7px;font:inherit;min-height:42px;background:white;border:1px solid #cba7ac;border-radius:9px;padding:4px 8px}
+#manualReturn{margin-left:auto;min-height:42px}
+#addManual{min-height:44px;padding:7px 12px;font-size:.92rem}
+.manualMode #customer>div[role=status],.manualMode .shopPanel,.manualMode #checkTicket,.manualMode #reloadPage,.manualMode .iconJump,.manualMode #iconTools,.manualMode #privacy,.manualMode #staffLinks,.manualMode #content,.manualMode #guideBtn{display:none!important}
+.manualMode .top{padding:15px 0}
+#ledger .sourceTag{display:block;color:#8b304c;font-size:.75rem;font-weight:600}
+@media print{#manualBar{display:none!important}}
+</style></head>
 <body>
 <header>
  <div class="wrap head">
@@ -1102,7 +1111,7 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
   <button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
  </div>
 </header>
-<main class="wrap" id="customer"><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
+<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="shop">店頭</option></select></label><button type="button" class="text" id="manualReturn">予約一覧に戻る</button></section><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
  <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage">↻ リロード</button></div>
  <nav id="steps" aria-label="予約の手順"></nav>
  </div>
@@ -1360,6 +1369,9 @@ const allowsFruit=()=>true;
 const optData=[['cream','チョコレート生クリーム',5],['sponge','チョコレートスポンジ',5],['sprinkle','スプリンクル',5],['extra','フルーツトッピング',25]];
 const dripAlt=[5040,6600,9360];
 const categories=['すべて','デコレーション','タルト・パイ','チーズケーキ','チョコレート','その他'];
+let manual=null;
+const intakes={phone:'電話',instagram:'Instagram DM',shop:'店頭',web:'Web'};
+const manualStates={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
 const state={items:[],day:0,time:'',step:0,group:0,name:'',tel:'',notes:''};
 const defaults=()=>({k:0,si:1,other:0,plate:'',drip:0,combo:false,cream:false,sponge:false,sprinkle:false,extra:false});
 let edit,editing=-1,toastTimer;
@@ -1522,7 +1534,7 @@ function reservationForm(){
  <p class="small" style="margin-top:8px">店舗から確認のご連絡をするため、つながる電話番号をご入力ください。</p>
  <div class="formgrid"><label class="field">お名前<em>必須</em><input id="name" maxlength="80" type="text" autocomplete="off" placeholder="例　予約 はなこ" required value="${escape(state.name)}"></label>
  <label class="field">電話番号<em>必須</em><input id="tel" type="tel" autocomplete="off" inputmode="tel" placeholder="例　000-0000-0000" required value="${escape(state.tel)}"></label></div>
- <label class="field">ご相談・備考 <span class="small">任意</span><textarea id="notes" maxlength="500" rows="3" placeholder="ご希望の仕上げや、受取時間のご相談など">${escape(state.notes)}</textarea></label>
+ <label class="field">ご相談・備考 <span class="small">任意</span><textarea id="notes" maxlength="${manual?460:500}" rows="3" placeholder="ご希望の仕上げや、受取時間のご相談など">${escape(state.notes)}</textarea></label>
  <p class="safety">お名前・電話番号・ご注文内容は、予約管理とご連絡のために保存し、店主と管理者が確認します。</p><label class="opt"><input type="checkbox" id="trial" ${state.test?'checked':''}>テスト予約（製造不要）</label>
  <div class="bottom">${btn('go:0','戻る','white')}<button class="primary" type="submit">オーダー内容を確認する</button></div></form>`;
 }
@@ -1619,7 +1631,32 @@ function ticketInfo(){
  return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>この画面を保存してください。<br>予約ページ上部に4桁を入力すると、最新の状況を確認できます。<br><a href="tel:08060910445">電話で確認（営業時間内）</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
 }
 let receipt=0,attempt=null,sending=false;
+async function saveManual(){
+ if(sending||state.step!==2||!manual||manual.saved)return;
+ const draft=manual,pin=$('manualPin'),error=$('sendInfo');
+ if(!pin.reportValidity())return;
+ const order={name:state.name.trim(),tel:state.tel.normalize('NFKC').replace(/[()ー−‐ 　-]/g,''),notes:state.notes.trim(),day:state.day,month:'2027-01',time:state.time,items:state.items,test:!!state.test};
+ draft.decision=$('manualDecision').value;
+ const fingerprint=JSON.stringify([order,draft.source,draft.decision]);
+ if(attempt?.fingerprint!==fingerprint)attempt={id:crypto.randomUUID(),fingerprint};
+ const buttons=[...document.querySelectorAll('#customer button:not(:disabled),#manualDecision,#manualPin,#exit')];
+ sending=true;buttons.forEach(b=>b.disabled=true);error.textContent='登録中…';
+ try{
+ const request=draft.submit(order,attempt.id,pin.value);pin.value='';
+ const result=await request;
+ if(manual!==draft)return;
+ if(!result?.num)throw Error();
+ draft.saved=true;receipt=result.num;ticketData=result;attempt=null;go(3);
+ }catch(e){
+ if(manual===draft){error.textContent=Object.values(deskErrors).includes(e.message)?e.message:'登録結果が不明です。入力内容を変えず再試行してください。';}
+ }finally{buttons.forEach(b=>b.disabled=false);sending=false}
+}
+function manualPanel(done){
+ if(done)return '<div class="ticketCode"><strong>受付番号 '+receipt+'</strong>'+intakes[manual.source]+' ／ '+(ticketData.warning?'登録済み・確定状況は台帳で確認してください。再登録は不要です。':manualStates[ticketData.status])+'<br>確認コード <b>'+escape(ticketData.code)+'</b>　期限 '+escape(ticketData.expires)+'<br>必要に応じてお客様にお伝えください。</div>';
+ return '<label class="field">登録する状態<select id="manualDecision"><option value="pending">受付済み（承認待ち）</option><option value="confirmed" '+(manual.decision==='confirmed'?'selected':'')+'>確定（お客様と合意済み）</option></select></label><label class="field">'+(manual.role==='owner'?'店主用':'管理者用')+'パスコード<input id="manualPin" type="password" inputmode="numeric" maxlength="4" required pattern="[0-9]{4}" autocomplete="off"></label>';
+}
 async function sendBooking(){
+ if(manual)return saveManual();
  if(sending||state.step!==2)return;
  const order={name:state.name.trim(),tel:state.tel.normalize('NFKC').replace(/[()ー−‐ 　-]/g,''),notes:state.notes.trim(),day:state.day,month:'2027-01',time:state.time,items:state.items,test:!!state.test};
  const fingerprint=JSON.stringify(order);
@@ -1641,8 +1678,8 @@ function review(done=false){
  const attention=x.kind==='check'||!x.deadline||uncertain();
  const dateWarning=[x.reason,!x.deadline?'年末年始を挟むため、ご予約の締切は店舗にご確認ください。':''].filter(Boolean).join('。');
  $('page').innerHTML=`<section id="review"><div class="panel">
- <div class="ticketHead"><p>Matariya Bakery</p><h2>${done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
- ${done?ticketInfo():''}
+ <div class="ticketHead"><p>${manual?'手動予約 ／ '+intakes[manual.source]:'Matariya Bakery'}</p><h2>${manual?(done?'台帳に登録しました':'手動予約の確認'):done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${manual?'':done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
+ ${manual?manualPanel(done):done?ticketInfo():''}
  <div class="heads"><h2>${icon('cal',20)}お受け取り</h2>${btn('go:0','商品・日付を変更','text')}</div>
  <p class="chosenInfo">2027年${dateStr(state.day)}　${escape(state.time)}</p>
  ${msg(dateWarning)}<hr>
@@ -1650,8 +1687,8 @@ function review(done=false){
  ${state.items.map((it,i)=>lineItem(it,i,false,true)).join('')}${amount()}
  <hr><div class="heads"><h2>お客様情報</h2>${btn('go:1','時刻・連絡先を変更','text')}</div>
  <dl class="ticket"><dt>お名前</dt><dd>${escape(state.name.trim())} 様</dd><dt>電話番号</dt><dd>${escape(state.tel)}</dd><dt>備考</dt><dd>${escape(state.notes.trim()||'なし')}</dd></dl>
- ${msg(done?'受付時点では未確定です。自動通知はありません。確認コードまたはお電話でご確認ください。':(attention?'受取日や料金など、確認が必要な項目があります。<br>':'')+'下のボタンで予約内容を店舗に送信します。まだ予約は確定しません。','safety')}
- <p id="sendInfo" role="alert" class="danger"></p><div class="bottom">${done?btn('again','最初から','white')+btn('print',icon('print')+'控えを印刷','primary'):btn('go:1','戻る','white')+btn('finish','予約を申し込む','primary')}</div></div></section>`;
+ ${manual?msg('お客様への自動通知はありません。','safety'):msg(done?'受付時点では未確定です。自動通知はありません。確認コードまたはお電話でご確認ください。':(attention?'受取日や料金など、確認が必要な項目があります。<br>':'')+'下のボタンで予約内容を店舗に送信します。まだ予約は確定しません。','safety')}
+ <p id="sendInfo" role="alert" class="danger"></p><div class="bottom">${manual&&done?btn('manualBack','予約一覧に戻る','primary'):done?btn('again','最初から','white')+btn('print',icon('print')+'控えを印刷','primary'):btn('go:1','戻る','white')+btn('finish',manual?'台帳に登録する':'予約を申し込む','primary')}</div></div></section>`;
 }
 function go(step){
  if(state.step===3&&step>0)return;
@@ -1663,6 +1700,11 @@ function go(step){
  $('title').textContent=['ホールケーキのご予約','受取時間とお客様情報','ご予約内容の確認','予約を受け付けました'][step];
  $('subtitle').textContent=['ご予約はお受け取りの2営業日前までにお願いします。','お受け取りは北海道・倶知安町の店頭です。','受取日時・商品・プレートの文字をご確認ください。','確認コードを控えてください。店舗の確認後に確定します。'][step];
  $('steps').innerHTML=['ケーキ・受取日','お客様情報','内容確認'].map((name,i)=>(i?'<span class="line"></span>':'')+btn('go:'+(i),'<i>'+(i<step?icon('check',15):i+1)+'</i>'+name,'step '+(i===step?'active':i<step?'past':''),i>=step?(i===step?'disabled aria-current="step"':'disabled'):'')).join('');
+ if(manual){
+ $('staffLinks').hidden=true;$('manualSource').disabled=step>=2;
+ $('title').textContent=['ケーキと受取日','お客様情報','登録内容の確認','登録完了'][step];
+ $('subtitle').textContent=step===3?'お客様への自動通知はありません。':'電話・Instagram DM・店頭で受けた注文を記録します。';
+ }
  if(step===0)first();else if(step===1)second();else review(step===3);
  if(step===3){$('steps').innerHTML='';$('page').querySelectorAll('[data-act^="go:"]').forEach(b=>b.remove())}
  window.scrollTo(0,0);
@@ -1756,6 +1798,7 @@ document.addEventListener('click',ev=>{
    $('name').value='予約 はなこ';$('tel').value='000-0000-0000';
    $('name').setCustomValidity('');$('tel').setCustomValidity('');
    if(!$('time').value)$('time').value='14:00';syncFields();break;
+ case 'manualBack':manual?.finish();break;
  case 'finish':sendBooking();break;
  case 'saveTicket':saveTicketImage();break;
  case 'print':window.print();break;
@@ -1847,7 +1890,7 @@ function workspace(role,auth,rows){
  </div></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
- <button class="white" id="reloadDesk">↻ リロード</button></div>
+ <button class="white" id="reloadDesk">↻ リロード</button><button class="primary" type="button" id="addManual">＋ 手動予約</button></div>
  <p id="trashNotice" class="small" hidden>ゴミ箱の予約は集計対象外です。削除から60日後に自動で完全削除されます。「詳細」から復元できます。</p><div class="monthBar" aria-label="月別集計">
  <div id="monthSummary" class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
@@ -2058,19 +2101,19 @@ function workspace(role,auth,rows){
  }
  const scope=trash?groups.trash:active;
  const matches=filter.value==='specific'?active.filter(r=>due(r,specificDay)):quickKeys.includes(filter.value)?groups[filter.value]:active.filter(r=>filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value);
- const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query))).sort(byPickup);
+ const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query))).sort(byPickup);
  if(!trash)monthly(show);
  const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
- const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
+ const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（要認証）</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（要認証）</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
- <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
+ <p class="small">受付方法　${escape(channel||'Web')}　受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
  <p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
  ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
  <div class="deskBar">${trash?'<button class="primary" data-num="'+r.num+'" data-to="restore">復元する（要認証）</button>':`${Object.entries(states).filter(([s])=>s!==r.status&&(s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(s!=='done'?'（要認証）':'')+'</button>').join('')}
@@ -2114,8 +2157,61 @@ function workspace(role,auth,rows){
  this.disabled=true;this.textContent='読込中…';
  try{await refresh()}finally{this.disabled=false;this.textContent='↻ リロード'}
  };
+ function finishManual(force=false){
+ if(!manual)return;
+ if(!force&&(sending||(!manual.saved&&(state.items.length||state.day||state.name||state.tel||state.notes)&&!confirm('入力途中の手動予約を破棄して一覧に戻りますか？'))))return;
+ const previous=manual.previous,done=manual.saved;manual=null;
+ if(pop.open)pop.close();
+ $('page').replaceChildren();edit=null;editing=-1;attempt=previous.attempt;ticketData=previous.ticket;receipt=previous.receipt;
+ Object.assign(state,previous.state);
+ $('manualBar').hidden=true;
+ document.body.classList.remove('manualMode');document.body.classList.add('staffView');
+ $('customer').hidden=$('dock').hidden=true;content.hidden=false;go(0);
+ $('staffLinks').hidden=true;
+ if(force)return;
+ if(done){filter.value='';previousView=null;search.value='';version=''}
+ $('addManual').focus();refresh();
+ }
+ $('manualReturn').onclick=()=>finishManual();
+ $('manualSource').onchange=()=>{if(manual)manual.source=$('manualSource').value};
+ $('addManual').onclick=()=>{
+ if(manual||brief.open||gate.open||sending)return;
+ hidePhone();
+ const previous={state:{...state},attempt,ticket:ticketData,receipt};
+ manual={previous,role,source:'phone',decision:'pending',saved:false,finish:finishManual,
+ submit:async(order,id,pin)=>{
+ const proof=await staffProof(role,'',pin);
+ if(!manual||!list.isConnected)throw Error(deskErrors.expired);
+ const current=manual;
+ const check=await desk({...proof,action:'start',pinLogin:true});
+ if(!check?.session)throw Error(deskErrors.denied);
+ const temp={session:check.session,role};
+ try{
+ if(manual!==current||!list.isConnected)throw Error(deskErrors.expired);
+ const annotated={...order,notes:'【手動受付：'+intakes[current.source]+'】'+(order.notes?'\n'+order.notes:'')};
+ const booked=await desk({action:'book',id,order:annotated});
+ if(!booked?.num)throw Error();
+ const result={...booked,status:'pending'};
+ if(current.decision==='confirmed'){
+ try{
+ if(manual!==current||!list.isConnected)return result;
+ const op=role==='owner'?{...temp,...proof,action:'owner_action',op:'status'}:{...temp,action:'status'};
+ await desk({...op,num:booked.num,rev:0,status:'confirmed'});
+ result.status='confirmed';
+ }catch{result.warning=true}
+ }
+ return result;
+ }finally{desk({...temp,action:'logout'}).catch(()=>{})}
+ }};
+ Object.assign(state,{items:[],day:0,time:'',step:0,group:0,name:'',tel:'',notes:'',test:false});
+ attempt=null;ticketData=null;receipt=0;edit=null;editing=-1;
+ $('manualSource').value='phone';$('manualBar').hidden=false;
+ document.body.classList.remove('staffView');document.body.classList.add('manualMode');
+ content.hidden=true;$('customer').hidden=$('dock').hidden=false;
+ go(0);
+ };
  paint();$('heading').focus();window.scrollTo(0,0);brief.showModal();
- function tick(){if(document.hidden)hidePhone();if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
+ function tick(){if(document.hidden){hidePhone();if($('manualPin'))$('manualPin').value=''}if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
@@ -2124,6 +2220,7 @@ function workspace(role,auth,rows){
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
 function home(focus=''){
+ if(manual)manual.finish(true);
  stopDesk();
  if(content.hidden)return;
  content.replaceChildren();
@@ -2152,7 +2249,7 @@ for(const role of Object.keys(labels)){
  link.innerHTML=icon('lock',15)+labels[role];
  link.onclick=()=>openRole(role);
 }
-$('exit').onclick=()=>home(lastEntry);
+$('exit').onclick=()=>{if(!manual||(!sending&&confirm('手動予約の画面を閉じてログアウトしますか？ 未登録の入力は破棄されます。')))home(lastEntry)};
 const deskRoute=new URLSearchParams(location.search).get('desk');
 if(location.origin==='https://matariyabakery.pages.dev'&&(deskRoute==='owner'||deskRoute==='admin'))openRole(deskRoute);
 window.addEventListener('pagehide',()=>home());
