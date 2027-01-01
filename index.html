@@ -1010,6 +1010,40 @@ body:has(#checkOrder:checked){overflow:hidden}
 .pickupSort button:focus-visible{outline:2px solid #753348;outline-offset:2px}
 @media(min-width:760px){.staffTop h1{white-space:nowrap}}
 @media(max-width:600px){.pickupSort{order:5;flex:1 0 100%}.pickupSort button{flex:1}.deskSearch{flex:1 0 100%}}
+</style><style>
+body.staffView .head{min-height:56px;padding-block:4px}
+body.staffView .logo{gap:7px}
+body.staffView .logo span{font-size:1.36rem}
+body.staffView .logo img{width:36px;height:36px}
+body.staffView .staffTop{margin:12px 0;gap:16px;max-width:none}
+body.staffView .staffTop h1{font-size:1.3rem;line-height:1.3;margin:0}
+body.staffView .staffTop p{font-size:.8rem;line-height:1.45;margin:0;padding-left:14px}
+.monthBar,.monthControls,.monthFigures{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.monthBar{font-size:.84rem;margin:6px 0;gap:4px 14px;font-variant-numeric:tabular-nums}
+.monthControls{gap:4px}
+.monthControls button,.monthControls select{font:inherit;color:#872c46;border:1px solid #e2c9ce;border-radius:8px;min-height:36px;background:white;padding:3px 7px}
+.monthControls button{font-size:1.2rem;width:36px;line-height:1;cursor:pointer}
+.monthControls strong{min-width:6.1em;text-align:center}
+.monthFigures b{color:#912d49;font-size:1rem}
+.monthFigures small{color:#735e5e;font-size:.75rem}
+.monthBar #reportDesk{margin:0 0 0 auto;font-size:.76rem}
+body.staffView #deskList{margin-top:0}
+@media(max-width:760px){
+ body.staffView .head{min-height:50px}
+ body.staffView .logo span{font-size:1.16rem}
+ body.staffView .logo img{width:31px;height:31px}
+ body.staffView .staffTop{display:block;margin:8px 0}
+ body.staffView .staffTop h1{font-size:1.12rem}
+ body.staffView .staffTop p{padding:0;border:0;font-size:.76rem;margin-top:3px}
+ .monthControls button,.monthControls select{min-height:42px}
+ .monthControls button{width:42px}
+ .monthControls select{font-size:16px}
+ .monthBar{gap:2px 8px}
+ .monthFigures{gap:3px 7px}
+ .monthBar #reportDesk:empty{display:none}
+}
+@media(max-width:620px){.monthBar #reportDesk{margin:0}.monthBar #reportDesk .syncStamp{display:none}}
+@media print{.monthBar{display:none!important}}
 </style></head>
 <body>
 <header>
@@ -1892,7 +1926,11 @@ function workspace(role,data,auth,rows,deviceKey){
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="white" id="reloadDesk">↻ リロード</button></div>
- <p id="reportDesk" role="status" class="small"></p><div id="deskList"></div></div>
+ <div class="monthBar" aria-label="月別集計">
+ <div class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
+ <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
+ <div id="monthFigures" class="monthFigures" role="status"></div>
+ <p id="reportDesk" role="status" class="small"></p></div><div id="deskList"></div></div>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
  <h2 id="onceTitle"></h2><p id="onceInfo"></p><label class="field">店主パスコード<input id="oncePin" type="password" inputmode="numeric" required maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label><p class="small">今回の操作だけ許可します。お客様への自動通知はありません。</p><div id="onceError" role="alert" class="danger"></div><div class="deskBar"><button id="onceCancel" type="button" class="white">戻る</button><button class="primary" type="submit" id="onceOK">実行する</button></div></form></dialog>
  ${role==='admin'?'<details style="margin-top:32px"><summary>営業日・価格設定の見本（予約には反映されません）</summary><div id="workspace"></div></details>':''}`;
@@ -1967,9 +2005,35 @@ const limited=role==='owner';
  }
  $('pickupAsc').onclick=()=>chooseDirection(1);
  $('pickupDesc').onclick=()=>chooseDirection(-1);
+ const monthFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'});
+ const japanMonth=value=>monthFormat.format(new Date(value)).replace('/','-');
+ let period=japanMonth(Date.now());
+ const basis=$('monthBasis'),figures=$('monthFigures');
+ function movePeriod(delta){
+ const [y,m]=period.split('-').map(Number);
+ period=new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);paint();
+ }
+ $('prevPeriod').onclick=()=>movePeriod(-1);
+ $('nextPeriod').onclick=()=>movePeriod(1);
+ basis.onchange=()=>paint();
+ function monthly(show){
+ const [y,m]=period.split('-').map(Number);
+ $('period').textContent=y+'年'+m+'月';
+ const trial=filter.value==='trial',cancelled=filter.value==='cancelled';
+ let count=0,pieces=0,sum=0,estimate=false,excluded=false;
+ for(const r of show){
+ if((basis.value==='pickup'?r.order.month:japanMonth(r.placed))!==period)continue;
+ if((r.order.test&&!trial)||(r.status==='cancelled'&&!cancelled)){excluded=true;continue}
+ count++;
+ for(const x of r.order.items){const q=quote(safeCake(x));pieces++;sum+=q.amt;if(q.notes.length)estimate=true}
+ }
+ const label=trial?'テスト':cancelled?'キャンセル':'月計';
+ figures.innerHTML='<span>'+label+' '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b>'+(excluded?'<small>'+(trial?'キャンセル除外':cancelled?'テスト除外':'テスト・キャンセル除外')+'</small>':'');
+ }
  function paint(){
  const query=search.value.trim().normalize('NFKC').toLowerCase();
  const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
+ monthly(show);
  const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
@@ -1988,7 +2052,7 @@ const limited=role==='owner';
  }).join('')+'</tbody></table>':'<p class="panel">該当する予約はありません。</p>';
  version=signature;
  }
- report.textContent=(pickupDirection===1?'早い順':'遅い順')+'　表示 '+show.length+'件 ／ 全'+rows.length+'件　'+new Date().toLocaleTimeString('ja-JP')+' 更新';
+ report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+rows.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+' 更新</span>';
  }
  async function refresh(change){
  if(busy||gate.open||!list.isConnected)return;
