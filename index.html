@@ -946,7 +946,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger button[data-row]{background:transparent;border:none;color:#8b304c;font-weight:bold;padding:5px 0;text-decoration:underline;min-height:40px}
 #ledger .moreCell{padding:0}
 #ledger .orderCard{border:none;box-shadow:none;margin:0;background:#fffdfa}
-#ledger .testlabel{font-size:.74rem;color:#943455;display:block}
+
 #ledger .codeNum{font-weight:bold;letter-spacing:.04em}
 #ledger .compact{display:none}
 #ownerGate{padding:22px;max-width:390px}
@@ -992,7 +992,7 @@ body:has(#checkOrder:checked){overflow:hidden}
  #ledger .lineRow .phoneCell{grid-column:2 / 4;grid-row:3;font-size:.85rem;white-space:normal;overflow-wrap:anywhere}
  #ledger .phoneCell button{min-height:34px}
  #ledger .lineRow td:last-child{grid-column:3;grid-row:1 / 3;padding:0}
- #ledger .testlabel{display:inline}
+ 
 }
 </style><style>#access [hidden]{display:none!important}</style><style>
 .mbReload,#ledgerReload,#reloadDesk{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#902e49;border:1px solid #d7b1bb;border-radius:10px;background:#fff;min-height:44px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
@@ -1974,7 +1974,7 @@ const limited=role==='owner';
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span>${o.test?'<span class="testlabel">テスト</span>':''}</td><td class="refCell">#${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付 #${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">#${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付 #${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付 #${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
