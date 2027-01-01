@@ -1177,6 +1177,17 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 @media screen and (max-width:740px){
  #ledger .deskBar button.confirmBooking{box-sizing:border-box;flex:1 0 100%;margin:0 0 5px;padding:10px 4px;gap:2px;font-size:1.07rem;flex-wrap:wrap}
 }
+</style><style>
+#detailGate,#savedOrder{width:100%;min-width:0;border-top:1px solid #ebcdd4;padding-top:10px}
+#detailGate .lookupRow{margin-top:8px}
+#detailError{color:#91334d}
+#savedOrder{overflow-wrap:anywhere}
+#savedOrder .mini{margin:14px 0;border-top:1px dashed #decdd1;padding-top:12px}
+#savedOrder .mini .photo{max-width:76px}
+#savedOrder .privatePlate summary{color:#91334d;font-weight:bold;padding:9px 0;cursor:pointer}
+#savedOrder .bill{margin:12px 0}
+#hideReadback{width:100%}
+@media print{#savedOrder,#detailGate{display:none!important}}
 </style></head>
 <body>
 <header>
@@ -1200,7 +1211,13 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
  <form id="checkTicket" hidden autocomplete="off">
 <label for="ticketDigits">お申し込み済みの方　確認コード（4桁）</label>
 <div class="lookupRow"><input id="ticketDigits" type="text" inputmode="numeric" enterkeyhint="go" maxlength="4" placeholder="4桁" aria-describedby="ticketExpiry checkResult"><button class="primary" id="ticketBtn" type="submit">予約状況を確認</button></div>
-<p class="small" id="ticketExpiry" style="width:100%;margin:0">確認コードはお受け取り予定日の40日後まで有効です。</p><div id="checkResult" role="status" aria-live="polite"></div></form>
+<p class="small" id="ticketExpiry" style="width:100%;margin:0">確認コードはお受け取り予定日の40日後まで有効です。</p><div id="checkResult" role="status" aria-live="polite"></div>
+<div id="detailGate" hidden>
+<label for="phoneLast">予約内容を見るには、予約時の電話番号の下4桁を入力してください。</label>
+<div class="lookupRow"><input id="phoneLast" type="password" autocomplete="off" inputmode="numeric" enterkeyhint="go" maxlength="4" placeholder="下4桁"><button id="detailBtn" class="primary" type="button">予約内容を表示</button></div>
+<div id="detailError" role="status"></div></div>
+<section id="savedOrder" hidden aria-label="ご予約内容"><div id="orderReadback"></div><button type="button" id="hideReadback" class="white">予約内容を閉じる</button></section>
+<p class="small" style="width:100%;margin:0">確認コードを忘れた方や直接確認したい方は、<a href="tel:08060910445">営業時間内にお電話ください</a>。</p></form>
  <section class="shopPanel" aria-label="店舗情報とアクセス">
   <div class="shopRow">
    <button type="button" class="shopAbout" id="shopAbout" aria-expanded="false" aria-controls="shopDetails" data-act="shop" aria-label="店舗情報">
@@ -1550,10 +1567,10 @@ function checkPlate(){
  $('confirmCake').disabled=over>0;
  return over<=0;
 }
-function lineItem(it,i,editable,review=false){
+function lineItem(it,i,editable,review=false,privatePlate=false){
  const a=quote(it);
  return `<div class="mini">${photo(it.k)}<div><strong class="pieceTag">${i+1}台目</strong><br><b>${a.m.ja}</b><p>${a.go}号（${a.cm}cm）・${a.people}名様用</p>${a.choices.length?'<p>'+a.choices.join('、')+'</p>':''}
- ${!allowsFruit(it.k)||it.extra?'':'<p>フルーツトッピングなし</p>'}${plateSummary(it.plate)}
+ ${!allowsFruit(it.k)||it.extra?'':'<p>フルーツトッピングなし</p>'}${privatePlate&&it.plate?'<details class="privatePlate"><summary>プレートあり（文面を表示）</summary>'+plateSummary(it.plate)+'</details>':plateSummary(it.plate)}
  <p><span class="sum">${yen(a.amt)}</span>${a.notes.length?'　<span style="color:#965523">要確認</span>':''}</p>
  ${review?a.notes.map(n=>msg(n)).join(''):''}
  ${editable?'<div class="links">'+btn('edit:'+i,'変更','text')+btn('delete:'+i,'削除','text del')+'</div>':''}</div></div>`;
@@ -1657,20 +1674,59 @@ $('reloadPage').onclick=()=>{
 let ticketData=null;
 const ticketStates={pending:'店舗確認待ちです。まだ予約は確定していません。',confirmed:'ご予約が確定しました。',done:'お渡し済みです。',cancelled:'キャンセル済みです。',declined:'今回はお受けできません。'};
 const digits=$('ticketDigits'),answer=$('checkResult');
-digits.oninput=()=>{digits.value=digits.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,4);answer.classList.remove('isConfirmed');answer.textContent=''};
+const lastFour=$('phoneLast'),detailGate=$('detailGate'),savedOrder=$('savedOrder'),readback=$('orderReadback'),detailBtn=$('detailBtn');
+let lookupVersion=0,readbackTimer,verifiedCode='';
+function clearReadback(reset=false){
+ lookupVersion++;clearTimeout(readbackTimer);
+ if(reset)verifiedCode='';
+ lastFour.value='';$('detailError').textContent='';readback.replaceChildren();
+ savedOrder.hidden=true;detailGate.hidden=!verifiedCode;
+}
+function showLookupStatus(res){
+ answer.classList.toggle('isConfirmed',res.status==='confirmed');
+ answer.textContent=ticketStates[res.status]||'予約状況を確認できませんでした。';
+}
+$('hideReadback').onclick=()=>{clearReadback();lastFour.focus({preventScroll:true})};
+window.addEventListener('pagehide',()=>clearReadback(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReadback()});
+lastFour.oninput=()=>{lookupVersion++;lastFour.value=lastFour.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,4);$('detailError').textContent=''};
+lastFour.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();detailBtn.click()}};
+detailBtn.onclick=async()=>{
+ if(detailBtn.disabled||!verifiedCode||digits.value!==verifiedCode)return;
+ const suffix=lastFour.value,code=verifiedCode,errBox=$('detailError');
+ if(!/^[0-9]{4}$/.test(suffix)){errBox.textContent='電話番号の下4桁を入力してください。';lastFour.focus();return}
+ const version=++lookupVersion;
+ detailBtn.disabled=true;errBox.textContent='確認中です…';
+ try{
+ const res=await desk({action:'lookup',code,suffix});
+ if(version!==lookupVersion||document.hidden||digits.value!==code)return;
+ const items=res.items.map(safeCake);
+ const pickup=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(res.month+'-'+String(res.day).padStart(2,'0')+'T00:00:00+09:00'));
+ const totalPrice=items.reduce((sum,item)=>sum+quote(item).amt,0);
+ const html='<h3>ご予約内容</h3><p>受取日時　'+escape(pickup)+'　'+escape(String(res.time))+'</p>'+items.map((item,i)=>lineItem(item,i,false,true,true)).join('')+'<div class="bill"><strong>合計（税込）　'+items.length+'台</strong><strong>'+yen(totalPrice)+'</strong></div><p class="small">金額は現在の価格表に基づく目安です。予約内容は3分後に閉じます。</p>';
+ showLookupStatus(res);lastFour.value='';detailGate.hidden=true;errBox.textContent='';
+ readback.innerHTML=html;savedOrder.hidden=false;
+ readbackTimer=setTimeout(()=>clearReadback(),180000);
+ }catch(err){
+ if(version!==lookupVersion)return;
+ lastFour.value='';
+ errBox.textContent=err.message===deskErrors.limited?err.message:err.message===deskErrors.missing?'確認コードと電話番号の下4桁をご確認ください。':'予約内容を取得できませんでした。時間をおいてお試しください。';
+ }finally{detailBtn.disabled=false}
+};
+digits.oninput=()=>{clearReadback(true);digits.value=digits.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,4);answer.classList.remove('isConfirmed');answer.textContent=''};
 $('checkTicket').onsubmit=async e=>{
  e.preventDefault();
  if($('ticketBtn').disabled)return;
  digits.oninput();
- const code=digits.value;
+ const code=digits.value,version=lookupVersion;
  if(code.length!==4){answer.textContent='確認コードを4桁で入力してください。';digits.focus();return}
  $('ticketBtn').disabled=true;answer.textContent='確認中です…';
  try{
  const res=await desk({action:'lookup',code});
- if(digits.value===code){
- answer.classList.toggle('isConfirmed',res.status==='confirmed');
- answer.textContent=ticketStates[res.status]||'予約状況を確認できませんでした。';
- }
+ if(digits.value===code&&version===lookupVersion){
+ showLookupStatus(res);
+ if(Object.hasOwn(ticketStates,res.status)){verifiedCode=code;detailGate.hidden=false}
+ }else if(version!==lookupVersion&&answer.textContent==='確認中です…')answer.textContent='';
  }catch(err){if(digits.value===code)answer.textContent=[deskErrors.missing,deskErrors.limited].includes(err.message)?err.message:'通信できませんでした。時間をおいてお試しください。'}
  finally{$('ticketBtn').disabled=false}
 };
@@ -1713,7 +1769,7 @@ function saveTicketImage(){
  showPop('予約票を画像で保存',html+btn('close','閉じる','white'));
 }
 function ticketInfo(){
- return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>この画面を保存してください。<br>予約ページ上部に4桁を入力すると、最新の状況を確認できます。<br><a href="tel:08060910445">電話での確認も可能です。(営業時間内)</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
+ return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>予約票を画像で保存するか、スクリーンショットを撮っておくことをおすすめします。<br>お名前や電話番号が含まれます。画像の共有にはご注意ください。<br>最新の予約状況は、予約ページ上部に確認コードを入力してご確認ください。<br>続けて電話番号の下4桁を入力すると、予約内容も確認できます。<br><a href="tel:08060910445">電話での確認も可能です。(営業時間内)</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
 }
 let receipt=0,attempt=null,sending=false;
 async function saveManual(){
@@ -1780,7 +1836,7 @@ function go(step){
  if(state.step===3&&step>0)return;
  if(step>0&&(!state.items.length||!state.day))return;
  syncFields();
- state.step=step;$('checkTicket').hidden=step!==0;digits.value='';answer.classList.remove('isConfirmed');answer.textContent='';
+ clearReadback(true);state.step=step;$('checkTicket').hidden=step!==0;digits.value='';answer.classList.remove('isConfirmed');answer.textContent='';
  $('staffLinks').hidden=step!==0;
  $('dock').innerHTML='';$('toast').textContent='';
  $('title').textContent=['ホールケーキのご予約','受取時間とお客様情報','ご予約内容の確認','予約を受け付けました'][step];
@@ -2354,7 +2410,7 @@ function home(focus=''){
 }
 function openRole(role){
  if(state.step!==0||!content.hidden||pop.open)return;
- previousY=window.scrollY;lastEntry=role;document.title=labels[role]+'｜Matariya Bakery';
+ clearReadback(true);previousY=window.scrollY;lastEntry=role;document.title=labels[role]+'｜Matariya Bakery';
  $('customer').hidden=$('guideBtn').hidden=$('staffLinks').hidden=$('dock').hidden=true;
  $('toast').textContent='';
  document.body.classList.add('staffView');
