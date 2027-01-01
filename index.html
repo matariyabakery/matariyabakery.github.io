@@ -1687,7 +1687,7 @@ function saveTicketImage(){
  showPop('予約票を画像で保存',html+btn('close','閉じる','white'));
 }
 function ticketInfo(){
- return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>この画面を保存してください。<br>予約ページ上部に4桁を入力すると、最新の状況を確認できます。<br><a href="tel:08060910445">電話で確認（営業時間内）</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
+ return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>この画面を保存してください。<br>予約ページ上部に4桁を入力すると、最新の状況を確認できます。<br><a href="tel:08060910445">電話での確認も可能です。(営業時間内)</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
 }
 let receipt=0,attempt=null,sending=false;
 async function saveManual(){
