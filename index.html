@@ -1000,6 +1000,14 @@ body:has(#checkOrder:checked){overflow:hidden}
 .mbReload:hover,#reloadDesk:hover{background:#fff1f4}
 #reloadDesk:disabled{color:#74344a;background:#f9eaee}
 @media print{.mbReload{display:none!important}}
+</style><style>
+.pickupSort{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pickupSort span{margin-right:3px;font-size:.9rem;font-weight:600}
+.deskBar .pickupSort button{background:#fff;color:#8d3048;border:1px solid #cba7ac;min-height:44px;padding:7px 12px;font-weight:600}
+.deskBar .pickupSort button[aria-pressed="true"]{background:#91334d;color:white;border-color:#91334d}
+.pickupSort button:focus-visible{outline:2px solid #753348;outline-offset:2px}
+@media(min-width:760px){.staffTop h1{white-space:nowrap}}
+@media(max-width:600px){.pickupSort{order:5;flex:1 0 100%}.pickupSort button{flex:1}#staffFind{width:100%}}
 </style></head>
 <body>
 <header>
@@ -1880,6 +1888,7 @@ function workspace(role,data,auth,rows,deviceKey){
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
  content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'スタッフモード　確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
  <div class="monitor"><div class="deskBar"><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
+ <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="white" id="reloadDesk">↻ リロード</button></div>
  <p id="reportDesk" role="status" class="small"></p><div id="deskList"></div></div>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
@@ -1943,13 +1952,26 @@ const limited=role==='owner';
  else{$('onceError').textContent=e.message===deskErrors.denied?'店主パスコードを確認してください。':e.message;pw.focus()}
  }finally{ok.disabled=false;busy=false;if(list.isConnected){$('onceCancel').disabled=false;gate.oncancel=()=>{pendingAction=null;pw.value=''}}}
  };
+ let pickupDirection=1;
+ function byPickup(a,b){
+ const x=a.order,y=b.order;
+ return pickupDirection*(String(x.month||'2027-01').localeCompare(String(y.month||'2027-01'))||x.day-y.day||x.time.localeCompare(y.time))||a.num-b.num;
+ }
+ function chooseDirection(direction){
+ pickupDirection=direction;
+ $('pickupAsc').setAttribute('aria-pressed',String(direction===1));
+ $('pickupDesc').setAttribute('aria-pressed',String(direction===-1));
+ paint();
+ }
+ $('pickupAsc').onclick=()=>chooseDirection(1);
+ $('pickupDesc').onclick=()=>chooseDirection(-1);
  function paint(){
  const query=search.value.trim().normalize('NFKC').toLowerCase();
- const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,'#'+r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort((a,b)=>a.order.day-b.order.day||a.order.time.localeCompare(b.order.time)||a.num-b.num);
- const signature=JSON.stringify([filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
+ const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,'#'+r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
+ const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
- list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th>受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
+ list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
  return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span>${o.test?'<span class="testlabel">テスト</span>':''}</td><td class="refCell">#${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付 #${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
@@ -1964,7 +1986,7 @@ const limited=role==='owner';
  }).join('')+'</tbody></table>':'<p class="panel">該当する予約はありません。</p>';
  version=signature;
  }
- report.textContent='表示 '+show.length+'件 ／ 全'+rows.length+'件　'+new Date().toLocaleTimeString('ja-JP')+' 更新';
+ report.textContent=(pickupDirection===1?'早い順':'遅い順')+'　表示 '+show.length+'件 ／ 全'+rows.length+'件　'+new Date().toLocaleTimeString('ja-JP')+' 更新';
  }
  async function refresh(change){
  if(busy||gate.open||!list.isConnected)return;
