@@ -958,7 +958,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger .lineRow:is(:hover,:focus-within,.expanded){background:#fff6ef}
 #ledger .arrivalTag{display:none}
 #ledger tr.lineRow.freshBooking{background:#ffec9c;scroll-margin-block:124px 10px}
-#ledger tr.lineRow.freshBooking .arrivalTag{display:block;width:fit-content;border-radius:5px;background:#873047;color:#fff;padding:2px 6px;font-size:.72rem;line-height:1.35;font-weight:700;letter-spacing:.04em}
+#ledger tr.lineRow:is(.recentBooking,.freshBooking) .arrivalTag{display:block;width:fit-content;margin-bottom:2px;border-radius:6px;background:#873047;color:white;padding:3px 8px;font-size:.9rem;line-height:1.25;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 #ledger tr.lineRow.freshBooking .badge.pending{background:#fff9e4;color:#674400}
 @media(min-width:691px){
  #ledger tr.lineRow.freshBooking>td{background-color:inherit}
@@ -966,7 +966,8 @@ body:has(#checkOrder:checked){overflow:hidden}
 }
 @media(max-width:690px){
  #ledger tr.lineRow.freshBooking{box-shadow:inset 4px 0 #b66500}
- #ledger tr.lineRow.freshBooking .arrivalTag{display:inline-block;margin-right:4px;vertical-align:middle}
+ #ledger tr.lineRow:is(.recentBooking,.freshBooking) .arrivalTag{display:inline-block;margin:0 4px 0 0;vertical-align:middle}
+ #ledger tr.lineRow:is(.recentBooking,.freshBooking) .statusCell .badge{vertical-align:middle}
 }
 @keyframes mbFreshBooking{0%,100%{background-color:#ffdb66}50%{background-color:#fffbed}}
 @media screen and (prefers-reduced-motion:no-preference){
@@ -2396,7 +2397,8 @@ async function staffProof(role,code,pin){
 function setupChimes(role,initial,repaint){
  const t=calText,button=$('deskChime'),badge=$('quickCount_pending'),pending=$('quick_pending');
  const key='mb.chime.1.'+role,seen=new Set(initial.map(r=>String(r.num)));
- const ledger=$('deskList'),freshUntil=new Map(),highlightMs=30000;
+ const ledger=$('deskList'),freshUntil=new Map(),highlightMs=30000,tagMs=24*60*60*1000;
+ const isPendingOnline=r=>!r.trashed_at&&r.status==='pending'&&!/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.test(r.order.notes||'');
  let highlightTimer;
  function afterDialog(){
  if(!disposed&&ledger.isConnected&&[...freshUntil.values()].includes(0))repaint();
@@ -2414,13 +2416,23 @@ function setupChimes(role,initial,repaint){
  }
  return arriving;
  }
- function highlightRows(arriving){
- if(disposed||!freshUntil.size)return;
+ function highlightRows(arriving,bookings){
+ if(disposed)return;
  clearTimeout(highlightTimer);
- const now=Date.now();
+ const now=Date.now(),recent=new Set();
  let next=Infinity,reveal=null;
+ // The badge follows the stored receipt time, independently of the local 30-second pulse.
+ for(const r of bookings){
+ if(!isPendingOnline(r)||r.placed==null)continue;
+ const placed=new Date(r.placed).getTime(),expires=placed+tagMs;
+ if(placed<=now&&now<expires){
+ recent.add(String(r.num));
+ next=Math.min(next,expires);
+ }
+ }
  for(const row of ledger.querySelectorAll('tr.lineRow[data-open]')){
  const num=row.dataset.open,until=freshUntil.get(num);
+ row.classList.toggle('recentBooking',recent.has(num));
  if(!reveal&&arriving.has(num))reveal=row;
  if(until>now&&row.querySelector('.badge.pending')){
  if(!row.classList.contains('freshBooking')){
@@ -2523,8 +2535,8 @@ function setupChimes(role,initial,repaint){
  let count=0;
  for(const r of rows){
  const num=String(r.num);
- if(r.trashed_at||r.status!=='pending')freshUntil.delete(num);
- else if(!seen.has(num)&&!/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.test(r.order.notes||'')){
+ if(!isPendingOnline(r))freshUntil.delete(num);
+ else if(!seen.has(num)){
  // Zero means this new booking has not yet been shown in the list.
  freshUntil.set(num,0);
  count++;
@@ -3108,7 +3120,7 @@ if(role==='admin'){
  version=signature;
  if(focusedSort)list.querySelector('button[data-desk-sort="'+focusedSort+'"]')?.focus({preventScroll:true});
  }
- chimes.highlightRows(arriving);
+ chimes.highlightRows(arriving,show);
  report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+scope.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+' 更新</span>';
  }
  let openAfterRefresh=false;
