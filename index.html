@@ -1312,6 +1312,16 @@ body.staffView .head:has(#heading) #privacy{display:none}
 .staffTitleBox #devicesButton{background:#ffe65b;color:#402b14;border-color:#d8b534;font-weight:700}
 .staffTitleBox #devicesButton:hover{background:#ffdc37}
 .staffTitleBox #devicesButton.hasDevices{border-color:#ac5a10;box-shadow:inset 0 0 0 1px #ac5a10}
+#deskChime{border:1px solid #d4b8bf;color:#72354a;background:white;border-radius:8px;white-space:nowrap;font-weight:600}
+#deskChime[data-on=true]{background:#fceef2;border-color:#ba7d90;color:#842a47}
+#toneChoices{display:grid;gap:7px;margin:14px 0}
+#toneChoices button{display:grid;grid-template-columns:22px 1fr 20px;text-align:left;align-items:center;gap:7px;min-height:48px;padding:9px 12px;border:1px solid #ddcacc;background:#fff;border-radius:12px;color:#472f35;font-size:1rem}
+#toneChoices button[aria-pressed=true]{background:#fff2f5;border-color:#a13454;color:#8a2746;font-weight:700}
+#toneChoices button span:first-child{font-size:.8rem;color:#9d344f}
+#quick_pending #quickCount_pending.newRequest{background:#ffdb55;color:#532c00;box-shadow:0 0 0 2px #bf641b}
+@keyframes mbNewRequest{50%{background:#942543;color:#fff;box-shadow:0 0 0 3px #f7b34b}}
+@media(prefers-reduced-motion:no-preference){#quick_pending #quickCount_pending.newRequest{animation:mbNewRequest .8s ease-in-out 6}}
+@media(max-width:420px){body.staffView .monitor>.deskBar .deskTools{width:100%;justify-content:flex-end;gap:4px;flex-wrap:wrap}body.staffView .monitor>.deskBar .deskTools :is(#deskChime,button.langSwitch){padding-inline:5px;font-size:13px}body.staffView .monitor>.deskBar .deskTools #deskChime{margin-right:auto}}
 </style></head>
 <body>
 <header>
@@ -2321,6 +2331,99 @@ async function staffProof(role,code,pin){
  const h=await crypto.subtle.digest('SHA-256',bytes);
  return {role,token:Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,'0')).join('')};
 }
+function setupChimes(role,initial){
+ const t=calText,button=$('deskChime'),badge=$('quickCount_pending'),pending=$('quick_pending');
+ const key='mb.chime.1.'+role,seen=new Set(initial.map(r=>String(r.num)));
+ const tones={
+  bell:['やさしいベル','Soft bell',[76,81,83],.22,.86,.086,[[1,1],[2.01,.19],[3.98,.05]]],
+  wood:['陽だまりの木琴','Sunny marimba',[72,79,76,84],.145,.39,.115,[[1,1],[3.98,.15],[6.1,.032]]],
+  glass:['ガラスのチャイム','Glass chimes',[79,86,88,91],.21,1.15,.067,[[1,1],[2.72,.11],[4.08,.03]]],
+  scale:['ドレミファソラシド','Do re mi',[60,62,64,65,67,69,71,72],.135,.39,.097,[[1,1],[2,.2],[3,.035]]]
+ };
+ let choice='off',ctx=null,serial=0,voices=[],disposed=false,warning=false,timeout;
+ try{const saved=localStorage.getItem(key);if(Object.hasOwn(tones,saved))choice=saved}catch{}
+ function label(k){return k==='off'?t('音なし','Off'):t(...tones[k].slice(0,2))}
+ function draw(){
+ button.textContent='♪ '+t('通知音','Sound')+(choice==='off'?' OFF':warning?' !':' ON');
+ button.dataset.on=String(choice!=='off');
+ button.title=t('新規予約の通知音','New booking sound')+' · '+label(choice);
+ button.setAttribute('aria-label',button.title);
+ }
+ function stop(){
+ ++serial;
+ for(const osc of voices){try{osc.stop()}catch{}}
+ voices=[];
+ }
+ function enable(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!ctx||ctx.state==='closed')ctx=new AC();
+ return ctx.state==='running'?Promise.resolve():ctx.resume();
+ }
+ function unlock(){
+ if(disposed||choice==='off'||document.hidden||ctx?.state==='running')return;
+ try{enable().then(()=>{if(!disposed){warning=false;draw()}}).catch(()=>{warning=true;draw()})}catch{warning=true;draw()}
+ }
+ async function play(k){
+ stop();if(k==='off'||disposed)return;
+ const id=serial;
+ try{
+ await enable();
+ if(disposed||id!==serial||document.hidden)return;
+ const [,,notes,step,release,volume,partials]=tones[k],start=ctx.currentTime+.018;
+ notes.forEach((m,i)=>partials.forEach(([ratio,level],j)=>{
+ const at=start+i*step,duration=release*(j ? .43 : 1)*(i===notes.length-1?1.28:1);
+ const osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.frequency.value=440*Math.pow(2,(m-69)/12)*ratio;
+ gain.gain.setValueAtTime(0,at);
+ gain.gain.linearRampToValueAtTime(volume*level,at+(k==='wood' ? .004 : .012));
+ gain.gain.exponentialRampToValueAtTime(.00008,at+duration);
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.onended=()=>{osc.disconnect();gain.disconnect();voices=voices.filter(v=>v!==osc)};
+ voices.push(osc);osc.start(at);osc.stop(at+duration+.01);
+ }));
+ warning=false;draw();
+ }catch{warning=true;draw();const err=$('toneNotice');if(err)err.textContent=t('音を再生できません。端末の音声設定をご確認ください。','Audio unavailable. Check your device settings.')}
+ }
+ function clear(){clearTimeout(timeout);badge.classList.remove('newRequest')}
+ function update(rows){
+ const fresh=rows.filter(r=>!seen.has(String(r.num))&&!r.trashed_at&&r.status==='pending'&&!/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.test(r.order.notes||''));
+ if(disposed||document.hidden||manual)return;
+ for(const r of rows)seen.add(String(r.num));
+ if(!rows.some(r=>!r.trashed_at&&r.status==='pending'))clear();
+ if(!fresh.length)return;
+ clear();void badge.offsetWidth;badge.classList.add('newRequest');timeout=setTimeout(clear,4800);
+ flash(t('新しいネット予約が入りました。','New online booking received.')+' '+fresh.length+t('件',''));
+ if(choice!=='off')play(choice);
+ }
+ button.onclick=()=>{
+ if(pop.open||manual||disposed)return;
+ let draft=choice;
+ showPop(t('新規予約の通知音','New booking sound'),'<div id="tonePicker" translate="no"><p class="small">'+t('音を選ぶと試聴できます。予約一覧を表示中に、新しいネット予約を受信すると鳴ります。','Select a sound to preview it. Alerts play when the visible booking list receives new online bookings.')+'</p><div id="toneChoices"></div><p class="small" id="toneNotice" role="status">'+t('このブラウザの','Saved in this browser for ')+t(role==='owner'?'店主用':'管理者用',role==='owner'?'Owner':'Admin')+t('に保存します。','.')+'</p><div class="bottom"><button class="white" type="button" data-act="close">'+t('戻る','Back')+'</button><button id="saveTone" type="button" class="primary">'+t('保存','Save')+'</button></div></div>');
+ const choices=$('toneChoices');
+ function select(){for(const b of choices.children){const active=b.dataset.tone===draft;b.setAttribute('aria-pressed',String(active));b.lastElementChild.textContent=active?'✓':''}}
+ for(const k of [...Object.keys(tones),'off']){
+ const b=document.createElement('button');b.type='button';b.dataset.tone=k;
+ b.innerHTML='<span aria-hidden="true">'+(k==='off'?'—':'▶')+'</span><span>'+label(k)+'</span><b aria-hidden="true"></b>';
+ b.onclick=()=>{draft=k;select();play(k)};choices.append(b)
+ }
+ select();
+ pop.addEventListener('close',stop,{once:true});
+ $('saveTone').onclick=()=>{
+ choice=draft;warning=false;draw();
+ let ok=true;try{localStorage.setItem(key,choice)}catch{ok=false}
+ pop.close();flash(ok?t('通知音を保存しました。','Sound saved.'):t('今回はログアウトまで有効です。','Setting applies until logout.'));
+ };
+ };
+ function visibility(){if(document.hidden)stop()}
+ document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
+ document.addEventListener('visibilitychange',visibility);
+ pending.addEventListener('click',clear);draw();
+ return {draw,update,dispose(){disposed=true;stop();clear();
+ document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);
+ document.removeEventListener('visibilitychange',visibility);pending.removeEventListener('click',clear);
+ if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
+ }};
+}
 function workspace(role,auth,rows){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
@@ -2330,7 +2433,7 @@ function workspace(role,auth,rows){
  <div id="editSaved" role="status" hidden></div><div id="pinBanner" class="authNoticeWrap" translate="no" hidden><details id="authHistory" class="authNotice" style="margin:0"><summary id="authSummary"></summary><div id="authEntries"></div></details><button id="dismissPin" type="button" aria-label="警告を閉じる">×</button></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
- <button class="primary" type="button" id="addManual">＋ 手動予約</button><span class="deskTools"><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
+ <button class="primary" type="button" id="addManual">＋ 手動予約</button><span class="deskTools"><button type="button" id="deskChime" translate="no" aria-haspopup="dialog">♪ 通知音 OFF</button><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
  <p id="trashNotice" class="small" hidden>ゴミ箱の予約は集計対象外です。削除から60日後に自動で完全削除されます。「詳細」から復元できます。</p><div class="monthBar" aria-label="月別集計">
  <div id="monthSummary" class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
@@ -2352,6 +2455,7 @@ function workspace(role,auth,rows){
  const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
  let busy=false,last=Date.now(),version='',timer;
  const resetIdle=()=>last=Date.now();
+ const chimes=setupChimes(role,rows);
 
  const gate=$('ownerGate'),search=$('staffFind');
  let pendingAction=null,shownPhone=null,phoneTimer;
@@ -2412,7 +2516,7 @@ function workspace(role,auth,rows){
  if(!list.isConnected)return;
  dismissGate();
  const [newer]=await Promise.all([desk({...auth,action:'list',includeTrash:true}),loadCalendar()]);
- if(list.isConnected){rows=newer;paint()}
+ if(list.isConnected){rows=newer;paint();chimes.update(rows)}
  }catch(e){
  if(!list.isConnected)return;
  if(changed||e.message===deskErrors.stale){dismissGate();report.textContent=changed?'操作は完了しました。一覧を更新してください。':e.message;mbAlert(report.textContent)}
@@ -2574,7 +2678,7 @@ if(role==='admin'){
  loadDevices();
 }
 
- const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices()});
+ const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw()});
  pinLanguage.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
  function briefCard(id,title,ms,orders,note,completed,isToday){
@@ -2785,7 +2889,7 @@ if(role==='admin'){
  try{
  if(change)await desk({...auth,...change});
  const newer=await desk({...auth,action:'list',includeTrash:true});
- if(list.isConnected){rows=newer;paint();if(openAfterRefresh&&!brief.open&&!gate.open)brief.showModal()}
+ if(list.isConnected){rows=newer;paint();chimes.update(rows);if(openAfterRefresh&&!brief.open&&!gate.open)brief.showModal()}
  }catch(e){if(list.isConnected&&e.message===deskErrors.expired){home(role);return}report.textContent=e.message+'　更新してください。';if(change&&list.isConnected)mbAlert(report.textContent)}
  finally{busy=false;openAfterRefresh=false;if(list.isConnected)$('openBrief').disabled=false}
  }
@@ -2937,7 +3041,7 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{deskHeading.remove();if(pop.open)pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{chimes.dispose();deskHeading.remove();if(pop.open)pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
