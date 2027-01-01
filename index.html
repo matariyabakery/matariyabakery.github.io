@@ -2199,7 +2199,16 @@ function workspace(role,auth,rows){
  const o=r.order;
  if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+'お渡し済みに変更しますか？ お客様への自動通知はありません。'))refresh({action:'status',status:to,num:r.num,rev:r.rev})
  };
- filter.onchange=()=>{previousView=null;paint()};$('reloadDesk').onclick=async function(){
+ filter.onchange=()=>{previousView=null;paint()};const reloadButton=$('reloadDesk'),trashButton=$('quick_trash');
+ function matchTrashSize(){
+ const {width,height}=trashButton.getBoundingClientRect();
+ if(!width||!height)return;
+ Object.assign(reloadButton.style,{boxSizing:'border-box',flex:'0 0 '+width+'px',width:width+'px',height:height+'px',minHeight:height+'px'});
+ }
+ const trashSizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(matchTrashSize):null;
+ trashSizeObserver?.observe(trashButton,{box:'border-box'});
+ matchTrashSize();
+ $('reloadDesk').onclick=async function(){
  if(busy||gate.open)return;
  this.disabled=true;this.setAttribute('aria-busy','true');
  try{await refresh()}finally{this.disabled=false;this.setAttribute('aria-busy','false')}
@@ -2262,7 +2271,7 @@ function workspace(role,auth,rows){
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
