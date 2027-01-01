@@ -1068,6 +1068,19 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 }
 @media(max-width:360px){.quickDesk button{flex-direction:column;line-height:1.15;gap:3px}}
 @media print{body.staffView .staffTop{display:none!important}}
+</style><style>
+#pickupBrief{margin:auto;width:min(440px,93vw);padding:clamp(15px,4vw,25px);background:#fffdfa;max-height:92dvh;overflow:auto}
+#pickupBrief h2{font-size:1.25rem;text-align:center;margin:0 0 15px}
+#pickupBrief .briefDay{display:block;position:relative;text-align:left;width:100%;border:1px solid #e9d5d8;border-radius:14px;background:#fff;color:var(--ink);padding:14px 30px 14px 16px;margin-bottom:10px;font:inherit;cursor:pointer}
+#pickupBrief #briefToday{background:#fff2f4;border-color:#edc9d2}
+#pickupBrief .briefDay:after{position:absolute;content:"›";top:50%;right:13px;transform:translateY(-50%);font-size:1.45rem;color:#94334e}
+#pickupBrief .briefDay:hover{border-color:#91334d}
+#pickupBrief .briefDay span{display:block;font-size:.94rem;font-weight:600}
+#pickupBrief .briefDay b{display:block;font-size:1.55rem;line-height:1.4;color:#91334d;margin:5px 0 0;font-variant-numeric:tabular-nums}
+#pickupBrief small{display:block;font-size:.84rem;margin-top:4px;color:#705354}
+#pickupBrief .briefPending{color:#8b5106;font-weight:600}
+#pickupBrief p{margin:12px 0;font-size:.82rem;line-height:1.55}
+#pickupBrief .primary{width:100%;min-height:44px}
 </style></head>
 <body>
 <header>
@@ -1835,6 +1848,13 @@ function workspace(role,auth,rows){
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
  <div id="monthFigures" class="monthFigures" role="status"></div>
  <p id="reportDesk" role="status" class="small"></p></div><div id="deskList"></div></div>
+ <dialog id="pickupBrief" aria-labelledby="briefHeading">
+ <h2 id="briefHeading">本日と明日の受け渡し予定</h2>
+ <button type="button" class="briefDay" id="briefToday"></button>
+ <button type="button" class="briefDay" id="briefTomorrow"></button>
+ <p class="small">未承認分を含む、お渡し前の件数と台数です。日付を押すと、その日の予約を確認できます。</p>
+ <button type="button" class="primary" id="briefClose" autofocus>予約一覧へ</button>
+ </dialog>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
  <h2 id="onceTitle"></h2><p id="onceInfo"></p><label class="field">${labels[role]}パスコード<input id="oncePin" type="password" inputmode="numeric" required maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label><p class="small">今回の操作だけ許可します。お客様への自動通知はありません。</p><div id="onceError" role="alert" class="danger"></div><div class="deskBar"><button id="onceCancel" type="button" class="white">戻る</button><button class="primary" type="submit" id="onceOK">実行する</button></div></form></dialog>
 `;
@@ -1947,6 +1967,21 @@ function workspace(role,auth,rows){
  }
  figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b><small>テスト･キャンセル･削除は対象外</small>';
  }
+ const brief=$('pickupBrief');
+ const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
+ function briefCard(id,title,ms,orders){
+ const live=orders.filter(r=>!r.order.test),pending=live.filter(r=>r.status==='pending'),tests=orders.filter(r=>r.order.test);
+ const count=items=>items.length+'件・'+items.reduce((n,r)=>n+r.order.items.length,0)+'台';
+ const parts=fullDay.formatToParts(ms);
+ const part=k=>parts.find(p=>p.type===k).value;
+ const label=title+'　'+part('month')+'月'+part('day')+'日（'+part('weekday')+'）';
+ const html='<span>'+label+'</span><b>'+count(live)+'</b>'+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
+ if($(id).innerHTML!==html)$(id).innerHTML=html;
+ }
+ $('briefClose').onclick=()=>brief.close();
+ for(const [id,key] of [['briefToday','today'],['briefTomorrow','tomorrow']]){
+ $(id).onclick=()=>{brief.close();$('quick_'+key).click();$('quick_'+key).focus()};
+ }
  const quickKeys=['today','tomorrow','pending','trash'];
  const pickupFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
  const dayKey=ms=>pickupFormat.format(ms).replaceAll('/','-');
@@ -1977,6 +2012,8 @@ function workspace(role,auth,rows){
  pending:active.filter(r=>r.status==='pending'),
  trash:rows.filter(r=>r.trashed_at&&Date.parse(r.purge_at)>now)
  };
+ briefCard('briefToday','本日',now,groups.today);
+ briefCard('briefTomorrow','明日',now+86400000,groups.tomorrow);
  for(const key of quickKeys){
  const control=$('quick_'+key),count=groups[key].length;
  $('quickCount_'+key).textContent=String(count);
@@ -2038,12 +2075,12 @@ function workspace(role,auth,rows){
  this.disabled=true;this.textContent='読込中…';
  try{await refresh()}finally{this.disabled=false;this.textContent='↻ リロード'}
  };
- paint();$('heading').focus();window.scrollTo(0,0);
+ paint();$('heading').focus();window.scrollTo(0,0);brief.showModal();
  function tick(){if(document.hidden)hidePhone();if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
