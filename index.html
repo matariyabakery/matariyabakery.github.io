@@ -996,6 +996,16 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger button[data-row]{background:#92354c;color:white;border-radius:9px;text-decoration:none;padding:7px 10px;min-width:58px;min-height:44px;white-space:nowrap}
 #ledger button[data-row][aria-expanded=true]{background:#f6e3e7;color:#7a2840}
 #ledger .lineRow{cursor:default}
+#ledger .lineRow td:first-child{font-weight:600;white-space:nowrap}
+#ledger .lineRow td.placedCell{color:#715e5b;font-size:.83rem;line-height:1.5}
+@media(max-width:740px){#ledger .lineRow td.placedCell{font-size:.75rem}}
+#ledger .placedLabel{display:none}
+#ledger .placedTime{display:block}
+#ledger .placedCell time{white-space:nowrap}
+#ledger th.placedHeading{color:#715e5b;font-weight:500}
+@media(min-width:691px) and (max-width:1000px){
+ #ledger th,#ledger .lineRow td{padding-inline:4px}
+}
 #ledger tr[hidden]{display:none!important}
 #ledger th:last-child,#ledger .lineRow td:last-child{text-align:right;padding-right:9px}
 @media(max-width:910px){#ledger .secondary{display:none}}
@@ -1004,17 +1014,20 @@ body:has(#checkOrder:checked){overflow:hidden}
  #ledger thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  #ledger tr.lineRow:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:9px 10px}
  #ledger .lineRow td{padding:0;min-width:0}
- #ledger .lineRow td:first-child{grid-column:1;grid-row:1;font-weight:600}
- #ledger .lineRow td:first-child b{display:inline!important}
- #ledger .lineRow td:nth-child(2){grid-column:1;grid-row:2}
- #ledger .lineRow .refCell{display:block;grid-column:1;grid-row:3;color:#715e5b}
+ #ledger .lineRow td:first-child{grid-column:1;grid-row:1;font-size:.875rem;line-height:1.4}
+ #ledger .lineRow td:first-child b{display:inline!important;font-size:inherit}
+ #ledger .lineRow td.placedCell{grid-column:1;grid-row:2;align-self:start}
+ #ledger .placedLabel,#ledger .placedTime{display:inline}
+ #ledger .lineRow .statusCell{grid-column:1;grid-row:3}
+ #ledger .lineRow .refCell{display:block;grid-column:1;grid-row:4;color:#715e5b}
  #ledger .lineRow .mobileRef{display:none!important}
- #ledger .lineRow td:nth-child(4){grid-column:2;grid-row:1}
+ #ledger .lineRow .ticketCell{grid-column:2;grid-row:1 / 3;align-self:start;overflow-wrap:anywhere}
  #ledger .codeNum:before{content:'コード ';font-weight:400}
- #ledger .lineRow .who{grid-column:2;grid-row:2;max-width:none;font-weight:bold}
- #ledger .lineRow .phoneCell{grid-column:2 / 4;grid-row:3;font-size:.85rem;white-space:normal;overflow-wrap:anywhere}
+ html[lang=en] #ledger .codeNum:before{content:'Code '}
+ #ledger .lineRow .who{grid-column:2;grid-row:3;max-width:none;font-weight:bold}
+ #ledger .lineRow .phoneCell{grid-column:2 / 4;grid-row:4;font-size:.85rem;white-space:normal;overflow-wrap:anywhere}
  #ledger .phoneCell button{min-height:34px}
- #ledger .lineRow td:last-child{grid-column:3;grid-row:1 / 3;padding:0}
+ #ledger .lineRow td:last-child{grid-column:3;grid-row:1 / 4;padding:0}
  
 }
 </style><style>#access [hidden]{display:none!important}</style><style>
@@ -2676,6 +2689,13 @@ function workspace(role,auth,rows){
  }finally{ok.disabled=false;busy=false;if(list.isConnected){$('onceCancel').disabled=false;gate.oncancel=()=>{pendingAction=null;pw.value=''}}}
  };
  let pickupDirection=1;
+ const placedFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ function placedStamp(placed){
+ const date=placed==null?null:new Date(placed);
+ if(!date||!Number.isFinite(date.getTime()))return '—';
+ const parts=Object.fromEntries(placedFormat.formatToParts(date).map(p=>[p.type,p.value]));
+ return '<time datetime="'+date.toISOString()+'" translate="no">'+parts.month+'/'+parts.day+' <span class="placedTime">'+parts.hour+':'+parts.minute+'</span></time>';
+ }
  function pickupGroup(r){
  if(r.trashed_at)return 0;
  if(r.status==='done')return 2;
@@ -2928,16 +2948,16 @@ if(role==='admin'){
  const matches=filter.value==='specific'?active.filter(r=>due(r,specificDay)):quickKeys.includes(filter.value)?groups[filter.value]:active.filter(r=>filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value);
  const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query))).sort(byPickup);
  if(!trash)monthly(show);
- const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.status,r.code])]);
+ const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.status,r.code,r.placed])]);
  if(signature!==version){hidePhone();
  const grouped=show.length>1&&pickupGroup(show[0])!==pickupGroup(show[show.length-1]);
  const ledgerLabel=grouped?'予約台帳・未渡し、キャンセル、お渡し済みの順。各区分は受取日時順':'予約台帳・受取日時順';
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
- list.innerHTML=show.length?'<table id="ledger" aria-label="'+ledgerLabel+'"><thead><tr><th aria-sort="'+(grouped?'other':pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
+ list.innerHTML=show.length?'<table id="ledger" aria-label="'+ledgerLabel+'"><thead><tr><th aria-sort="'+(grouped?'other':pickupDirection===1?'ascending':'descending')+'">受取日時</th><th class="placedHeading">受付日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who"><span translate="no">${escape(o.name)}</span>${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
- <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td class="placedCell"><span class="placedLabel">受付日時 </span>${placedStamp(r.placed)}</td><td class="statusCell"><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td class="ticketCell"><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who"><span translate="no">${escape(o.name)}</span>${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="10" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${r.num}　<span translate="no">${escape(o.name)}</span> 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
  <p class="small">受付方法　${escape(channel||'Web')}　受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
