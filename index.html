@@ -1369,7 +1369,7 @@ body:not(.staffView) #backupButton{display:none}
   <button type="button" class="langSwitch langExtra" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
  </div>
 </header>
-<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><strong id="editBanner"></strong><label id="editReasonLabel">変更理由<select id="editReason"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="counter">店頭</option><option value="shop">店舗都合</option></select></label><button type="button" class="text" id="manualReturn"><span aria-hidden="true">←</span>予約一覧に戻る</button></section><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
+<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><strong id="editBanner"></strong><label id="editReasonLabel">変更理由<select id="editReason"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="counter">店頭</option><option value="shop">店舗都合</option></select></label><button type="button" class="text" id="manualReturn"><span aria-hidden="true">←</span>予約一覧に戻る</button></section><div id="openNote" hidden role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
  <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage">↻ リロード</button></div>
  <nav id="steps" aria-label="予約の手順"></nav>
  </div>
@@ -1605,6 +1605,7 @@ function renderIntake(){
  if(intakeUnavailable)button.disabled=false;
  button.title=intakeUnavailable?t('再読み込み','Reload'):paused?t('ネット予約を再開','Resume online bookings'):t('ネット予約を一時停止','Pause online bookings');
  }
+ $('openNote').hidden=!intake||intakeUnavailable||paused;
  const notice=$('pauseNote');
  notice.hidden=!!manual||state.step===3||!paused;
  notice.textContent=t('現在、新規のネット予約を一時停止しています。お申し込み済みの方は引き続き予約状況を確認できます。','New online bookings are temporarily paused. You can still check existing bookings.');
