@@ -1074,6 +1074,11 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 #pickupBrief .briefDay{display:block;position:relative;text-align:left;width:100%;border:1px solid #e9d5d8;border-radius:14px;background:#fff;color:var(--ink);padding:14px 30px 14px 16px;margin-bottom:10px;font:inherit;cursor:pointer}
 #pickupBrief #briefToday{background:#fff2f4;border-color:#edc9d2}
 #pickupBrief .briefDay:after{position:absolute;content:"›";top:50%;right:13px;transform:translateY(-50%);font-size:1.45rem;color:#94334e}
+#pickupBrief .briefDay .briefCounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+#pickupBrief .briefCounts>span{font-size:.84rem;color:#91334d;line-height:1.4;overflow-wrap:anywhere}
+#pickupBrief .briefCounts b{font-size:clamp(1rem,5vw,1.35rem);margin:1px 0 0;color:inherit}
+#pickupBrief .briefCounts .briefDone{color:#175aa5;text-align:right}
+@media(max-width:380px){#pickupBrief .briefDay{padding:10px 22px 10px 10px}#pickupBrief .briefDay:after{right:7px}}
 #pickupBrief .briefDay:hover{border-color:#91334d}
 #pickupBrief .briefDay span{display:block;font-size:.94rem;font-weight:600}
 #pickupBrief .briefDay b{display:block;font-size:1.55rem;line-height:1.4;color:#91334d;margin:5px 0 0;font-variant-numeric:tabular-nums}
@@ -1951,7 +1956,7 @@ function workspace(role,auth,rows){
  <h2 id="briefHeading">直近の受け渡し予定</h2>
  <button type="button" class="briefDay" id="briefToday"></button>
  <button type="button" class="briefDay" id="briefTomorrow"></button>
- <p id="briefUnpublished" class="small" hidden>これ以降の受渡予定は未発表です。</p><p class="small">未承認分を含む、お渡し前の件数と台数です。日付を押すと、その日の予約を確認できます。</p>
+ <p id="briefUnpublished" class="small" hidden>これ以降の受渡予定は未発表です。</p><p class="small">受け渡し前には未承認分も含みます。日付を押すと、受け渡し前の予約を確認できます。</p>
  <button type="button" class="primary" id="briefClose" autofocus>予約一覧へ</button>
  </dialog>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
@@ -2068,14 +2073,14 @@ function workspace(role,auth,rows){
  }
  const brief=$('pickupBrief');
  const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
- function briefCard(id,title,ms,orders,note){
+ function briefCard(id,title,ms,orders,note,completed){
  $(id).hidden=false;$(id).dataset.pickupDay=dayKey(ms);
  const live=orders.filter(r=>!r.order.test),pending=live.filter(r=>r.status==='pending'),tests=orders.filter(r=>r.order.test);
  const count=items=>items.length+'件・'+items.reduce((n,r)=>n+r.order.items.length,0)+'台';
  const parts=fullDay.formatToParts(ms);
  const part=k=>parts.find(p=>p.type===k).value;
  const label=(title?title+'　':'')+part('month')+'月'+part('day')+'日（'+part('weekday')+'）';
- const html='<span>'+label+'</span>'+(note?'<small class="briefPending">'+note+'</small>':'')+'<b>'+count(live)+'</b>'+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
+ const html='<span>'+label+'</span>'+(note?'<small class="briefPending">'+note+'</small>':'')+'<span class="briefCounts"><span>受け渡し前<b>'+count(live)+'</b></span><span class="briefDone">受け渡し済み<b>'+count(completed)+'</b></span></span>'+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
  if($(id).innerHTML!==html)$(id).innerHTML=html;
  }
  $('briefClose').onclick=()=>brief.close();
@@ -2120,7 +2125,8 @@ function workspace(role,auth,rows){
  $('trashNotice').hidden=!trash;
  $('monthSummary').hidden=trash;figures.style.display=trash?'none':'';
  const active=rows.filter(r=>!r.trashed_at);
- const due=(r,key)=>['confirmed','pending'].includes(r.status)&&r.order.month+'-'+String(r.order.day).padStart(2,'0')===key;
+ const onDay=(r,key)=>r.order.month+'-'+String(r.order.day).padStart(2,'0')===key;
+ const due=(r,key)=>['confirmed','pending'].includes(r.status)&&onDay(r,key);
  const groups={
  today:active.filter(r=>due(r,today)),tomorrow:active.filter(r=>due(r,tomorrow)),
  pending:active.filter(r=>r.status==='pending'),
@@ -2132,9 +2138,10 @@ function workspace(role,auth,rows){
  const ms=now+offset*86400000,day=dayKey(ms);
  const info=day.startsWith('2027-01-')?januaryDay(Number(day.slice(-2))):null;
  const orders=active.filter(r=>due(r,day));
- if(!orders.length&&(!info||info.kind==='closed'))continue;
+ const completed=active.filter(r=>r.status==='done'&&!r.order.test&&onDay(r,day));
+ if(!orders.length&&!completed.length&&(!info||info.kind==='closed'))continue;
  const note=!info?'予定未発表・予約あり':info.kind==='closed'?'休業日・予約あり（要確認）':info.kind==='check'?'受け渡し要確認':'';
- briefCard(cards[found++],offset===0?'本日':offset===1?'明日':'',ms,orders,note);
+ briefCard(cards[found++],offset===0?'本日':offset===1?'明日':'',ms,orders,note,completed);
  }
  for(let k=found;k<2;k++){$(cards[k]).hidden=true;$(cards[k]).dataset.pickupDay='';$(cards[k]).innerHTML=''}
  $('briefUnpublished').hidden=found===2;
