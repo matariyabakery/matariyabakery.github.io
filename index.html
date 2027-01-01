@@ -1941,7 +1941,7 @@ function safeCake(x){
 function workspace(role,auth,rows){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button></div><p class="small">電話番号の表示・お渡し済み以外の変更は要認証<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
+ content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button></div><p class="small">お渡し済み以外の変更は要認証<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${[['today','本日'],['tomorrow','明日'],['pending','未承認'],['trash','ゴミ箱']].map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
@@ -1969,9 +1969,11 @@ function workspace(role,auth,rows){
  const gate=$('ownerGate'),search=$('staffFind');
  let pendingAction=null,shownPhone=null,phoneTimer;
  function prettyTel(t){return String(t||'').replace(/^(0[789]0)([0-9]{4})([0-9]{4})$/,(_,a,b,c)=>[a,b,c].join('-'))}
+ let phoneRequest=0;
  function hidePhone(){
+ phoneRequest++;
  clearTimeout(phoneTimer);
- if(shownPhone){shownPhone.textContent='表示（要認証）';shownPhone=null}
+ if(shownPhone){shownPhone.textContent='表示';shownPhone=null}
  }
  function showPhone(r){
  hidePhone();
@@ -1985,7 +1987,7 @@ function workspace(role,auth,rows){
  const trashWarning='この予約をゴミ箱に移しますか？ 一覧・月別集計・お客様の照会から外れます。削除後60日間は復元できます。期限を過ぎると自動で完全削除され、元に戻せません。';
  const restoreWarning='削除前の状態で一覧に戻しますか？ お客様への自動通知はありません。';
  function requestOwner(r,to){
- const title=to==='delete'?'ゴミ箱に移動':to==='restore'?'予約を復元':to==='phone'?'電話番号の表示':to==='forget'?'端末登録を解除':states[to];
+ const title=to==='delete'?'ゴミ箱に移動':to==='restore'?'予約を復元':to==='forget'?'端末登録を解除':states[to];
  pendingAction={r,to};
  $('onceTitle').textContent=title;
  $('onceInfo').textContent=(r?'受付番号 '+r.num+'　'+r.order.name+' 様　'+dateStr(r.order.day)+' '+r.order.time:'')+(to==='delete'?'　'+trashWarning:to==='restore'?'　'+restoreWarning:'');
@@ -2013,17 +2015,10 @@ function workspace(role,auth,rows){
  const temp={role,session:login.session};
  try{
  if(!list.isConnected||!gate.open)return;
- if(to==='phone'){
- const match=(await desk({...temp,action:'list',includeTrash:true})).find(v=>v.num===r.num&&v.rev===r.rev&&!v.trashed_at);
- if(!match)throw Error(deskErrors.stale);
- response={tel:match.order.tel};
- }else response=await desk({...temp,action:to==='delete'||to==='restore'?to:'status',num:r.num,rev:r.rev,status:to});
+ response=await desk({...temp,action:to==='delete'||to==='restore'?to:'status',num:r.num,rev:r.rev,status:to});
  }finally{desk({...temp,action:'logout'}).catch(()=>{})}
- }else response=await desk({...auth,...one,action:'owner_action',op:['phone','delete','restore'].includes(to)?to:'status',num:r.num,rev:r.rev,status:to});
- if(to==='phone'){
- if(!list.isConnected||!gate.open)return;
- dismissGate();showPhone({num:r.num,order:{tel:response.tel}});return;
- }
+ }else response=await desk({...auth,...one,action:'owner_action',op:['delete','restore'].includes(to)?to:'status',num:r.num,rev:r.rev,status:to});
+ 
  changed=true;
  if(!list.isConnected)return;
  dismissGate();
@@ -2167,7 +2162,7 @@ function workspace(role,auth,rows){
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（要認証）</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" title="電話番号を30秒間表示">表示</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
@@ -2199,13 +2194,28 @@ function workspace(role,auth,rows){
  finally{busy=false;openAfterRefresh=false;if(list.isConnected)$('openBrief').disabled=false}
  }
  search.oninput=paint;
- list.onclick=e=>{
+ list.onclick=async e=>{
  const head=e.target.closest('button[data-row]')?.closest('tr[data-open]');
  if(head){const toggle=head.querySelector('button[data-row]'),row=$('entry'+head.dataset.open);row.hidden=!row.hidden;toggle.setAttribute('aria-expanded',String(!row.hidden));toggle.textContent=row.hidden?'詳細':'閉じる';head.classList.toggle('expanded',!row.hidden);return}
  const b=e.target.closest('button[data-num]');if(!b||busy)return;
  const r=rows.find(r=>r.num===Number(b.dataset.num)),to=b.dataset.to;
  if(to==='print'){const el=b.closest('.orderCard');el.classList.add('chosenPrint');try{window.print()}finally{el.classList.remove('chosenPrint')}return}
- if(to==='phone'&&b===shownPhone){hidePhone();return}
+ if(to==='phone'){
+ const close=b===shownPhone;
+ hidePhone();
+ if(close||!r||r.trashed_at)return;
+ const request=phoneRequest;
+ b.disabled=true;
+ try{
+ const data=role==='admin'?r.order:await desk({...auth,action:'phone',num:r.num,rev:r.rev});
+ if(request!==phoneRequest||!list.isConnected||!b.isConnected||document.hidden)return;
+ if(!data?.tel)throw Error('電話番号が登録されていません。');
+ showPhone({num:r.num,order:{tel:data.tel}});
+ }catch(err){
+ if(request===phoneRequest&&list.isConnected&&!document.hidden)alert(err.message);
+ }finally{b.disabled=false}
+ return;
+ }
  if(to!=='done'){hidePhone();requestOwner(r,to);return}
  const o=r.order;
  if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+'お渡し済みに変更しますか？ お客様への自動通知はありません。'))refresh({action:'status',status:to,num:r.num,rev:r.rev})
