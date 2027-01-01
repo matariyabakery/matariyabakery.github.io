@@ -971,7 +971,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 }
 @keyframes mbFreshBooking{0%,100%{background-color:#ffdb66}50%{background-color:#fffbed}}
 @media screen and (prefers-reduced-motion:no-preference){
- #ledger tr.lineRow.freshBooking{animation:mbFreshBooking 2s ease-in-out 15;animation-delay:var(--fresh-delay,0ms)}
+ #ledger tr.lineRow.freshBooking{animation:mbFreshBooking 2s ease-in-out 900;animation-delay:var(--fresh-delay,0ms)}
 }
 #ledger .who{max-width:10em;overflow-wrap:anywhere}
 #ledger .badge{display:inline-block;font-weight:bold;background:#fff1cc;color:#754906;border-radius:7px;padding:4px 6px;font-size:.82rem}
@@ -2397,7 +2397,9 @@ async function staffProof(role,code,pin){
 function setupChimes(role,initial,repaint){
  const t=calText,button=$('deskChime'),badge=$('quickCount_pending'),pending=$('quick_pending');
  const key='mb.chime.1.'+role,seen=new Set(initial.map(r=>String(r.num)));
- const ledger=$('deskList'),freshUntil=new Map(),highlightMs=30000,tagMs=24*60*60*1000;
+ const ledger=$('deskList'),freshUntil=new Map(),highlightMs=30*60*1000,tagMs=24*60*60*1000;
+ // Preserve the short initial priority even when an older test booking is replayed.
+ const priorityUntil=expiry=>expiry-highlightMs+30000;
  const isPendingOnline=r=>!r.trashed_at&&r.status==='pending'&&!/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.test(r.order.notes||'');
  let highlightTimer;
  function afterDialog(){
@@ -2421,7 +2423,7 @@ function setupChimes(role,initial,repaint){
  clearTimeout(highlightTimer);
  const now=Date.now(),recent=new Set();
  let next=Infinity,reveal=null;
- // The badge follows the stored receipt time, independently of the local 30-second pulse.
+ // The badge follows the stored receipt time, independently of the local 30-minute pulse.
  for(const r of bookings){
  if(!isPendingOnline(r)||r.placed==null)continue;
  const placed=new Date(r.placed).getTime(),expires=placed+tagMs;
@@ -2448,7 +2450,10 @@ function setupChimes(role,initial,repaint){
  for(const [num,until] of freshUntil){
  if(until===0)continue;
  if(until<=now)freshUntil.delete(num);
- else next=Math.min(next,until);
+ else{
+ const priorityEnd=priorityUntil(until);
+ next=Math.min(next,priorityEnd>now?priorityEnd:until);
+ }
  }
  if(next!==Infinity)highlightTimer=setTimeout(()=>{if(!disposed&&ledger.isConnected)repaint()},next-now);
  }
@@ -2577,7 +2582,7 @@ function setupChimes(role,initial,repaint){
  pending.addEventListener('click',clear);draw();
  return {draw,update,announce,startVisible,highlightRows,
  queuePreview(num){freshUntil.set(String(num),0)},
- active(num){return freshUntil.get(String(num))>Date.now()},
+ hasPriority(num){return priorityUntil(freshUntil.get(String(num)))>Date.now()},
  dispose(){disposed=true;stop();clear();clearTimeout(highlightTimer);freshUntil.clear();
  document.removeEventListener('close',afterDialog,true);
  document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);
@@ -3087,7 +3092,7 @@ if(role==='admin'){
  latestFirst();
  firstArrivals=arriving;
  }else{
- for(const num of firstArrivals)if(!chimes.active(num))firstArrivals.delete(num);
+ for(const num of firstArrivals)if(!chimes.hasPriority(num))firstArrivals.delete(num);
  }
  show.sort(byDeskDate);
  if(!trash)monthly(show);
