@@ -1154,6 +1154,15 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
  #reloadDesk[aria-busy="true"] svg{animation:deskSpin 1s linear infinite}
  @keyframes deskSpin{to{transform:rotate(360deg)}}
 }
+</style><style>
+#review .panel>.receiptHome{display:flex;margin:0 0 14px auto}
+#review .bottom .receiptHome{max-width:none}
+@media(max-width:600px){
+ #review .panel>.receiptHome{width:100%}
+ #review .bottom:has(.receiptHome){flex-direction:column;gap:10px}
+ #review .bottom:has(.receiptHome)>button{width:100%;flex:auto}
+}
+@media print{#review .receiptHome{display:none!important}}
 </style></head>
 <body>
 <header>
@@ -1733,11 +1742,12 @@ async function sendBooking(){
 }
 
 function review(done=false){
+ const returnHome=done&&!manual?btn('receiptHome','トップページに戻る','white receiptHome'):'';
  const x=januaryDay(state.day);
  const attention=x.kind==='check'||!x.deadline||uncertain();
  const dateWarning=[x.reason,!x.deadline?'年末年始を挟むため、ご予約の締切は店舗にご確認ください。':''].filter(Boolean).join('。');
  $('page').innerHTML=`<section id="review"><div class="panel">
- <div class="ticketHead"><p>${manual?'手動予約 ／ '+intakes[manual.source]:'Matariya Bakery'}</p><h2>${manual?(done?'台帳に登録しました':'手動予約の確認'):done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${manual?'':done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
+ ${returnHome}<div class="ticketHead"><p>${manual?'手動予約 ／ '+intakes[manual.source]:'Matariya Bakery'}</p><h2>${manual?(done?'台帳に登録しました':'手動予約の確認'):done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${manual?'':done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
  ${manual?manualPanel(done):done?ticketInfo():''}
  <div class="heads"><h2>${icon('cal',20)}お受け取り</h2>${btn('go:0','商品・日付を変更','text')}</div>
  <p class="chosenInfo">2027年${dateStr(state.day)}　${escape(state.time)}</p>
@@ -1747,7 +1757,7 @@ function review(done=false){
  <hr><div class="heads"><h2>お客様情報</h2>${btn('go:1','時刻・連絡先を変更','text')}</div>
  <dl class="ticket"><dt>お名前</dt><dd>${escape(state.name.trim())} 様</dd><dt>電話番号</dt><dd>${escape(state.tel)}</dd><dt>備考</dt><dd>${escape(state.notes.trim()||'なし')}</dd></dl>
  ${manual?msg('お客様への自動通知はありません。','safety'):msg(done?'受付時点では未確定です。自動通知はありません。確認コードまたはお電話でご確認ください。':(attention?'受取日や料金など、確認が必要な項目があります。<br>':'')+'下のボタンで予約内容を店舗に送信します。まだ予約は確定しません。','safety')}
- <p id="sendInfo" role="alert" class="danger"></p><div class="bottom">${manual&&done?btn('manualBack','予約一覧に戻る','primary'):done?btn('again','最初から','white')+btn('print',icon('print')+'控えを印刷','primary'):btn('go:1','戻る','white')+btn('finish',manual?'台帳に登録する':'予約を申し込む','primary')}</div></div></section>`;
+ <p id="sendInfo" role="alert" class="danger"></p><div class="bottom">${manual&&done?btn('manualBack','予約一覧に戻る','primary'):done?returnHome+btn('print',icon('print')+'控えを印刷','primary'):btn('go:1','戻る','white')+btn('finish',manual?'台帳に登録する':'予約を申し込む','primary')}</div></div></section>`;
 }
 function go(step){
  if(state.step===3&&step>0)return;
@@ -1862,6 +1872,10 @@ document.addEventListener('click',ev=>{
  case 'saveTicket':saveTicketImage();break;
  case 'print':window.print();break;
  case 'again':showPop('全部最初からやり直しますか？',`<p>選んだケーキ、受取日時、お客様情報をすべて消して、最初に戻ります。</p><div class="bottom">${btn('close','戻る','white')}${btn('reset','やり直す','primary')}</div>`);break;
+ case 'receiptHome':
+ if(manual||state.step!==3||!confirm('トップページに戻ると、この控えは画面から消えます。予約は取り消されません。確認コードを控えましたか？'))return;
+ ticketData=null;receipt=0;
+ // fall through to clear the local form
  case 'reset':pop.close();attempt=null;state.test=false;edit=null;editing=-1;Object.assign(state,{items:[],day:0,time:'',name:'',tel:'',notes:'',group:0});go(0);break;
  }
 });
