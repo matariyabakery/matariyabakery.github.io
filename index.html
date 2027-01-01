@@ -994,7 +994,7 @@ body:has(#checkOrder:checked){overflow:hidden}
  #ledger .lineRow td:last-child{grid-column:3;grid-row:1 / 3;padding:0}
  #ledger .testlabel{display:inline}
 }
-</style></head>
+</style><style>#access [hidden]{display:none!important}</style></head>
 <body>
 <header>
  <div class="wrap head">
@@ -1808,47 +1808,85 @@ function mountAdmin(host,data){
 const labels = {owner:'店主用',admin:'管理者用'};
 const content = $('content');
 function signIn(role) {
+ const fileName='Matariya-'+role+'.txt';
+ let code=remembered(role),pendingPin='',registering=false;
  content.innerHTML=`<section class="signin panel">
  <div class="seal">${icon(role==='owner'?'bag':'cal',28)}</div>
- <h1>${labels[role]}ログイン</h1>
- <p class="small">初回は専用の登録キーと4桁のパスコードを入力してください。登録キーはこのブラウザに保存されます。</p>
+ <h1 id="loginHeading">${labels[role]}ログイン</h1>
+ <p class="small" id="loginHint"></p>
  <form id="access" autocomplete="off">
- <label id="deviceEntry" class="field" ${remembered(role)?'hidden':''}>端末登録キー<input id="deviceCode" type="password" autocomplete="off" value="${escape(remembered(role))}"></label><label for="pw" class="field">パスコード</label>
- <div class="pwbox"><input id="pw" type="password" required inputmode="numeric" pattern="[0-9]{4}" title="半角数字4桁" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="err"><button type="button" id="reveal" aria-pressed="false">表示</button></div>
+ <label for="pw" class="field" id="pwLabel">パスコード（4桁）</label>
+ <div class="pwbox"><input id="pw" type="password" required autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="err"><button type="button" id="reveal" aria-pressed="false">表示</button></div>
  <p id="err" role="alert"></p>
- <button type="submit" id="enter" class="primary full">${icon('lock')}ログイン</button>
+ <button type="submit" id="enter" class="primary full"></button>
+ <button type="button" id="readKey" class="text full" hidden>登録ファイルを選んでログイン</button>
+ <button type="button" id="startOver" class="text full" hidden>パスコード入力に戻る</button>
+ <button type="button" id="replaceKey" class="text full" hidden>端末を再登録する</button>
  <button type="button" id="roles" class="text full">予約ページに戻る</button>
  </form></section>`;
- const form=$('access'), pw=$('pw'), enter=$('enter'), error=$('err'), toggle=$('reveal');
- (remembered(role)?pw:$('deviceCode')).focus();
- $('roles').onclick=()=>home(role);
+ const form=$('access'), pw=$('pw'), enter=$('enter'), error=$('err'), toggle=$('reveal'),fileBtn=$('readKey'),replace=$('replaceKey'),back=$('startOver');
+ function screen(reg){
+  registering=reg;pw.value='';pw.type='password';pw.readOnly=false;
+  toggle.textContent='表示';toggle.setAttribute('aria-pressed','false');
+  $('loginHeading').textContent=labels[role]+(reg?'・端末登録':'ログイン');
+  $('loginHint').textContent=reg?fileName+' の20文字のキーを貼り付けるか、下からファイルを選んでください。登録キーはこのブラウザに保存されます。':code?'': '初回のみ、次の画面で端末を登録します。';
+  $('pwLabel').textContent=reg?'端末登録キー':'パスコード（4桁）';
+  pw.inputMode=reg?'text':'numeric';pw.maxLength=reg?256:4;
+  pw.pattern=reg?'.{20,}':'[0-9]{4}';pw.title=reg?'登録キーを貼り付けてください':'半角数字4桁';
+  enter.disabled=false;enter.textContent=reg?'登録してログイン':code?'ログイン':'次へ';
+  fileBtn.hidden=back.hidden=!reg;replace.hidden=true;
+  fileBtn.disabled=back.disabled=false;error.textContent='';pw.focus();
+ }
+ screen(false);
+ $('roles').onclick=()=>{pendingPin='';home(role)};
+ back.onclick=()=>{pendingPin='';screen(false)};
+ replace.onclick=()=>{code='';screen(false)};
  toggle.onclick=()=>{
   const show=pw.type==='password';
   pw.type=show?'text':'password';toggle.textContent=show?'隠す':'表示';
   toggle.setAttribute('aria-pressed',String(show));pw.focus();
  };
- pw.oninput=()=>{error.textContent='';pw.removeAttribute('aria-invalid')};
+ pw.oninput=()=>{error.textContent='';if(!registering)pw.value=pw.value.normalize('NFKC').replace(/[^0-9]/g,'')};
+ function keyLine(text){return text.split(/\r?\n/).map(t=>t.trim()).find(t=>/^[A-Za-z0-9_-]{20}$/.test(t))||''}
+ pw.onpaste=e=>{if(!registering)return;const key=keyLine(e.clipboardData?.getData('text')||'');if(key){e.preventDefault();pw.value=key;error.textContent=''}};
+ fileBtn.onclick=()=>{
+  const f=document.createElement('input');f.type='file';f.accept='.txt,text/plain';
+  f.onchange=async()=>{
+   try{
+    const file=f.files[0];if(!file)return;
+    if(file.size>5000)throw Error();
+    const text=await file.text(),key=keyLine(text);
+    if(!form.isConnected||!registering||enter.disabled)return;
+    if(!key||!text.includes(labels[role]))throw Error();
+    pw.value=key;form.requestSubmit();
+   }catch{error.textContent=fileName+' を選んでください。'}
+  };f.click();
+ };
  form.onsubmit=async ev=>{
   ev.preventDefault();
   if(enter.disabled)return;
-  if(!window.crypto?.subtle){error.textContent='ファイルをダウンロードし、ChromeやSafariで開いてください。';return}
-  enter.disabled=true;enter.textContent='確認中…';pw.readOnly=true;
+  if(!window.crypto?.subtle){error.textContent='SafariまたはChromeで開いてください。';return}
+  if(!registering){
+   if(!/^[0-9]{4}$/.test(pw.value))return;
+   pendingPin=pw.value;pw.value='';
+   if(!code){screen(true);return}
+  }
+  const key=registering?keyLine(pw.value):code;
+  if(!key){error.textContent='20文字の登録キーをご確認ください。';return}
+  enter.disabled=fileBtn.disabled=back.disabled=replace.hidden=true;enter.textContent='確認中…';pw.readOnly=true;
   try{
-   const code=$('deviceCode').value.trim();
-   const proof=await staffProof(role,code,pw.value);
+   const proof=await staffProof(role,key,pendingPin);pendingPin='';pw.value='';
    const auth=role==='owner'?await desk({...proof,action:'start'}):proof;
    if(role==='owner'&&!auth.session)throw Error();
    const rows=await desk({...auth,action:'list'});
    const data=role==='admin'?{menu:MENU,days:Array.from({length:31},(_,i)=>januaryDay(i+1))}:null;
    if(!form.isConnected)return;
-   try{localStorage.setItem(roleKey(role),code)}catch{}
-   pw.value='';workspace(role,data,auth,rows,code);
+   try{localStorage.setItem(roleKey(role),key)}catch{}
+   workspace(role,data,auth,rows,key);
   }catch(e){
-   if(!form.isConnected)return;
-   enter.disabled=false;enter.textContent='ログイン';pw.readOnly=false;
+   pendingPin='';if(!form.isConnected)return;
+   screen(false);replace.hidden=!code;
    error.textContent=e.message===deskErrors.denied?e.message:'予約一覧に接続できません。再度お試しください。';
-   $('deviceEntry').hidden=false;
-   pw.value='';pw.focus()
   }
  };
 }
