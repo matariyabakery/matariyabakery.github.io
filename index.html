@@ -2977,25 +2977,25 @@ if(role==='admin'){
  if(role!=='owner'||$('ideaPanel').hidden)return;
  const en=document.documentElement.lang==='en';
  const ideas=en?[
- ['Close bookings for one day','Stop new online orders for a full day while keeping the shop open and existing bookings in place.'],
- ['Daily cake limits','Set how many cakes you can make each day and stop new orders automatically at the limit.'],
- ['Holiday orders','Set a special menu, order deadline and pickup times for Christmas, Mother’s Day and other events.'],
- ['Confirmation emails','Email customers when the bakery confirms their order.'],
- ['Photos for the bakery','Keep a photo of each finished cake with its booking for staff reference.'],
- ['Photos for customers','Choose which finished cake photos customers can view after verifying their booking.'],
- ['Kitchen display','Show each cake and its message in large print, and tick off baking and packing.'],
- ['Print work orders','Print one slip per cake or all the slips for a pickup day.']
+ ['Close bookings for one day','Stop new online orders for a busy pickup date.','The shop stays open and existing bookings are unchanged.'],
+ ['Daily cake limits','Set how many cakes you can make each day.','Online orders for that date close automatically at the limit.'],
+ ['Holiday orders','Choose a special menu for Christmas or Mother’s Day.','Set separate order deadlines and pickup times.'],
+ ['Confirmation emails','Customers get an email when you confirm their booking.','They can check the email without reopening the website.'],
+ ['Photos for the bakery','Attach a photo of each finished cake to its booking.','Only the bakery can view it for future reference.'],
+ ['Photos for customers','Choose which finished cake photos to share.','Customers can view them after verifying their booking.'],
+ ['Kitchen display','See sizes, options and plate messages in large type.','Mark each cake as finished and packed.'],
+ ['Print work orders','Print a separate slip for each cake.','Print all slips for a pickup date in one go.']
  ]:[
- ['日付ごとの予約受付終了','お店は営業したまま、指定日だけネット予約を締め切る。すでに受けた予約はそのまま残す。'],
- ['1日の製作台数に上限を設定','日ごとに作れる台数を決め、上限に達したら自動で受付を終了する。'],
- ['季節限定の予約受付','クリスマスや母の日などに、専用の商品・予約締切・受渡時間を設定する。'],
- ['予約確定のメール通知','お店が予約を確定したら、お客様に自動でメールを送る。'],
- ['完成写真をお店で保管','ケーキごとに完成写真を予約に添付し、お店の記録として残す。'],
- ['完成写真をお客様に共有','お店が選んだ写真だけを、本人確認後の予約画面で見られるようにする。'],
- ['厨房用の画面','ケーキごとに仕様とプレートの文字を大きく表示し、製作・箱詰めの完了をチェックする。'],
- ['作業用の注文票を印刷','ケーキ1台につき1枚の注文票を作り、受渡日ごとにまとめて印刷する。']
+ ['日付ごとの予約受付終了','注文が集中した日だけ、ネット予約を締め切れます。','お店は通常どおり営業し、既存の予約も残ります。'],
+ ['1日の製作台数に上限を設定','日ごとに作れるケーキの台数を設定できます。','上限に達すると、その日のネット予約が自動で締め切られます。'],
+ ['季節限定の予約受付','クリスマスや母の日に、限定メニューを用意できます。','予約の締切や受渡時間も、普段とは別に設定できます。'],
+ ['予約確定のメール通知','予約を確定すると、お客様に自動でメールが届きます。','お客様は予約ページを開かずに、確定したことがわかります。'],
+ ['完成写真をお店で保管','ケーキの完成写真を1台ずつ予約に添付できます。','お店の記録として、後から仕上がりを見返せます。'],
+ ['完成写真をお客様に共有','完成写真のうち、お店が選んだ写真だけを共有できます。','お客様は予約確認コードと電話番号の下4桁で写真を見られます。'],
+ ['厨房用の画面','サイズや飾り、プレートの文字を大きく表示します。','1台ずつ、製作と箱詰めの完了をチェックできます。'],
+ ['作業用の注文票を印刷','ケーキ1台につき1枚、作業用の注文票を印刷できます。','受渡日を選んで、その日のお渡し分をまとめて印刷できます。']
  ];
- $('ideaPanel').innerHTML='<div translate="no"><p class="small">'+(en?'These ideas are under consideration. Tell the administrator which numbers would help you.':'今後追加できる機能の案です。使いたいものがあれば、番号を管理者にお知らせください。')+'</p><ol id="ideaList">'+ideas.map(([name,detail])=>'<li><strong>'+name+'</strong><span>'+detail+'</span></li>').join('')+'</ol><button type="button" id="ideaClose">'+(en?'Close':'閉じる')+'</button></div>';
+ $('ideaPanel').innerHTML='<div translate="no"><p class="small">'+(en?'These ideas are under consideration. Tell the administrator which numbers would help you.':'今後追加できる機能の案です。使いたいものがあれば、番号を管理者にお知らせください。')+'</p><ol id="ideaList">'+ideas.map(([name,first,second])=>'<li><strong>'+name+'</strong><span>'+first+'<br>'+second+'</span></li>').join('')+'</ol><button type="button" id="ideaClose">'+(en?'Close':'閉じる')+'</button></div>';
  $('ideaClose').onclick=()=>{$('ownerIdeas').click();$('ownerIdeas').focus()};
  }
  if(role==='owner')$('ownerIdeas').onclick=()=>{
