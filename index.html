@@ -1233,6 +1233,12 @@ html[lang=en] #ledger .briefDay,html[lang=en] #pickupBrief .briefCounts b{font-s
 .authNotice{border:1px solid #e5c38c;border-left:4px solid #a96a13;background:#fff7e6;color:#714308;border-radius:9px;margin:6px 0 10px;padding:7px 11px;font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
 .authNotice[data-level="lock"]{background:#fff1f3;border-color:#bd4254;color:#8a1c35}
 .authNotice[data-level="past"]{background:#f6f5f3;color:#514844;border-color:#cfc9c6}
+#pinBanner{position:relative;margin:6px 0 10px}
+@media print{#pinBanner{display:none!important}}
+#pinBanner[hidden]{display:none}
+#authHistory{padding-right:47px;min-height:44px}
+#dismissPin{position:absolute;right:3px;top:2px;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:#714308;font-size:24px;line-height:1;cursor:pointer}
+#dismissPin:hover,#dismissPin:focus-visible{background:#0001}
 .authNotice summary{cursor:pointer;font-weight:700;padding:3px 0}
 #authEntries ul{max-height:190px;overflow:auto;list-style:none;padding:0;margin:5px 0;font-variant-numeric:tabular-nums}
 #authEntries li{padding:4px 0;border-top:1px solid #0002}
@@ -2224,7 +2230,7 @@ function workspace(role,auth,rows){
  content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button>${role==='admin'?'<button type="button" id="devicesButton" aria-haspopup="dialog" translate="no">端末管理</button>':''}</div><p class="small">お渡し済み以外の変更は要認証<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${[['today','本日'],['tomorrow','明日'],['pending','未承認'],['trash','ゴミ箱']].map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
- <div id="editSaved" role="status" hidden></div><details id="authHistory" class="authNotice" translate="no" hidden><summary id="authSummary"></summary><div id="authEntries"></div></details>
+ <div id="editSaved" role="status" hidden></div><div id="pinBanner" class="authNoticeWrap" translate="no" hidden><details id="authHistory" class="authNotice" style="margin:0"><summary id="authSummary"></summary><div id="authEntries"></div></details><button id="dismissPin" type="button" aria-label="警告を閉じる">×</button></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="primary" type="button" id="addManual">＋ 手動予約</button><span class="deskTools"><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
@@ -2353,6 +2359,14 @@ function workspace(role,auth,rows){
  const brief=$('pickupBrief');
  const historyBox=$('authHistory'),briefSecurity=$('briefSecurity');
  let pinStatus=null,pinLoading=false,pinOffline=false,pinSignature='';
+ const pinBanner=$('pinBanner'),dismissPin=$('dismissPin'),pinKey='mb.dismissPin.v1.'+role;
+ let dismissedPin=null,currentPin='';
+ try{dismissedPin=JSON.parse(localStorage.getItem(pinKey))}catch{}
+ dismissPin.onclick=()=>{
+ dismissedPin={key:currentPin,count:Number(pinStatus?.recent||0)};
+ try{localStorage.setItem(pinKey,JSON.stringify(dismissedPin))}catch{}
+ pinSignature='';renderPinStatus();
+ };
  function renderPinStatus(){
  if(!list.isConnected)return;
  const en=document.documentElement.lang==='en';
@@ -2366,9 +2380,13 @@ function workspace(role,auth,rows){
  const offline=pinOffline?(en?'Could not refresh security history.':'認証履歴を更新できませんでした。'):'';
  const roleName=e=>e.role==='admin'?(en?'Admin':'管理者用'):(en?'Owner':'店主用');
  const stamp=events[0]?'　'+(en?'Latest: ':'直近　')+roleName(events[0])+' '+events[0].stamp+' JST':'';
- const caption=events.length?heading+'　'+(recent?(en?'Failures: '+recent+' in 24h':'24時間で'+recent+'回'):(en?'Last 7 days: '+data.total:'7日間で'+data.total+'回'))+stamp:'';
- historyBox.hidden=!events.length&&!pinOffline;
- briefSecurity.hidden=!recent&&!pinOffline;
+ const caption=recent>=5&&events.length?heading+'　'+(recent?(en?'Failures: '+recent+' in 24h':'24時間で'+recent+'回'):(en?'Last 7 days: '+data.total:'7日間で'+data.total+'回'))+stamp:'';
+ currentPin=JSON.stringify([events[0]?.stamp,events[0]?.role,!!events[0]?.locked,pinOffline]);
+ const dismissed=dismissedPin?.key===currentPin&&recent<=dismissedPin.count;
+ pinBanner.hidden=briefSecurity.hidden=(recent<5&&!pinOffline)||dismissed;
+ if(pinBanner.hidden)historyBox.open=false;
+ dismissPin.title=en?'Dismiss alert':'警告を閉じる';
+ dismissPin.setAttribute('aria-label',dismissPin.title);
  historyBox.dataset.level=briefSecurity.dataset.level=level;
  $('authSummary').textContent=[offline,caption,en?'View history':'履歴を見る'].filter(Boolean).join('　');
  briefSecurity.textContent=[offline,caption,en?'See the booking list for details.':'予約一覧で履歴を確認できます。'].filter(Boolean).join(' ');
