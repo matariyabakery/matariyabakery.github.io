@@ -1474,6 +1474,13 @@ const manualStates={pending:'受付済み',confirmed:'確定',done:'お渡し済
 const state={items:[],day:0,time:'',step:0,group:0,name:'',tel:'',notes:''};
 const defaults=()=>({k:0,si:1,other:0,plate:'',drip:0,combo:false,cream:false,sponge:false,sprinkle:false,extra:false});
 let edit,editing=-1,toastTimer;
+function safeCake(x){
+ const item=defaults();
+ for(const field of ['k','si','other','drip'])item[field]=Number(x[field]);
+ for(const field of ['combo','cream','sponge','sprinkle','extra','candle'])item[field]=x[field]===true;
+ item.plate=String(x.plate||'');
+ return item;
+}
 function quote(it){
  const m=MENU[it.k],sz=it.other?base.find(x=>x[0]===it.other):m.sizes[it.si];
  let [go,cm,people,price]=sz,notes=[],choices=[],pct=0;
@@ -2020,13 +2027,6 @@ async function staffProof(role,code,pin){
  const bytes=new TextEncoder().encode(role+':'+code+':'+pin);
  const h=await crypto.subtle.digest('SHA-256',bytes);
  return {role,token:Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,'0')).join('')};
-}
-function safeCake(x){
- const item=defaults();
- for(const field of ['k','si','other','drip'])item[field]=Number(x[field]);
- for(const field of ['combo','cream','sponge','sprinkle','extra','candle'])item[field]=x[field]===true;
- item.plate=String(x.plate||'');
- return item;
 }
 function workspace(role,auth,rows){
  $('exit').hidden=false;
