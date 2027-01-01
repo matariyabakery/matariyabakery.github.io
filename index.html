@@ -1229,7 +1229,16 @@ html[lang=en] #ledger .briefDay,html[lang=en] #pickupBrief .briefCounts b{font-s
  html[lang=en] #pickupBrief .briefCounts b{font-size:.9rem}
 }
 @media(max-width:365px){.head:has(#staffLinks:not([hidden])) #staffLinks{grid-column:1/-1;grid-row:3;width:100%;justify-content:space-between}.head:has(#staffLinks:not([hidden])) #guideBtn{grid-column:1/-1}#staffLinks button{flex:1}}
-@media print{.langSwitch,.deskTools{display:none!important}}</style></head>
+@media print{.langSwitch,.deskTools{display:none!important}}</style><style>
+.authNotice{border:1px solid #e5c38c;border-left:4px solid #a96a13;background:#fff7e6;color:#714308;border-radius:9px;margin:6px 0 10px;padding:7px 11px;font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+.authNotice[data-level="lock"]{background:#fff1f3;border-color:#bd4254;color:#8a1c35}
+.authNotice[data-level="past"]{background:#f6f5f3;color:#514844;border-color:#cfc9c6}
+.authNotice summary{cursor:pointer;font-weight:700;padding:3px 0}
+#authEntries ul{max-height:190px;overflow:auto;list-style:none;padding:0;margin:5px 0;font-variant-numeric:tabular-nums}
+#authEntries li{padding:4px 0;border-top:1px solid #0002}
+#briefSecurity{font-weight:600;text-align:left}
+@media print{.authNotice{display:none!important}}
+</style></head>
 <body>
 <header>
  <div class="wrap head">
@@ -2085,6 +2094,7 @@ function workspace(role,auth,rows){
  content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button></div><p class="small">お渡し済み以外の変更は要認証<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${[['today','本日'],['tomorrow','明日'],['pending','未承認'],['trash','ゴミ箱']].map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
+ <details id="authHistory" class="authNotice" translate="no" hidden><summary id="authSummary"></summary><div id="authEntries"></div></details>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="primary" type="button" id="addManual">＋ 手動予約</button><span class="deskTools"><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
@@ -2094,7 +2104,7 @@ function workspace(role,auth,rows){
  <div id="monthFigures" class="monthFigures" role="status"></div>
  <p id="reportDesk" role="status" class="small"></p></div><div id="deskList"></div></div>
  <dialog id="pickupBrief" aria-labelledby="briefHeading">
- <h2 id="briefHeading">直近の受け渡し予定</h2>
+ <h2 id="briefHeading">直近の受け渡し予定</h2><div id="briefSecurity" class="authNotice" translate="no" role="status" hidden></div>
  <button type="button" class="briefDay" id="briefToday"></button>
  <button type="button" class="briefDay" id="briefTomorrow"></button>
  <p id="briefUnpublished" class="small" hidden>これ以降の受渡予定は未発表です。</p><p class="small">受け渡し前には未承認分も含みます。日付を押すと、受け渡し前の予約を確認できます。</p>
@@ -2210,6 +2220,51 @@ function workspace(role,auth,rows){
  figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b><small>テスト･キャンセル･削除は対象外</small>';
  }
  const brief=$('pickupBrief');
+ const historyBox=$('authHistory'),briefSecurity=$('briefSecurity');
+ let pinStatus=null,pinLoading=false,pinOffline=false,pinSignature='';
+ function renderPinStatus(){
+ if(!list.isConnected)return;
+ const en=document.documentElement.lang==='en';
+ const signature=JSON.stringify([en,pinStatus,pinOffline]);
+ if(pinSignature===signature)return;
+ pinSignature=signature;
+ const data=pinStatus,events=data?.events||[];
+ const recent=data?.recent||0,locks=data?.locks||0;
+ const level=locks?'lock':recent||pinOffline?'warn':'past';
+ const heading=locks?(en?'Passcode lockout in the last 24 hours':'過去24時間にパスコードロックあり'):recent?(en?'Passcode alert':'パスコード認証失敗'):(en?'Passcode history':'パスコード認証履歴');
+ const offline=pinOffline?(en?'Could not refresh security history.':'認証履歴を更新できませんでした。'):'';
+ const roleName=e=>e.role==='admin'?(en?'Admin':'管理者用'):(en?'Owner':'店主用');
+ const stamp=events[0]?'　'+(en?'Latest: ':'直近　')+roleName(events[0])+' '+events[0].stamp+' JST':'';
+ const caption=events.length?heading+'　'+(recent?(en?'Failures: '+recent+' in 24h':'24時間で'+recent+'回'):(en?'Last 7 days: '+data.total:'7日間で'+data.total+'回'))+stamp:'';
+ historyBox.hidden=!events.length&&!pinOffline;
+ briefSecurity.hidden=!recent&&!pinOffline;
+ historyBox.dataset.level=briefSecurity.dataset.level=level;
+ $('authSummary').textContent=[offline,caption,en?'View history':'履歴を見る'].filter(Boolean).join('　');
+ briefSecurity.textContent=[offline,caption,en?'See the booking list for details.':'予約一覧で履歴を確認できます。'].filter(Boolean).join(' ');
+ const entries=$('authEntries');entries.replaceChildren();
+ if(!events.length)return;
+ const note=document.createElement('div');
+ note.textContent=en?'Last 7 days: '+data.total+' failures. Latest 20 shown, Japan time. Includes approval checks.':'過去7日間で'+data.total+'回。最新20件までを日本時間で表示します。操作時の再認証も含みます。';
+ const ul=document.createElement('ul');
+ for(const e of events){
+ const row=document.createElement('li');
+ row.textContent=e.stamp+'　'+roleName(e)+'　'+(e.active?(en?'Locked for 10 minutes':'10分間ロック中'):e.locked?(en?'Lockout triggered':'ロック発生'):(en?'Incorrect passcode':'認証失敗'));
+ ul.append(row);
+ }
+ entries.append(note,ul);
+ }
+ async function loadPinStatus(){
+ if(pinLoading||!list.isConnected)return;
+ pinLoading=true;
+ try{
+ const data=await desk({...auth,action:'pin_events'});
+ if(!Array.isArray(data?.events))throw Error();
+ pinStatus=data;pinOffline=false;
+ }catch{pinOffline=true}
+ finally{pinLoading=false;renderPinStatus()}
+ }
+ const pinLanguage=new MutationObserver(renderPinStatus);
+ pinLanguage.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
  function briefCard(id,title,ms,orders,note,completed,isToday){
  $(id).hidden=false;$(id).dataset.pickupDay=dayKey(ms);
@@ -2329,7 +2384,7 @@ function workspace(role,auth,rows){
  };
  async function refresh(change){
  if(busy||gate.open||!list.isConnected)return;
- busy=true;$('openBrief').disabled=true;
+ busy=true;$('openBrief').disabled=true;loadPinStatus();
  try{
  if(change)await desk({...auth,...change});
  const newer=await desk({...auth,action:'list',includeTrash:true});
@@ -2435,12 +2490,12 @@ function workspace(role,auth,rows){
  content.hidden=true;$('customer').hidden=$('dock').hidden=false;
  go(0);
  };
- paint();$('heading').focus();window.scrollTo(0,0);brief.showModal();
+ paint();$('heading').focus();window.scrollTo(0,0);brief.showModal();loadPinStatus();
  function tick(){if(document.hidden){hidePhone();if($('manualPin'))$('manualPin').value=''}if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
