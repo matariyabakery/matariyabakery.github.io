@@ -1511,7 +1511,7 @@ function saveTicketImage(){
  lines.push({t,font,color,h:size+16});
  }
  const rose='#962e4a';
- line('Matariya Bakery    /    受付 #'+receipt+'    '+part,33,rose,true);
+ line('Matariya Bakery    /    受付番号 '+receipt+'    '+part,33,rose,true);
  line(state.test?'テスト予約（製造不要）':'お申し込み時の控え　｜　店舗確認待ち',30,rose,true);
  line('確認コード　'+ticketData.code,52,rose,true);
  line('有効期限　'+ticketData.expires.replaceAll('-','/')+'（受取日の40日後まで）',25);
@@ -1563,7 +1563,7 @@ function review(done=false){
  const attention=x.kind==='check'||!x.deadline||uncertain();
  const dateWarning=[x.reason,!x.deadline?'年末年始を挟むため、ご予約の締切は店舗にご確認ください。':''].filter(Boolean).join('。');
  $('page').innerHTML=`<section id="review"><div class="panel">
- <div class="ticketHead"><p>Matariya Bakery</p><h2>${done?'お客様控え　#'+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
+ <div class="ticketHead"><p>Matariya Bakery</p><h2>${done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
  ${done?ticketInfo():''}
  <div class="heads"><h2>${icon('cal',20)}お受け取り</h2>${btn('go:0','商品・日付を変更','text')}</div>
  <p class="chosenInfo">2027年${dateStr(state.day)}　${escape(state.time)}</p>
@@ -1919,7 +1919,7 @@ const limited=role==='owner';
  const title=to==='delete'?'完全削除':to==='phone'?'電話番号の表示':to==='forget'?'端末登録を解除':states[to];
  pendingAction={r,to};
  $('onceTitle').textContent=title;
- $('onceInfo').textContent=(r?'受付 #'+r.num+'　'+r.order.name+' 様　'+dateStr(r.order.day)+' '+r.order.time:'')+(to==='delete'?'　元に戻せません。':'');
+ $('onceInfo').textContent=(r?'受付番号 '+r.num+'　'+r.order.name+' 様　'+dateStr(r.order.day)+' '+r.order.time:'')+(to==='delete'?'　元に戻せません。':'');
  $('oncePin').value='';$('onceError').textContent='';gate.showModal();$('oncePin').focus();
  }
  $('onceCancel').onclick=dismissGate;
@@ -1967,16 +1967,16 @@ const limited=role==='owner';
  $('pickupDesc').onclick=()=>chooseDirection(-1);
  function paint(){
  const query=search.value.trim().normalize('NFKC').toLowerCase();
- const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,'#'+r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
+ const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
  const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">#${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付 #${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
- <strong>受付 #${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
+ <strong>受付番号 ${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
  ${limited?'':'<p>電話　'+escape(prettyTel(o.tel))+'</p>'}<p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
  ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
@@ -2008,7 +2008,7 @@ const limited=role==='owner';
  if(to==='phone'&&b===shownPhone){hidePhone();return}
  if(limited&&to!=='done'){hidePhone();requestOwner(r,to);return}
  const del=to==='delete',o=r.order;
- if(confirm('受付 #'+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
+ if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
  };
  filter.onchange=paint;$('reloadDesk').onclick=async function(){
  if(busy||gate.open)return;
