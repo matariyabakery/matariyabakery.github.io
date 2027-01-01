@@ -1158,7 +1158,7 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
   <button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
  </div>
 </header>
-<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="shop">店頭</option></select></label><button type="button" class="text" id="manualReturn">予約一覧に戻る</button></section><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
+<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><button type="button" class="text" id="manualReturn">予約一覧に戻る</button></section><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
  <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage">↻ リロード</button></div>
  <nav id="steps" aria-label="予約の手順"></nav>
  </div>
@@ -1417,7 +1417,7 @@ const optData=[['cream','チョコレート生クリーム',5],['sponge','チョ
 const dripAlt=[5040,6600,9360];
 const categories=['すべて','デコレーション','タルト・パイ','チーズケーキ','チョコレート','その他'];
 let manual=null;
-const intakes={phone:'電話',instagram:'Instagram DM',shop:'店頭',web:'Web'};
+const intakes={phone:'電話',instagram:'Instagram DM',paper:'店頭用紙受取',counter:'店頭受付',web:'Web'};
 const manualStates={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
 const state={items:[],day:0,time:'',step:0,group:0,name:'',tel:'',notes:''};
 const defaults=()=>({k:0,si:1,other:0,plate:'',drip:0,combo:false,cream:false,sponge:false,sprinkle:false,extra:false});
@@ -1750,7 +1750,7 @@ function go(step){
  if(manual){
  $('staffLinks').hidden=true;$('manualSource').disabled=step>=2;
  $('title').textContent=['ケーキと受取日','お客様情報','登録内容の確認','登録完了'][step];
- $('subtitle').textContent=step===3?'お客様への自動通知はありません。':'電話・Instagram DM・店頭で受けた注文を記録します。';
+ $('subtitle').textContent=step===3?'お客様への自動通知はありません。':'電話・Instagram DM・店頭用紙受取・店頭受付の注文を記録します。';
  }
  if(step===0)first();else if(step===1)second();else review(step===3);
  if(step===3){$('steps').innerHTML='';$('page').querySelectorAll('[data-act^="go:"]').forEach(b=>b.remove())}
@@ -2148,13 +2148,13 @@ function workspace(role,auth,rows){
  }
  const scope=trash?groups.trash:active;
  const matches=filter.value==='specific'?active.filter(r=>due(r,specificDay)):quickKeys.includes(filter.value)?groups[filter.value]:active.filter(r=>filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value);
- const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query))).sort(byPickup);
+ const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query))).sort(byPickup);
  if(!trash)monthly(show);
  const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
- const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
+ const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
  return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（要認証）</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
