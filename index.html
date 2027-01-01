@@ -957,7 +957,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger .lineRow{border-top:1px solid #eadbd8;cursor:pointer}
 #ledger .lineRow:is(:hover,:focus-within,.expanded){background:#fff6ef}
 #ledger .arrivalTag{display:none}
-#ledger tr.lineRow.freshBooking{background:#ffec9c;scroll-margin-block:124px 10px}
+#ledger tr.lineRow.freshBooking{background:#ffec9c;scroll-margin-block:calc(140px + env(safe-area-inset-top,0px)) 10px}
 #ledger tr.lineRow:is(.recentBooking,.freshBooking) .arrivalTag{display:block;width:fit-content;margin-bottom:2px;border-radius:6px;background:#873047;color:white;padding:3px 8px;font-size:.9rem;line-height:1.25;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 #ledger tr.lineRow.freshBooking .badge.pending{background:#fff9e4;color:#674400}
 @media(min-width:691px){
@@ -1352,14 +1352,30 @@ body.staffView .head:has(#heading) #privacy{display:none}
 @keyframes mbNewRequest{50%{background:#942543;color:#fff;box-shadow:0 0 0 3px #f7b34b}}
 @media(prefers-reduced-motion:no-preference){#quick_pending #quickCount_pending.newRequest{animation:mbNewRequest .8s ease-in-out 6}}
 @media(max-width:420px){body.staffView .monitor>.deskBar .deskTools{width:100%;justify-content:flex-end;gap:4px;flex-wrap:wrap}body.staffView .monitor>.deskBar .deskTools :is(#deskChime,button.langSwitch){padding-inline:5px;font-size:13px}body.staffView .monitor>.deskBar .deskTools #deskChime{margin-right:auto}}
-#bookingArrival{position:fixed;inset:max(8px,env(safe-area-inset-top,0px)) 0 auto;margin:0 auto;box-sizing:border-box;width:fit-content;max-width:calc(100vw - 24px);height:fit-content;padding:13px 46px 13px 14px;border:1px solid #d6a8b4;border-radius:18px;background:#fffaf7;color:#862943;box-shadow:0 10px 40px #42132138,0 2px 8px #42132114;pointer-events:auto;user-select:none;z-index:2147483647;text-align:center;font-size:clamp(15px,4.3vw,19px);line-height:1.45;font-weight:700;overflow:visible}
+#bookingArrival{position:fixed;inset:max(8px,env(safe-area-inset-top,0px)) 0 auto;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) 26px;align-items:center;column-gap:8px;width:max-content;min-width:min(376px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:fit-content;padding:14px 17px 12px;border:1px solid #b76b8099;border-radius:19px;background:rgba(255,249,245,.8);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#79203b;box-shadow:0 9px 32px #4213212b,0 2px 6px #42132112;pointer-events:auto;user-select:none;z-index:2147483647;text-align:left;font-size:clamp(18px,5vw,23px);line-height:1.36;font-weight:700;overflow:visible}
 #bookingArrival::backdrop{pointer-events:none;background:transparent}
-#bookingArrival .arrivalClose{pointer-events:auto;position:absolute;top:2px;right:2px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:none;border-radius:50%;background:transparent;color:#862943;font:500 28px/1 system-ui;cursor:pointer}
+#bookingArrival .arrivalClose{pointer-events:auto;position:absolute;top:6px;right:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:none;border-radius:50%;background:transparent;color:#862943;font:500 29px/1 system-ui;cursor:pointer}
 #bookingArrival .arrivalClose:hover,#bookingArrival .arrivalClose:focus-visible{background:#fae9ee;outline:2px solid #a3405d;outline-offset:-4px}
-#bookingArrival svg{display:inline-block;width:21px;height:21px;vertical-align:middle;margin-right:7px;color:#9c3550}
-#bookingArrival .viewFresh{display:block;margin:4px auto 0;padding:5px 9px;background:#91334d;color:white;font-size:14px;border-radius:7px}
-@keyframes mbArrival{0%{opacity:0;transform:scale(.86) translateY(10px)}1.2%{opacity:1;transform:scale(1.035)}2%,98%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-5px)}}
-@media(prefers-reduced-motion:no-preference){#bookingArrival{animation:mbArrival 20s ease-out both}}
+#bookingArrival svg{display:block;width:1.2em;height:1.2em;color:#9c3550}
+#bookingArrival .arrivalFoot{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;margin-top:8px}
+#bookingArrival .arrivalTrack{flex:1;min-width:0;height:8px;overflow:hidden;border-radius:10px;background:#dfbfc7}
+#bookingArrival .arrivalTrack::before{content:"";display:block;height:100%;background:#a23454;border-radius:inherit;transform-origin:left center;transform:scaleX(var(--remaining,1))}
+#bookingArrival .arrivalTime{font-size:14px;line-height:1.4;min-width:4.6em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#72213a}
+#bookingArrival .viewFresh,#bookingArrival .previewLabel{flex:none;padding:7px 10px;background:#91334d;color:white;font-size:14px;line-height:1.3;border-radius:9px}
+#bookingArrival .viewFresh{min-height:40px}
+#bookingArrival .previewLabel{background:#fae0c4;color:#703d10;padding:4px 8px}
+@media(max-width:420px){
+ #bookingArrival{padding:13px 12px 10px;column-gap:6px}
+ #bookingArrival .arrivalClose{right:1px;top:3px}
+ #bookingArrival .arrivalFoot{gap:7px}
+ #bookingArrival .viewFresh,#bookingArrival .arrivalTime,#bookingArrival .previewLabel{font-size:13px}
+}
+@keyframes mbArrivalIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mbArrivalDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+ #bookingArrival{animation:mbArrivalIn .24s ease-out both}
+ #bookingArrival .arrivalTrack::before{animation:mbArrivalDrain var(--arrival-duration) linear forwards}
+}
 @media print{#bookingArrival{display:none!important}}
 #backupButton{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #d8b534;border-radius:9px;color:#402b14;background:#ffe65b;font-weight:700;font-size:.86rem;min-height:34px}
 #backupButton:hover{background:#ffdc37}
@@ -2507,11 +2523,15 @@ function setupChimes(role,initial,repaint){
  warning=false;draw();
  }catch{warning=true;draw();const err=$('toneNotice');if(err)err.textContent=t('音を再生できません。端末の音声設定をご確認ください。','Audio unavailable. Check your device settings.')}
  }
+ const arrivalMs=60*1000;
  let arrival=null,arrivalTimer;
  function hideArrival(){clearTimeout(arrivalTimer);arrival?.remove();arrival=null}
- function showArrival(count,showAll){
+ function showArrival(count,showAll,preview=false){
+ if(preview&&arrival&&!arrival.dataset.preview)return;
  hideArrival();
  const box=document.createElement('div');
+ if(preview)box.dataset.preview='true';
+ box.style.setProperty('--arrival-duration',arrivalMs+'ms');
  box.id='bookingArrival';box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.setAttribute('translate','no');
  const host=document.querySelector('dialog[open]')||document.body;
  host.append(box);
@@ -2525,13 +2545,32 @@ function setupChimes(role,initial,repaint){
  closeButton.type='button';closeButton.className='arrivalClose';closeButton.textContent='×';
  closeButton.setAttribute('aria-label',t('新規予約の通知を閉じる','Dismiss new booking notification'));
  closeButton.onclick=hideArrival;box.append(closeButton);
+ const foot=document.createElement('div'),bar=document.createElement('span'),time=document.createElement('span');
+ foot.className='arrivalFoot';bar.className='arrivalTrack';time.className='arrivalTime';
+ bar.setAttribute('aria-hidden','true');time.setAttribute('aria-hidden','true');
+ foot.append(bar);foot.append(time);box.append(foot);
+ if(preview){
+ const tag=document.createElement('span');
+ tag.className='previewLabel';tag.textContent=t('テスト表示','Preview');foot.append(tag);
+ }
  if(showAll){
  const view=document.createElement('button');
  view.type='button';view.className='viewFresh';view.textContent=t('新着を表示','Show new bookings');
  view.onclick=()=>{hideArrival();showAll()};
- box.append(view);
+ foot.append(view);
  }
- arrival=box;arrivalTimer=setTimeout(hideArrival,20000);
+ arrival=box;
+ const end=Date.now()+arrivalMs;
+ function tickArrival(){
+ if(arrival!==box)return;
+ const left=Math.min(arrivalMs,end-Date.now());
+ if(left<=0){hideArrival();return}
+ const seconds=Math.ceil(left/1000);
+ time.textContent=t('残り'+seconds+'秒',seconds+'s left');
+ bar.style.setProperty('--remaining',String(left/arrivalMs));
+ arrivalTimer=setTimeout(tickArrival,left-(seconds-1)*1000);
+ }
+ tickArrival();
  }
  function clearBadge(){clearTimeout(timeout);badge.classList.remove('newRequest')}
  function clear(){hideArrival();clearBadge()}
@@ -2581,7 +2620,7 @@ function setupChimes(role,initial,repaint){
  document.addEventListener('close',afterDialog,true);
  pending.addEventListener('click',clear);draw();
  return {draw,update,announce,startVisible,highlightRows,
- queuePreview(num){freshUntil.set(String(num),0)},
+ queuePreview(num){freshUntil.set(String(num),0);showArrival(1,null,true)},
  hasPriority(num){return priorityUntil(freshUntil.get(String(num)))>Date.now()},
  dispose(){disposed=true;stop();clear();clearTimeout(highlightTimer);freshUntil.clear();
  document.removeEventListener('close',afterDialog,true);
