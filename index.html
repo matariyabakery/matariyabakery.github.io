@@ -1044,7 +1044,7 @@ body.staffView #deskList{margin-top:0}
 }
 @media(max-width:620px){.monthBar #reportDesk{margin:0}.monthBar #reportDesk .syncStamp{display:none}}
 @media print{.monthBar{display:none!important}}
-</style></head>
+</style><style>#monthSummary[hidden],#trashNotice[hidden]{display:none!important}#trashNotice{margin:9px 0;color:#863246}@media print{#trashNotice{display:none}}</style></head>
 <body>
 <header>
  <div class="wrap head">
@@ -1894,7 +1894,7 @@ function signIn(role) {
  const session=await desk({...await proof,action:'start',pinLogin:true});
  if(!session?.session)throw Error();
  auth={role,session:session.session};
- const rows=await desk({...auth,action:'list'});
+ const rows=await desk({...auth,action:'list',includeTrash:true});
  const data=role==='admin'?{menu:MENU,days:Array.from({length:31},(_,i)=>januaryDay(i+1))}:null;
  if(!form.isConnected){desk({...auth,action:'logout'}).catch(()=>{});return}
  workspace(role,data,auth,rows,'');
@@ -1923,11 +1923,11 @@ function workspace(role,data,auth,rows,deviceKey){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
  content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
- <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
+ <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="white" id="reloadDesk">↻ リロード</button></div>
- <div class="monthBar" aria-label="月別集計">
- <div class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
+ <p id="trashNotice" class="small" hidden>ゴミ箱の予約は集計対象外です。削除から60日後に自動で完全削除されます。「詳細」から復元できます。</p><div class="monthBar" aria-label="月別集計">
+ <div id="monthSummary" class="monthControls"><button type="button" id="prevPeriod" aria-label="前月">‹</button><strong id="period"></strong><button type="button" id="nextPeriod" aria-label="翌月">›</button>
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
  <div id="monthFigures" class="monthFigures" role="status"></div>
  <p id="reportDesk" role="status" class="small"></p></div><div id="deskList"></div></div>
@@ -1955,11 +1955,14 @@ const limited=role==='owner';
  phoneTimer=setTimeout(hidePhone,30000);
  }
  function dismissGate(){pendingAction=null;$('oncePin').value='';if(gate.open)gate.close()}
+ const trashWarning='この予約をゴミ箱に移しますか？ 一覧・月別集計・お客様の照会から外れます。削除後60日間は復元できます。期限を過ぎると自動で完全削除され、元に戻せません。';
+ const restoreWarning='削除前の状態で一覧に戻しますか？ お客様への自動通知はありません。';
  function requestOwner(r,to){
- const title=to==='delete'?'完全削除':to==='phone'?'電話番号の表示':to==='forget'?'端末登録を解除':states[to];
+ const title=to==='delete'?'ゴミ箱に移動':to==='restore'?'予約を復元':to==='phone'?'電話番号の表示':to==='forget'?'端末登録を解除':states[to];
  pendingAction={r,to};
  $('onceTitle').textContent=title;
- $('onceInfo').textContent=(r?'受付番号 '+r.num+'　'+r.order.name+' 様　'+dateStr(r.order.day)+' '+r.order.time:'')+(to==='delete'?'　元に戻せません。':'');
+ $('onceInfo').textContent=(r?'受付番号 '+r.num+'　'+r.order.name+' 様　'+dateStr(r.order.day)+' '+r.order.time:'')+(to==='delete'?'　'+trashWarning:to==='restore'?'　'+restoreWarning:'');
+ $('onceOK').textContent=to==='delete'?'ゴミ箱に移す':to==='restore'?'復元する':'実行する';
  $('oncePin').value='';$('onceError').textContent='';gate.showModal();$('oncePin').focus();
  }
  $('onceCancel').onclick=dismissGate;
@@ -1976,7 +1979,7 @@ const limited=role==='owner';
  const proof=staffProof('owner',deviceKey,pw.value);pw.value='';
  const one=await proof;
  if(!list.isConnected||!gate.open)return;
- const response=await desk({...auth,...one,action:'owner_action',op:to==='phone'?'phone':to==='delete'?'delete':'status',num:r.num,rev:r.rev,status:to});
+ const response=await desk({...auth,...one,action:'owner_action',op:['phone','delete','restore'].includes(to)?to:'status',num:r.num,rev:r.rev,status:to});
  if(to==='phone'){
  if(!list.isConnected||!gate.open)return;
  dismissGate();showPhone({num:r.num,order:{tel:response.tel}});return;
@@ -1984,7 +1987,7 @@ const limited=role==='owner';
  changed=true;
  if(!list.isConnected)return;
  dismissGate();
- const newer=await desk({...auth,action:'list'});
+ const newer=await desk({...auth,action:'list',includeTrash:true});
  if(list.isConnected){rows=newer;paint()}
  }catch(e){
  if(!list.isConnected)return;
@@ -2032,34 +2035,39 @@ const limited=role==='owner';
  }
  function paint(){
  const query=search.value.trim().normalize('NFKC').toLowerCase();
- const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
- monthly(show);
+ const trash=filter.value==='trash';
+ $('trashNotice').hidden=!trash;
+ $('monthSummary').hidden=trash;figures.style.display=trash?'none':'';
+ const scope=rows.filter(r=>trash?!!r.trashed_at&&Date.parse(r.purge_at)>Date.now():!r.trashed_at);
+ const show=scope.filter(r=>(trash|| (filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value))&&(!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
+ if(!trash)monthly(show);
  const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${trash?'—':limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
+ ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
  <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
  ${limited?'':'<p>電話　'+escape(prettyTel(o.tel))+'</p>'}<p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
  ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
- <div class="deskBar">${Object.entries(states).filter(([s])=>s!==r.status&&(!limited||s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(limited&&s!=='done'?'（店主）':'')+'</button>').join('')}
+ <div class="deskBar">${trash?'<button class="primary" data-num="'+r.num+'" data-to="restore">復元する'+(limited?'（店主）':'')+'</button>':`${Object.entries(states).filter(([s])=>s!==r.status&&(!limited||s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(limited&&s!=='done'?'（店主）':'')+'</button>').join('')}
  <button class="white" data-num="${r.num}" data-to="print">印刷</button>
- <button class="text danger" data-num="${r.num}" data-to="delete">完全削除${limited?'（店主）':''}</button></div></div></td></tr>`
+ <button class="text danger" data-num="${r.num}" data-to="delete">削除${limited?'（店主）':''}</button>`}</div></div></td></tr>`
  }).join('')+'</tbody></table>':'<p class="panel">該当する予約はありません。</p>';
  version=signature;
  }
- report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+rows.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+' 更新</span>';
+ report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+scope.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo'})+' 更新</span>';
  }
  async function refresh(change){
  if(busy||gate.open||!list.isConnected)return;
  busy=true;
  try{
  if(change)await desk({...auth,...change});
- const newer=await desk({...auth,action:'list'});
+ const newer=await desk({...auth,action:'list',includeTrash:true});
  if(list.isConnected){rows=newer;paint()}
  }catch(e){if(list.isConnected&&e.message===deskErrors.expired){home(role);return}report.textContent=e.message+'　更新してください。';if(change&&list.isConnected)alert(report.textContent)}
  finally{busy=false}
@@ -2074,7 +2082,7 @@ const limited=role==='owner';
  if(to==='phone'&&b===shownPhone){hidePhone();return}
  if(limited&&to!=='done'){hidePhone();requestOwner(r,to);return}
  const del=to==='delete',o=r.order;
- if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
+ if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?trashWarning:to==='restore'?restoreWarning:'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':to==='restore'?'restore':'status',status:to,num:r.num,rev:r.rev})
  };
  filter.onchange=paint;$('reloadDesk').onclick=async function(){
  if(busy||gate.open)return;
