@@ -967,6 +967,33 @@ body:has(#checkOrder:checked){overflow:hidden}
  #ledger th,#ledger .lineRow td{padding:8px 3px}
 }
 @media print{#staffFind,#ledger thead,#ledger .lineRow,#ownerGate,.staffTop{display:none!important}#deskList{border:none}}
+</style><style>
+#ledger .phoneCell{white-space:nowrap;font-size:.88rem;font-variant-numeric:tabular-nums}
+#ledger .phoneCell button{background:transparent;border:0;padding:4px 0;min-height:42px;color:#8b304c;font-size:inherit;text-decoration:underline}
+#ledger button[data-row]{background:#92354c;color:white;border-radius:9px;text-decoration:none;padding:7px 10px;min-width:58px;min-height:44px;white-space:nowrap}
+#ledger button[data-row][aria-expanded=true]{background:#f6e3e7;color:#7a2840}
+#ledger .lineRow{cursor:default}
+#ledger tr[hidden]{display:none!important}
+#ledger th:last-child,#ledger .lineRow td:last-child{text-align:right;padding-right:9px}
+@media(max-width:910px){#ledger .secondary{display:none}}
+@media(max-width:690px){
+ #ledger,#ledger tbody,#ledger tr:not([hidden]),#ledger .moreCell{display:block;width:100%}
+ #ledger thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #ledger tr.lineRow:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:9px 10px}
+ #ledger .lineRow td{padding:0;min-width:0}
+ #ledger .lineRow td:first-child{grid-column:1;grid-row:1;font-weight:600}
+ #ledger .lineRow td:first-child b{display:inline!important}
+ #ledger .lineRow td:nth-child(2){grid-column:1;grid-row:2}
+ #ledger .lineRow .refCell{display:block;grid-column:1;grid-row:3;color:#715e5b}
+ #ledger .lineRow .mobileRef{display:none!important}
+ #ledger .lineRow td:nth-child(4){grid-column:2;grid-row:1}
+ #ledger .codeNum:before{content:'コード ';font-weight:400}
+ #ledger .lineRow .who{grid-column:2;grid-row:2;max-width:none;font-weight:bold}
+ #ledger .lineRow .phoneCell{grid-column:2 / 4;grid-row:3;font-size:.85rem;white-space:normal;overflow-wrap:anywhere}
+ #ledger .phoneCell button{min-height:34px}
+ #ledger .lineRow td:last-child{grid-column:3;grid-row:1 / 3;padding:0}
+ #ledger .testlabel{display:inline}
+}
 </style></head>
 <body>
 <header>
@@ -1856,7 +1883,20 @@ function workspace(role,data,auth,rows,deviceKey){
  const resetIdle=()=>last=Date.now();
 const limited=role==='owner';
  const gate=$('ownerGate'),search=$('staffFind');
- let pendingAction=null;
+ let pendingAction=null,shownPhone=null,phoneTimer;
+ function prettyTel(t){return String(t||'').replace(/^(0[789]0)([0-9]{4})([0-9]{4})$/,(_,a,b,c)=>[a,b,c].join('-'))}
+ function hidePhone(){
+ clearTimeout(phoneTimer);
+ if(shownPhone){shownPhone.textContent='表示（店主）';shownPhone=null}
+ }
+ function showPhone(r){
+ hidePhone();
+ if(document.hidden)return;
+ const button=$('telRow'+r.num);
+ if(!button||!button.isConnected)return;
+ shownPhone=button;button.textContent=prettyTel(r.order.tel)+'　隠す';
+ phoneTimer=setTimeout(hidePhone,30000);
+ }
  function dismissGate(){pendingAction=null;$('oncePin').value='';if(gate.open)gate.close()}
  function requestOwner(r,to){
  const title=to==='delete'?'完全削除':to==='phone'?'電話番号の表示':to==='forget'?'端末登録を解除':states[to];
@@ -1885,7 +1925,7 @@ const limited=role==='owner';
  dismissGate();
  if(to==='forget'){forgetDevice();return}
  const current=all.find(x=>x.num===r.num);
- alert(current?'受付 #'+r.num+'　'+current.order.name+' 様\n電話　'+current.order.tel:'該当する予約がありません。');return;
+ if(current)showPhone(current);else alert('該当する予約がありません。');return;
  }
  await desk({...one,action:to==='delete'?'delete':'status',num:r.num,rev:r.rev,status:to});
  changed=true;
@@ -1904,16 +1944,16 @@ const limited=role==='owner';
  const query=search.value.trim().normalize('NFKC').toLowerCase();
  const show=rows.filter(r=>(filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value)&&(!query||[r.order.name,'#'+r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort((a,b)=>a.order.day-b.order.day||a.order.time.localeCompare(b.order.time)||a.num-b.num);
  const signature=JSON.stringify([filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
- if(signature!==version){
+ if(signature!==version){hidePhone();
  const open=new Set([...list.querySelectorAll('[data-row][aria-expanded=true]')].map(d=>d.dataset.row));
- list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th>受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
+ list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th>受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span>${o.test?'<span class="testlabel">テスト</span>':''}</td><td class="refCell">#${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付 #${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'開く'}</button></td></tr>
- <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="8" class="moreCell"><div class="panel orderCard">
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span>${o.test?'<span class="testlabel">テスト</span>':''}</td><td class="refCell">#${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付 #${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付 #${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
- ${limited?'<button class="text" data-num="'+r.num+'" data-to="phone">電話番号を表示（店主）</button>':'<p>電話　'+escape(o.tel)+'</p>'}<p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
+ ${limited?'':'<p>電話　'+escape(prettyTel(o.tel))+'</p>'}<p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
  ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
  <div class="deskBar">${Object.entries(states).filter(([s])=>s!==r.status&&(!limited||s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(limited&&s!=='done'?'（店主）':'')+'</button>').join('')}
  <button class="white" data-num="${r.num}" data-to="print">印刷</button>
@@ -1935,23 +1975,24 @@ const limited=role==='owner';
  }
  search.oninput=paint;
  list.onclick=e=>{
- const head=e.target.closest('tr[data-open]');
- if(head){const toggle=head.querySelector('button[data-row]'),row=$('entry'+head.dataset.open);row.hidden=!row.hidden;toggle.setAttribute('aria-expanded',String(!row.hidden));toggle.textContent=row.hidden?'開く':'閉じる';head.classList.toggle('expanded',!row.hidden);return}
+ const head=e.target.closest('button[data-row]')?.closest('tr[data-open]');
+ if(head){const toggle=head.querySelector('button[data-row]'),row=$('entry'+head.dataset.open);row.hidden=!row.hidden;toggle.setAttribute('aria-expanded',String(!row.hidden));toggle.textContent=row.hidden?'詳細':'閉じる';head.classList.toggle('expanded',!row.hidden);return}
  const b=e.target.closest('button[data-num]');if(!b||busy)return;
  const r=rows.find(r=>r.num===Number(b.dataset.num)),to=b.dataset.to;
  if(to==='print'){const el=b.closest('.orderCard');el.classList.add('chosenPrint');try{window.print()}finally{el.classList.remove('chosenPrint')}return}
- if(limited&&to!=='done'){requestOwner(r,to);return}
+ if(to==='phone'&&b===shownPhone){hidePhone();return}
+ if(limited&&to!=='done'){hidePhone();requestOwner(r,to);return}
  const del=to==='delete',o=r.order;
  if(confirm('受付 #'+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
  };
  filter.onchange=paint;$('reloadDesk').onclick=()=>refresh();
  $('forgetDesk').onclick=()=>{if(confirm('この端末で次回から登録キーの再入力が必要になります。解除しますか？')){if(limited)requestOwner(null,'forget');else forgetDevice()}};
  paint();$('heading').focus();window.scrollTo(0,0);
- function tick(){if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
+ function tick(){if(document.hidden)hidePhone();if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{if(limited){dismissGate();desk({...auth,action:'logout'}).catch(()=>{})}clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{hidePhone();if(limited){dismissGate();desk({...auth,action:'logout'}).catch(()=>{})}clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 function home(focus=''){
