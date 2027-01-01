@@ -1044,7 +1044,31 @@ body.staffView #deskList{margin-top:0}
 }
 @media(max-width:620px){.monthBar #reportDesk{margin:0}.monthBar #reportDesk .syncStamp{display:none}}
 @media print{.monthBar{display:none!important}}
-</style><style>#monthSummary[hidden],#trashNotice[hidden]{display:none!important}#trashNotice{margin:9px 0;color:#863246}@media print{#trashNotice{display:none}}</style></head>
+</style><style>#monthSummary[hidden],#trashNotice[hidden]{display:none!important}#trashNotice{margin:9px 0;color:#863246}@media print{#trashNotice{display:none}}</style><style>
+body.staffView .staffTop{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:10px 0}
+body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;font-size:.77rem;line-height:1.45}
+.quickDesk{display:flex;align-items:center;gap:6px;font-size:.84rem}
+.quickDesk button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:40px;background:white;padding:5px 9px;border:1px solid #dfc8cd;border-radius:10px;font:inherit;color:#783044;font-weight:600;cursor:pointer}
+.quickDesk button:hover{background:#fff1f4}
+.quickDesk button:focus-visible{outline:2px solid #91334d;outline-offset:2px}
+.quickDesk b{background:#f8ecef;border-radius:12px;padding:2px 5px;min-width:1.55em;font-size:.8rem;font-variant-numeric:tabular-nums}
+#quick_pending.hasOrders b{background:#ffe4a6;color:#734302}
+.quickDesk button[aria-pressed="true"]{background:#91334d;border-color:#91334d;color:white}
+.quickDesk button[aria-pressed="true"] b{background:white;color:#823148}
+@media(max-width:820px){
+ body.staffView .staffTop{gap:6px 12px}
+ .quickDesk{width:100%;gap:5px}
+ .quickDesk button{flex:1;padding:4px;min-height:44px;gap:4px}
+}
+@media(max-width:430px){
+ body.staffView .staffTop p{font-size:.72rem;min-width:125px}
+ .quickDesk{gap:3px;font-size:.78rem}
+ .quickDesk button{padding:3px;gap:2px}
+ .quickDesk b{font-size:.74rem;padding:2px 4px}
+}
+@media(max-width:360px){.quickDesk button{flex-direction:column;line-height:1.15;gap:3px}}
+@media print{body.staffView .staffTop{display:none!important}}
+</style></head>
 <body>
 <header>
  <div class="wrap head">
@@ -1800,8 +1824,10 @@ function safeCake(x){
 function workspace(role,auth,rows){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">電話番号の表示と、お渡し済み以外の変更にはパスコードが必要です。　受取日時順・30秒ごとに更新</p></div>
- <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
+ content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">電話番号の表示と、お渡し済み以外の変更にはパスコードが必要です。<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
+ ${[['today','本日'],['tomorrow','明日'],['pending','未承認'],['trash','ゴミ箱']].map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
+ </div></div>
+ <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="white" id="reloadDesk">↻ リロード</button></div>
  <p id="trashNotice" class="small" hidden>ゴミ箱の予約は集計対象外です。削除から60日後に自動で完全削除されます。「詳細」から復元できます。</p><div class="monthBar" aria-label="月別集計">
@@ -1921,13 +1947,48 @@ function workspace(role,auth,rows){
  }
  figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b><small>テスト･キャンセル･削除は対象外</small>';
  }
+ const quickKeys=['today','tomorrow','pending','trash'];
+ const pickupFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'});
+ const dayKey=ms=>pickupFormat.format(ms).replaceAll('/','-');
+ let previousView=null;
+ for(const key of quickKeys){
+ $('quick_'+key).onclick=()=>{
+ if(filter.value===key){
+ filter.value=previousView?.status||'';
+ search.value=previousView?.name||'';
+ previousView=null;
+ }else{
+ if(!previousView)previousView={status:quickKeys.includes(filter.value)?'':filter.value,name:search.value};
+ filter.value=key;search.value='';
+ }
+ paint();
+ };
+ }
  function paint(){
+ const now=Date.now(),today=dayKey(now),tomorrow=dayKey(now+86400000);
  const query=search.value.trim().normalize('NFKC').toLowerCase();
  const trash=filter.value==='trash';
  $('trashNotice').hidden=!trash;
  $('monthSummary').hidden=trash;figures.style.display=trash?'none':'';
- const scope=rows.filter(r=>trash?!!r.trashed_at&&Date.parse(r.purge_at)>Date.now():!r.trashed_at);
- const show=scope.filter(r=>(trash|| (filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value))&&(!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)))).sort(byPickup);
+ const active=rows.filter(r=>!r.trashed_at);
+ const due=(r,key)=>['confirmed','pending'].includes(r.status)&&r.order.month+'-'+String(r.order.day).padStart(2,'0')===key;
+ const groups={
+ today:active.filter(r=>due(r,today)),tomorrow:active.filter(r=>due(r,tomorrow)),
+ pending:active.filter(r=>r.status==='pending'),
+ trash:rows.filter(r=>r.trashed_at&&Date.parse(r.purge_at)>now)
+ };
+ for(const key of quickKeys){
+ const control=$('quick_'+key),count=groups[key].length;
+ $('quickCount_'+key).textContent=String(count);
+ control.setAttribute('aria-pressed',String(key===filter.value));
+ control.classList.toggle('hasOrders',count>0);
+ const hint=key==='trash'?'復元可能':key==='pending'?'承認待ち':(key==='today'?today:tomorrow)+' 受渡予定（受付済み・確定）';
+ control.title=hint+' '+count+'件';
+ control.setAttribute('aria-label',({today:'本日',tomorrow:'明日',pending:'未承認',trash:'ゴミ箱'})[key]+' '+control.title);
+ }
+ const scope=trash?groups.trash:active;
+ const matches=quickKeys.includes(filter.value)?groups[filter.value]:active.filter(r=>filter.value==='trial'?r.order.test:!filter.value||r.status===filter.value);
+ const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query))).sort(byPickup);
  if(!trash)monthly(show);
  const signature=JSON.stringify([pickupDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.code])]);
  if(signature!==version){hidePhone();
@@ -1972,7 +2033,7 @@ function workspace(role,auth,rows){
  const o=r.order;
  if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+'お渡し済みに変更しますか？ お客様への自動通知はありません。'))refresh({action:'status',status:to,num:r.num,rev:r.rev})
  };
- filter.onchange=paint;$('reloadDesk').onclick=async function(){
+ filter.onchange=()=>{previousView=null;paint()};$('reloadDesk').onclick=async function(){
  if(busy||gate.open)return;
  this.disabled=true;this.textContent='読込中…';
  try{await refresh()}finally{this.disabled=false;this.textContent='↻ リロード'}
