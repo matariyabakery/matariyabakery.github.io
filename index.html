@@ -943,6 +943,9 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger .confirmed{background:#e2f5ec;color:#175642}
 #ledger .done{background:#e4effc;color:#245985}
 #ledger .cancelled{background:#eee;color:#565656}
+#ledger .phoneCell button[aria-label]{display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;max-width:100%}
+#ledger .phoneMask{display:inline-block;filter:blur(5px);user-select:none;pointer-events:none;white-space:nowrap;font-size:.92em;color:#633e47}
+#ledger .phoneCell svg{flex:none;pointer-events:none}
 #ledger button[data-row]{background:transparent;border:none;color:#8b304c;font-weight:bold;padding:5px 0;text-decoration:underline;min-height:40px}
 #ledger .moreCell{padding:0}
 #ledger .orderCard{border:none;box-shadow:none;margin:0;background:#fffdfa}
@@ -1969,18 +1972,20 @@ function workspace(role,auth,rows){
  const gate=$('ownerGate'),search=$('staffFind');
  let pendingAction=null,shownPhone=null,phoneTimer;
  function prettyTel(t){return String(t||'').replace(/^(0[789]0)([0-9]{4})([0-9]{4})$/,(_,a,b,c)=>[a,b,c].join('-'))}
+ const phoneMask='<span aria-hidden="true" class="phoneMask">000-0000-0000</span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const phoneHint='電話番号を30秒間表示';
  let phoneRequest=0;
  function hidePhone(){
  phoneRequest++;
  clearTimeout(phoneTimer);
- if(shownPhone){shownPhone.textContent='表示';shownPhone=null}
+ if(shownPhone){shownPhone.innerHTML=phoneMask;shownPhone.title=phoneHint;shownPhone.setAttribute('aria-label',phoneHint);shownPhone=null}
  }
  function showPhone(r){
  hidePhone();
  if(document.hidden)return;
  const button=$('telRow'+r.num);
  if(!button||!button.isConnected)return;
- shownPhone=button;button.textContent=prettyTel(r.order.tel)+'　隠す';
+ shownPhone=button;button.title='電話番号を隠す';button.removeAttribute('aria-label');button.textContent=prettyTel(r.order.tel)+'　隠す';
  phoneTimer=setTimeout(hidePhone,30000);
  }
  function dismissGate(){pendingAction=null;$('oncePin').value='';if(gate.open)gate.close()}
@@ -2162,7 +2167,7 @@ function workspace(role,auth,rows){
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" title="電話番号を30秒間表示">表示</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
@@ -2194,6 +2199,10 @@ function workspace(role,auth,rows){
  finally{busy=false;openAfterRefresh=false;if(list.isConnected)$('openBrief').disabled=false}
  }
  search.oninput=paint;
+ function outsidePhone(e){if(!e.target.closest?.('button[data-to="phone"]'))hidePhone()}
+ document.addEventListener('pointerdown',outsidePhone,true);
+ document.addEventListener('focusin',outsidePhone,true);
+ window.addEventListener('blur',hidePhone);
  list.onclick=async e=>{
  const head=e.target.closest('button[data-row]')?.closest('tr[data-open]');
  if(head){const toggle=head.querySelector('button[data-row]'),row=$('entry'+head.dataset.open);row.hidden=!row.hidden;toggle.setAttribute('aria-expanded',String(!row.hidden));toggle.textContent=row.hidden?'詳細':'閉じる';head.classList.toggle('expanded',!row.hidden);return}
@@ -2292,7 +2301,7 @@ function workspace(role,auth,rows){
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);trashSizeObserver?.disconnect();if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
