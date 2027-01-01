@@ -1090,7 +1090,10 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 #manualBar:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;background:#fff2f3;border:1px solid #ebccd2;padding:10px 14px;border-radius:12px;margin-top:12px}
 #manualBar>strong{font-size:1.25em;font-weight:800;color:#91334d;line-height:1.3;white-space:nowrap}
 #manualBar select{margin-left:7px;font:inherit;min-height:42px;background:white;border:1px solid #cba7ac;border-radius:9px;padding:4px 8px}
-#manualReturn{margin-left:auto;min-height:42px}
+#manualReturn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;min-height:48px;padding:9px 18px;border:2px solid #91334d;border-radius:11px;background:white;color:#91334d;font-size:1.1rem;font-weight:700;line-height:1.35;text-decoration:none;cursor:pointer}
+#manualReturn:hover{background:#fff0f4}
+#manualReturn:active{background:#f9dce4}
+@media(max-width:640px){#manualReturn{flex:1 0 100%;width:100%;box-sizing:border-box;padding-inline:6px}}
 #addManual{min-height:44px;padding:7px 12px;font-size:.92rem}
 .manualMode #customer>div[role=status],.manualMode .shopPanel,.manualMode #checkTicket,.manualMode #reloadPage,.manualMode .iconJump,.manualMode #iconTools,.manualMode #privacy,.manualMode #staffLinks,.manualMode #content,.manualMode #guideBtn{display:none!important}
 .manualMode .top{padding:15px 0}
@@ -1159,7 +1162,7 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
   <button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
  </div>
 </header>
-<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><button type="button" class="text" id="manualReturn">予約一覧に戻る</button></section><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
+<main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><button type="button" class="text" id="manualReturn"><span aria-hidden="true">←</span>予約一覧に戻る</button></section><div role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
  <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage">↻ リロード</button></div>
  <nav id="steps" aria-label="予約の手順"></nav>
  </div>
