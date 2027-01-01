@@ -1453,7 +1453,7 @@ function syncFields(){
  if($('trial'))state.test=$('trial').checked;
  if($('detailsForm'))for(const key of ['time','name','tel','notes'])state[key]=$(key).value;
 }
-const deskErrors={expired:'スタッフの利用時間が終了しました。',missing:'該当する予約がないか、有効期限が切れています。コードをご確認ください。',limited:'確認回数の上限に達しました。10分後にお試しください。',denied:'登録キーとパスコードをご確認ください。',closed:'この受取日時は選べません。別の日を選択してください。',busy:'受付が混み合っています。1分後に再度お試しください。',invalid:'入力内容を確認してください。1回のお申し込みは30台までです。',stale:'ほかの端末で更新済みです。再読み込みしてください。'};
+const deskErrors={badpin:'店主パスコードをご確認ください。',locked:'入力回数の上限に達しました。10分後にお試しください。',expired:'スタッフの利用時間が終了しました。',missing:'該当する予約がないか、有効期限が切れています。コードをご確認ください。',limited:'確認回数の上限に達しました。10分後にお試しください。',denied:'登録キーとパスコードをご確認ください。',closed:'この受取日時は選べません。別の日を選択してください。',busy:'受付が混み合っています。1分後に再度お試しください。',invalid:'入力内容を確認してください。1回のお申し込みは30台までです。',stale:'ほかの端末で更新済みです。再読み込みしてください。'};
 async function desk(p){
  if(location.origin!=='https://matariyabakery.pages.dev')throw Error('公式予約ページを開いてください。');
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
@@ -1809,7 +1809,8 @@ const labels = {owner:'店主用',admin:'管理者用'};
 const content = $('content');
 function signIn(role) {
  const fileName='Matariya-'+role+'.txt';
- let code=remembered(role),pendingPin='',registering=false;
+ const ownerLogin=role==='owner';
+ let code=ownerLogin?'':remembered(role),pendingPin='',registering=false;
  content.innerHTML=`<section class="signin panel">
  <div class="seal">${icon(role==='owner'?'bag':'cal',28)}</div>
  <h1 id="loginHeading">${labels[role]}ログイン</h1>
@@ -1829,11 +1830,11 @@ function signIn(role) {
   registering=reg;pw.value='';pw.type='password';pw.readOnly=false;
   toggle.textContent='表示';toggle.setAttribute('aria-pressed','false');
   $('loginHeading').textContent=labels[role]+(reg?'・端末登録':'ログイン');
-  $('loginHint').textContent=reg?fileName+' の20文字のキーを貼り付けるか、下からファイルを選んでください。登録キーはこのブラウザに保存されます。':code?'': '初回のみ、次の画面で端末を登録します。';
+  $('loginHint').textContent=reg?fileName+' の20文字のキーを貼り付けるか、下からファイルを選んでください。登録キーはこのブラウザに保存されます。':(ownerLogin||code)?'': '初回のみ、次の画面で端末を登録します。';
   $('pwLabel').textContent=reg?'端末登録キー':'パスコード（4桁）';
   pw.inputMode=reg?'text':'numeric';pw.maxLength=reg?256:4;
   pw.pattern=reg?'.{20,}':'[0-9]{4}';pw.title=reg?'登録キーを貼り付けてください':'半角数字4桁';
-  enter.disabled=false;enter.textContent=reg?'登録してログイン':code?'ログイン':'次へ';
+  enter.disabled=false;enter.textContent=reg?'登録してログイン':(ownerLogin||code)?'ログイン':'次へ';
   fileBtn.hidden=back.hidden=!reg;replace.hidden=true;
   fileBtn.disabled=back.disabled=false;error.textContent='';pw.focus();
  }
@@ -1869,24 +1870,24 @@ function signIn(role) {
   if(!registering){
    if(!/^[0-9]{4}$/.test(pw.value))return;
    pendingPin=pw.value;pw.value='';
-   if(!code){screen(true);return}
+   if(!ownerLogin&&!code){screen(true);return}
   }
   const key=registering?keyLine(pw.value):code;
-  if(!key){error.textContent='20文字の登録キーをご確認ください。';return}
+  if(!ownerLogin&&!key){error.textContent='20文字の登録キーをご確認ください。';return}
   enter.disabled=fileBtn.disabled=back.disabled=replace.hidden=true;enter.textContent='確認中…';pw.readOnly=true;
   try{
    const proof=await staffProof(role,key,pendingPin);pendingPin='';pw.value='';
-   const auth=role==='owner'?await desk({...proof,action:'start'}):proof;
+   const auth=role==='owner'?await desk({...proof,action:'start',pinLogin:true}):proof;
    if(role==='owner'&&!auth.session)throw Error();
    const rows=await desk({...auth,action:'list'});
    const data=role==='admin'?{menu:MENU,days:Array.from({length:31},(_,i)=>januaryDay(i+1))}:null;
    if(!form.isConnected)return;
-   try{localStorage.setItem(roleKey(role),key)}catch{}
+   try{if(!ownerLogin)localStorage.setItem(roleKey(role),key)}catch{}
    workspace(role,data,auth,rows,key);
   }catch(e){
    pendingPin='';if(!form.isConnected)return;
-   screen(false);replace.hidden=!code;
-   error.textContent=e.message===deskErrors.denied?e.message:'予約一覧に接続できません。再度お試しください。';
+   screen(false);replace.hidden=ownerLogin||!code;
+   error.textContent=[deskErrors.denied,deskErrors.locked,deskErrors.badpin].includes(e.message)?e.message:'予約一覧に接続できません。再度お試しください。';
   }
  };
 }
@@ -1910,7 +1911,7 @@ function workspace(role,data,auth,rows,deviceKey){
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
  content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'スタッフモード　確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
  <div class="monitor"><div class="deskBar"><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
- <button class="white" id="reloadDesk">更新</button><button id="forgetDesk" class="text">端末登録を解除</button></div>
+ <button class="white" id="reloadDesk">更新</button><button id="forgetDesk" class="text" ${role==='owner'?'hidden style="display:none"':''}>端末登録を解除</button></div>
  <p id="reportDesk" role="status" class="small"></p><div id="deskList"></div></div>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
  <h2 id="onceTitle"></h2><p id="onceInfo"></p><label class="field">店主パスコード<input id="oncePin" type="password" inputmode="numeric" required maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label><p class="small">今回の操作だけ許可します。お客様への自動通知はありません。</p><div id="onceError" role="alert" class="danger"></div><div class="deskBar"><button id="onceCancel" type="button" class="white">戻る</button><button class="primary" type="submit" id="onceOK">実行する</button></div></form></dialog>
@@ -1957,15 +1958,11 @@ const limited=role==='owner';
  const proof=staffProof('owner',deviceKey,pw.value);pw.value='';
  const one=await proof;
  if(!list.isConnected||!gate.open)return;
- if(to==='phone'||to==='forget'){
- const all=await desk({...one,action:'list'});
- if(!list.isConnected)return;
- dismissGate();
- if(to==='forget'){forgetDevice();return}
- const current=all.find(x=>x.num===r.num);
- if(current)showPhone(current);else alert('該当する予約がありません。');return;
+ const response=await desk({...auth,...one,action:'owner_action',op:to==='phone'?'phone':to==='delete'?'delete':'status',num:r.num,rev:r.rev,status:to});
+ if(to==='phone'){
+ if(!list.isConnected||!gate.open)return;
+ dismissGate();showPhone({num:r.num,order:{tel:response.tel}});return;
  }
- await desk({...one,action:to==='delete'?'delete':'status',num:r.num,rev:r.rev,status:to});
  changed=true;
  if(!list.isConnected)return;
  dismissGate();
@@ -2024,7 +2021,7 @@ const limited=role==='owner';
  if(confirm('受付 #'+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?'この1件を両方の予約一覧から完全に削除します。元に戻せません。削除しますか？':'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':'status',status:to,num:r.num,rev:r.rev})
  };
  filter.onchange=paint;$('reloadDesk').onclick=()=>refresh();
- $('forgetDesk').onclick=()=>{if(confirm('この端末で次回から登録キーの再入力が必要になります。解除しますか？')){if(limited)requestOwner(null,'forget');else forgetDevice()}};
+ $('forgetDesk').onclick=()=>{if(confirm('この端末で次回から登録キーの再入力が必要になります。解除しますか？')){if(!limited)forgetDevice()}};
  paint();$('heading').focus();window.scrollTo(0,0);
  function tick(){if(document.hidden)hidePhone();if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
  timer=setInterval(tick,30000);
