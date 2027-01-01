@@ -1886,7 +1886,7 @@ function safeCake(x){
 function workspace(role,data,auth,rows,deviceKey){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'スタッフモード　確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
+ content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
  <div class="monitor"><div class="deskBar"><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="white" id="reloadDesk">↻ リロード</button></div>
