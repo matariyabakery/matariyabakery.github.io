@@ -2080,7 +2080,7 @@ function workspace(role,auth,rows){
  const parts=fullDay.formatToParts(ms);
  const part=k=>parts.find(p=>p.type===k).value;
  const label=(title?title+'　':'')+part('month')+'月'+part('day')+'日（'+part('weekday')+'）';
- const html='<span>'+label+'</span>'+(note?'<small class="briefPending">'+note+'</small>':'')+'<span class="briefCounts"><span>'+(isToday?'受け渡し前':'受け渡し予定')+'<b>'+count(live)+'</b></span><span class="briefDone">受け渡し済み<b>'+count(completed)+'</b></span></span>'+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
+ const html='<span>'+label+'</span>'+(note?'<small class="briefPending">'+note+'</small>':'')+'<span class="briefCounts"><span>'+(isToday?'受け渡し前':'受け渡し予定')+'<b>'+count(live)+'</b></span>'+(id==='briefToday'?'<span class="briefDone">受け渡し済み<b>'+count(completed)+'</b></span>':'')+'</span>'+(pending.length?'<small class="briefPending">うち未承認 '+count(pending)+'</small>':'')+(tests.length?'<small>別枠　テスト予約 '+count(tests)+'（製造不要）</small>':'');
  if($(id).innerHTML!==html)$(id).innerHTML=html;
  }
  $('briefClose').onclick=()=>brief.close();
