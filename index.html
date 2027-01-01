@@ -926,6 +926,8 @@ body:has(#checkOrder:checked){overflow:hidden}
 #checkTicket .lookupRow{display:flex;gap:8px;flex:1;max-width:370px;min-width:min(100%,245px)}
 #checkTicket input{background:white;border:1px solid #bb98a1;border-radius:9px;text-align:center;letter-spacing:.18em;font-size:20px;width:0;min-width:0;flex:1;min-height:46px;padding:4px}
 #checkTicket button{padding:8px 12px;min-height:46px;font-size:.92rem;white-space:nowrap}
+#checkTicket #checkResult.isConfirmed:not(:empty){box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.45em;padding:13px 8px;border:2px solid #258058;border-radius:12px;background:#eaf8ef;color:#105a3a;font-size:clamp(1.05rem,4.7vw,1.45rem);font-weight:800;line-height:1.45;text-align:center}
+#checkResult.isConfirmed:not(:empty)::before{content:"";flex:none;width:1.15em;height:1.15em;border-radius:50%;background:#176b47 center/78% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 5 5 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #checkResult:not(:empty){width:100%;padding-top:8px;border-top:1px solid #ebcdd4;font-weight:bold}
 .ticketCode{text-align:center}.ticketCode strong{display:block;font-size:2rem;letter-spacing:.16em}.ticketCode a{color:inherit;text-decoration:underline}
 @media(max-width:540px){#checkTicket{padding:10px 12px}#checkTicket .lookupRow{max-width:none;flex-basis:100%}}
@@ -1643,7 +1645,7 @@ $('reloadPage').onclick=()=>{
 let ticketData=null;
 const ticketStates={pending:'店舗確認待ちです。まだ予約は確定していません。',confirmed:'ご予約が確定しました。',done:'お渡し済みです。',cancelled:'キャンセル済みです。',declined:'今回はお受けできません。'};
 const digits=$('ticketDigits'),answer=$('checkResult');
-digits.oninput=()=>{digits.value=digits.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,4);answer.textContent=''};
+digits.oninput=()=>{digits.value=digits.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,4);answer.classList.remove('isConfirmed');answer.textContent=''};
 $('checkTicket').onsubmit=async e=>{
  e.preventDefault();
  if($('ticketBtn').disabled)return;
@@ -1653,7 +1655,10 @@ $('checkTicket').onsubmit=async e=>{
  $('ticketBtn').disabled=true;answer.textContent='確認中です…';
  try{
  const res=await desk({action:'lookup',code});
- if(digits.value===code)answer.textContent=ticketStates[res.status]||'予約状況を確認できませんでした。';
+ if(digits.value===code){
+ answer.classList.toggle('isConfirmed',res.status==='confirmed');
+ answer.textContent=ticketStates[res.status]||'予約状況を確認できませんでした。';
+ }
  }catch(err){if(digits.value===code)answer.textContent=[deskErrors.missing,deskErrors.limited].includes(err.message)?err.message:'通信できませんでした。時間をおいてお試しください。'}
  finally{$('ticketBtn').disabled=false}
 };
@@ -1763,7 +1768,7 @@ function go(step){
  if(state.step===3&&step>0)return;
  if(step>0&&(!state.items.length||!state.day))return;
  syncFields();
- state.step=step;$('checkTicket').hidden=step!==0;digits.value='';answer.textContent='';
+ state.step=step;$('checkTicket').hidden=step!==0;digits.value='';answer.classList.remove('isConfirmed');answer.textContent='';
  $('staffLinks').hidden=step!==0;
  $('dock').innerHTML='';$('toast').textContent='';
  $('title').textContent=['ホールケーキのご予約','受取時間とお客様情報','ご予約内容の確認','予約を受け付けました'][step];
