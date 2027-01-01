@@ -1995,13 +1995,14 @@ const limited=role==='owner';
  stopDesk=()=>{hidePhone();if(limited){dismissGate();desk({...auth,action:'logout'}).catch(()=>{})}clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
+const customerTitle=document.title;
 function home(focus=''){
  stopDesk();
  if(content.hidden)return;
  content.replaceChildren();
  content.hidden=true;
  $('exit').hidden=true;
- document.body.classList.remove('staffView');
+ document.body.classList.remove('staffView');document.title=customerTitle;
  $('customer').hidden=false;
  $('guideBtn').hidden=false;
  $('staffLinks').hidden=state.step!==0;
@@ -2011,7 +2012,7 @@ function home(focus=''){
 }
 function openRole(role){
  if(state.step!==0||!content.hidden||pop.open)return;
- previousY=window.scrollY;lastEntry=role;
+ previousY=window.scrollY;lastEntry=role;document.title=labels[role]+'｜Matariya Bakery';
  $('customer').hidden=$('guideBtn').hidden=$('staffLinks').hidden=$('dock').hidden=true;
  $('toast').textContent='';
  document.body.classList.add('staffView');
@@ -2025,6 +2026,8 @@ for(const role of Object.keys(labels)){
  link.onclick=()=>openRole(role);
 }
 $('exit').onclick=()=>home(lastEntry);
+const deskRoute=new URLSearchParams(location.search).get('desk');
+if(location.origin==='https://matariyabakery.pages.dev'&&(deskRoute==='owner'||deskRoute==='admin'))openRole(deskRoute);
 window.addEventListener('pagehide',()=>home());
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&!content.hidden&&$('access'))home(lastEntry);
