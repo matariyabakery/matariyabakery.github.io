@@ -1502,7 +1502,7 @@ function syncFields(){
  if($('trial'))state.test=$('trial').checked;
  if($('detailsForm'))for(const key of ['time','name','tel','notes'])state[key]=$(key).value;
 }
-const deskErrors={plate_limit:'チョコレートプレートの文字は1台につき20文字までです。商品を変更してください。',badpin:'店主パスコードをご確認ください。',locked:'入力回数の上限に達しました。10分後にお試しください。',expired:'スタッフの利用時間が終了しました。',missing:'該当する予約がないか、有効期限が切れています。コードをご確認ください。',limited:'確認回数の上限に達しました。10分後にお試しください。',denied:'登録キーとパスコードをご確認ください。',closed:'この受取日時は選べません。別の日を選択してください。',busy:'受付が混み合っています。1分後に再度お試しください。',invalid:'入力内容を確認してください。1回のお申し込みは30台までです。',stale:'ほかの端末で更新済みです。再読み込みしてください。'};
+const deskErrors={plate_limit:'チョコレートプレートの文字は1台につき20文字までです。商品を変更してください。',badpin:'パスコードをご確認ください。',locked:'入力回数の上限に達しました。10分後にお試しください。',expired:'スタッフの利用時間が終了しました。',missing:'該当する予約がないか、有効期限が切れています。コードをご確認ください。',limited:'確認回数の上限に達しました。10分後にお試しください。',denied:'登録キーとパスコードをご確認ください。',closed:'この受取日時は選べません。別の日を選択してください。',busy:'受付が混み合っています。1分後に再度お試しください。',invalid:'入力内容を確認してください。1回のお申し込みは30台までです。',stale:'ほかの端末で更新済みです。再読み込みしてください。'};
 async function desk(p){
  if(location.origin!=='https://matariyabakery.pages.dev')throw Error('公式予約ページを開いてください。');
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
@@ -1739,127 +1739,6 @@ else $('customer').innerHTML='<a class="primary" href="https://matariyabakery.pa
 /* Staff access */
 (()=>{
 
-function mountAdmin(host,data){
-  const kinds={open:'営業日',check:'要確認',closed:'休業'};
-  const symbols={open:'○',check:'△',closed:'×'};
-  const weekdays='日月火水木金土';
-  const calendar=data.days.map(d=>d.kind);
-  const prices=data.menu.map(m=>m.sizes.map(row=>row[3]));
-  const drafts=prices.map(row=>row.map(String));
-  let date=5,product=0;
-  const label=d=>'1月'+d+'日（'+weekdays[(d+4)%7]+'）';
-  host.innerHTML=`<div class="ma-settings">
-    <section class="ma-box">
-      <div class="ma-head"><h2>${icon('cal',21)}営業日設定</h2><span>2027年 1月</span></div>
-      <div class="ma-month" role="group" aria-label="2027年1月の営業日">
-        ${[...weekdays].map(w=>'<span>'+w+'</span>').join('')}
-        ${calendar.map((_,i)=>`<button type="button" data-md="${i+1}">${i+1}<i aria-hidden="true"></i></button>`).join('')}
-      </div>
-      <div class="ma-sub" aria-live="polite"></div>
-      <div class="ma-modes" role="group" aria-label="選択日の受け取り設定">
-        ${Object.keys(kinds).map(k=>`<button type="button" data-mode="${k}" data-tone="${k}"><i aria-hidden="true">${symbols[k]}</i>${kinds[k]}</button>`).join('')}
-      </div>
-    </section>
-    <section class="ma-box">
-      <div class="ma-head"><h2>${icon('pen',21)}ケーキの価格</h2><span>税込・1台</span></div>
-      <label class="ma-product">商品を選択
-        <select>${data.menu.map((m,i)=>`<option value="${i}">${escape(m.ja)}</option>`).join('')}</select>
-      </label>
-      <form class="ma-form" novalidate autocomplete="off">
-        <div class="ma-labels"><span>サイズ</span><span>設定価格（税込）</span></div>
-        <div class="ma-prices"></div>
-        <div class="ma-actions">
-          <button type="button" class="ma-restore">初期価格に戻す</button>
-          <button type="submit" class="ma-save">${icon('check',17)}価格を変更</button>
-        </div>
-        <p role="status" class="ma-result"></p>
-      </form>
-    </section>
-  </div>`;
-  const root=host.firstElementChild,one=s=>root.querySelector(s);
-  const days=one('.ma-month'),modes=one('.ma-modes');
-  function updateMonth(){
-    for(const el of days.querySelectorAll('button')){
-      const d=Number(el.dataset.md),kind=calendar[d-1];
-      el.dataset.tone=kind;
-      el.firstElementChild.textContent=symbols[kind];
-      el.setAttribute('aria-label',label(d)+' '+kinds[kind]);
-      el.setAttribute('aria-pressed',String(date===d));
-    }
-    one('.ma-sub').textContent=label(date)+'の受け取り　'+kinds[calendar[date-1]];
-    for(const el of modes.children)el.setAttribute('aria-pressed',String(el.dataset.mode===calendar[date-1]));
-  }
-  days.addEventListener('click',e=>{
-    const b=e.target.closest('[data-md]');
-    if(!b)return;
-    date=Number(b.dataset.md);
-    updateMonth();
-  });
-  modes.addEventListener('click',e=>{
-    const b=e.target.closest('[data-mode]');
-    if(!b)return;
-    calendar[date-1]=b.dataset.mode;
-    updateMonth();
-  });
-  const rows=one('.ma-prices'),result=one('.ma-result');
-  function reportPrice(text,error=false){
-    result.textContent=text;
-    result.classList.toggle('ma-error',error);
-  }
-  function refreshButtons(){
-    const dirty=prices[product].some((p,i)=>String(p)!==drafts[product][i]);
-    one('.ma-save').disabled=!dirty;
-    one('.ma-restore').disabled=!dirty&&prices[product].every((p,i)=>p===data.menu[product].sizes[i][3]);
-    reportPrice(dirty?'この商品の価格に未反映の変更があります。':'');
-  }
-  function showPrices(){
-    rows.innerHTML=data.menu[product].sizes.map(([go,cm],i)=>`
-      <label class="ma-price">
-        <span><strong>${go}号</strong> <small>${cm}cm</small></span>
-        <span class="ma-entry"><input type="text" inputmode="numeric" data-price="${i}" aria-label="${go}号の税込価格（円）" value="${escape(drafts[product][i])}">円</span>
-      </label>`).join('');
-    refreshButtons();
-  }
-  one('.ma-product select').addEventListener('change',e=>{
-    product=Number(e.target.value);
-    showPrices();
-  });
-  rows.addEventListener('input',e=>{
-    const el=e.target;
-    drafts[product][Number(el.dataset.price)]=el.value;
-    el.removeAttribute('aria-invalid');
-    refreshButtons();
-  });
-  one('.ma-form').addEventListener('submit',e=>{
-    e.preventDefault();
-    const next=[];
-    for(const el of rows.querySelectorAll('input')){
-      const text=el.value.normalize('NFKC').trim();
-      const n=Number(text.replace(/,/g,''));
-      if(!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(text)||!Number.isSafeInteger(n)||n<1){
-        el.setAttribute('aria-invalid','true');
-        reportPrice('価格は1円以上の整数で入力してください。',true);
-        el.focus();
-        return;
-      }
-      next.push(n);
-    }
-    const changed=next.map((p,i)=>p!==prices[product][i]?data.menu[product].sizes[i][0]+'号 '+yen(p):'').filter(Boolean);
-    prices[product]=next;
-    drafts[product]=next.map(String);
-    showPrices();
-    reportPrice(changed.length?'見本の価格を変更しました。'+changed.join('、'):'価格に変更はありません。');
-  });
-  one('.ma-restore').addEventListener('click',()=>{
-    prices[product]=data.menu[product].sizes.map(row=>row[3]);
-    drafts[product]=prices[product].map(String);
-    showPrices();
-    reportPrice('この商品の価格を初期価格に戻しました。');
-  });
-  updateMonth();
-  showPrices();
-}
-
 const labels = {owner:'店主用',admin:'管理者用'};
 const content = $('content');
 function signIn(role) {
@@ -1895,9 +1774,8 @@ function signIn(role) {
  if(!session?.session)throw Error();
  auth={role,session:session.session};
  const rows=await desk({...auth,action:'list',includeTrash:true});
- const data=role==='admin'?{menu:MENU,days:Array.from({length:31},(_,i)=>januaryDay(i+1))}:null;
  if(!form.isConnected){desk({...auth,action:'logout'}).catch(()=>{});return}
- workspace(role,data,auth,rows,'');
+ workspace(role,auth,rows);
  }catch(e){
  if(auth)desk({...auth,action:'logout'}).catch(()=>{});
  if(!form.isConnected)return;
@@ -1919,10 +1797,10 @@ function safeCake(x){
  item.plate=String(x.plate||'');
  return item;
 }
-function workspace(role,data,auth,rows,deviceKey){
+function workspace(role,auth,rows){
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">${role==='owner'?'確定済みのお渡し以外の変更には、毎回店主パスコードが必要です。':'管理者モード'}　受取日時順・30秒ごとに更新</p></div>
+ content.innerHTML=`<div class="staffTop"><h1 id="heading" tabindex="-1">${labels[role]}・予約一覧</h1><p class="small">電話番号の表示と、お渡し済み以外の変更にはパスコードが必要です。　受取日時順・30秒ごとに更新</p></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="pending">受付済み</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="cancelled">キャンセル</option><option value="trial">テスト予約</option><option value="trash">ゴミ箱</option></select>
  <div class="pickupSort" role="group" aria-label="受取日時の並び順"><span>受取日時</span><button type="button" id="pickupAsc" aria-pressed="true" title="早い日時から表示">↑ 昇順</button><button type="button" id="pickupDesc" aria-pressed="false" title="遅い日時から表示">↓ 降順</button></div>
  <button class="white" id="reloadDesk">↻ リロード</button></div>
@@ -1932,19 +1810,18 @@ function workspace(role,data,auth,rows,deviceKey){
  <div id="monthFigures" class="monthFigures" role="status"></div>
  <p id="reportDesk" role="status" class="small"></p></div><div id="deskList"></div></div>
  <dialog id="ownerGate" aria-labelledby="onceTitle"><form id="onceForm" autocomplete="off">
- <h2 id="onceTitle"></h2><p id="onceInfo"></p><label class="field">店主パスコード<input id="oncePin" type="password" inputmode="numeric" required maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label><p class="small">今回の操作だけ許可します。お客様への自動通知はありません。</p><div id="onceError" role="alert" class="danger"></div><div class="deskBar"><button id="onceCancel" type="button" class="white">戻る</button><button class="primary" type="submit" id="onceOK">実行する</button></div></form></dialog>
- ${role==='admin'?'<details style="margin-top:32px"><summary>営業日・価格設定の見本（予約には反映されません）</summary><div id="workspace"></div></details>':''}`;
- if(role==='admin')mountAdmin($('workspace'),data);
+ <h2 id="onceTitle"></h2><p id="onceInfo"></p><label class="field">${labels[role]}パスコード<input id="oncePin" type="password" inputmode="numeric" required maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label><p class="small">今回の操作だけ許可します。お客様への自動通知はありません。</p><div id="onceError" role="alert" class="danger"></div><div class="deskBar"><button id="onceCancel" type="button" class="white">戻る</button><button class="primary" type="submit" id="onceOK">実行する</button></div></form></dialog>
+`;
  const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
  let busy=false,last=Date.now(),version='',timer;
  const resetIdle=()=>last=Date.now();
-const limited=role==='owner';
+
  const gate=$('ownerGate'),search=$('staffFind');
  let pendingAction=null,shownPhone=null,phoneTimer;
  function prettyTel(t){return String(t||'').replace(/^(0[789]0)([0-9]{4})([0-9]{4})$/,(_,a,b,c)=>[a,b,c].join('-'))}
  function hidePhone(){
  clearTimeout(phoneTimer);
- if(shownPhone){shownPhone.textContent='表示（店主）';shownPhone=null}
+ if(shownPhone){shownPhone.textContent='表示（要認証）';shownPhone=null}
  }
  function showPhone(r){
  hidePhone();
@@ -1976,10 +1853,23 @@ const limited=role==='owner';
  busy=true;ok.disabled=true;$('onceCancel').disabled=true;gate.oncancel=e=>e.preventDefault();
  let changed=false;
  try{
- const proof=staffProof('owner',deviceKey,pw.value);pw.value='';
+ const proof=staffProof(role,'',pw.value);pw.value='';
  const one=await proof;
  if(!list.isConnected||!gate.open)return;
- const response=await desk({...auth,...one,action:'owner_action',op:['phone','delete','restore'].includes(to)?to:'status',num:r.num,rev:r.rev,status:to});
+ let response;
+ if(role==='admin'){
+ const login=await desk({...one,action:'start',pinLogin:true});
+ if(!login?.session)throw Error('再認証できませんでした。');
+ const temp={role,session:login.session};
+ try{
+ if(!list.isConnected||!gate.open)return;
+ if(to==='phone'){
+ const match=(await desk({...temp,action:'list',includeTrash:true})).find(v=>v.num===r.num&&v.rev===r.rev&&!v.trashed_at);
+ if(!match)throw Error(deskErrors.stale);
+ response={tel:match.order.tel};
+ }else response=await desk({...temp,action:to==='delete'||to==='restore'?to:'status',num:r.num,rev:r.rev,status:to});
+ }finally{desk({...temp,action:'logout'}).catch(()=>{})}
+ }else response=await desk({...auth,...one,action:'owner_action',op:['phone','delete','restore'].includes(to)?to:'status',num:r.num,rev:r.rev,status:to});
  if(to==='phone'){
  if(!list.isConnected||!gate.open)return;
  dismissGate();showPhone({num:r.num,order:{tel:response.tel}});return;
@@ -1992,7 +1882,7 @@ const limited=role==='owner';
  }catch(e){
  if(!list.isConnected)return;
  if(changed||e.message===deskErrors.stale){dismissGate();report.textContent=changed?'操作は完了しました。一覧を更新してください。':e.message;alert(report.textContent)}
- else{$('onceError').textContent=e.message===deskErrors.denied?'店主パスコードを確認してください。':e.message;pw.focus()}
+ else{$('onceError').textContent=e.message===deskErrors.denied?'パスコードを確認してください。':e.message;pw.focus()}
  }finally{ok.disabled=false;busy=false;if(list.isConnected){$('onceCancel').disabled=false;gate.oncancel=()=>{pendingAction=null;pw.value=''}}}
  };
  let pickupDirection=1;
@@ -2045,16 +1935,16 @@ const limited=role==='owner';
  list.innerHTML=show.length?'<table id="ledger" aria-label="予約台帳・受取日時順"><thead><tr><th aria-sort="'+(pickupDirection===1?'ascending':'descending')+'">受取日時</th><th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+show.map(r=>{
  const o=r.order,items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${trash?'—':limited?'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（店主）</button>':escape(prettyTel(o.tel))}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td><span class="badge ${r.status}">${states[r.status]}</span></td><td class="refCell">${r.num}</td><td><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who">${escape(o.name)}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone">表示（要認証）</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="9" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${r.num}　${escape(o.name)} 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test?'【テスト】':''}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
  <p class="small">受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
- ${limited?'':'<p>電話　'+escape(prettyTel(o.tel))+'</p>'}<p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
+ <p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
  ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
- <div class="deskBar">${trash?'<button class="primary" data-num="'+r.num+'" data-to="restore">復元する'+(limited?'（店主）':'')+'</button>':`${Object.entries(states).filter(([s])=>s!==r.status&&(!limited||s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(limited&&s!=='done'?'（店主）':'')+'</button>').join('')}
+ <div class="deskBar">${trash?'<button class="primary" data-num="'+r.num+'" data-to="restore">復元する（要認証）</button>':`${Object.entries(states).filter(([s])=>s!==r.status&&(s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(s!=='done'?'（要認証）':'')+'</button>').join('')}
  <button class="white" data-num="${r.num}" data-to="print">印刷</button>
- <button class="text danger" data-num="${r.num}" data-to="delete">削除${limited?'（店主）':''}</button>`}</div></div></td></tr>`
+ <button class="text danger" data-num="${r.num}" data-to="delete">削除（要認証）</button>`}</div></div></td></tr>`
  }).join('')+'</tbody></table>':'<p class="panel">該当する予約はありません。</p>';
  version=signature;
  }
@@ -2078,9 +1968,9 @@ const limited=role==='owner';
  const r=rows.find(r=>r.num===Number(b.dataset.num)),to=b.dataset.to;
  if(to==='print'){const el=b.closest('.orderCard');el.classList.add('chosenPrint');try{window.print()}finally{el.classList.remove('chosenPrint')}return}
  if(to==='phone'&&b===shownPhone){hidePhone();return}
- if(limited&&to!=='done'){hidePhone();requestOwner(r,to);return}
- const del=to==='delete',o=r.order;
- if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+(del?trashWarning:to==='restore'?restoreWarning:'「'+states[to]+'」に変更しますか？ お客様への自動通知はありません。')))refresh({action:del?'delete':to==='restore'?'restore':'status',status:to,num:r.num,rev:r.rev})
+ if(to!=='done'){hidePhone();requestOwner(r,to);return}
+ const o=r.order;
+ if(confirm('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　'+o.name+' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+'お渡し済みに変更しますか？ お客様への自動通知はありません。'))refresh({action:'status',status:to,num:r.num,rev:r.rev})
  };
  filter.onchange=paint;$('reloadDesk').onclick=async function(){
  if(busy||gate.open)return;
@@ -2092,7 +1982,7 @@ const limited=role==='owner';
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{hidePhone();if(limited)dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
