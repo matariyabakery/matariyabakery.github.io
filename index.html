@@ -1165,6 +1165,18 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
  #review .bottom:has(.receiptHome)>button{width:100%;flex:auto}
 }
 @media print{#review .receiptHome{display:none!important}}
+</style><style>
+@media screen{
+ #ledger .deskBar button.confirmBooking{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:58px;min-width:min(100%,260px);padding:12px 20px;margin-right:8px;border:1px solid #12603e;border-radius:12px;background:#176b47;color:white;font-size:1.18rem;font-weight:700;line-height:1.35;cursor:pointer}
+ #ledger .deskBar button[data-to="cancelled"]{margin-left:auto;color:#645459;border-color:#d7cccf;background:#fff;font-size:.88rem;min-height:42px}
+ #ledger .confirmBooking small{font-size:.83rem;font-weight:600}
+ #ledger .confirmBooking span{font-size:1.3em}
+ #ledger .deskBar button.confirmBooking:hover{background:#105337}
+ #ledger .deskBar button.confirmBooking:focus-visible{outline:3px solid #105337;outline-offset:3px}
+}
+@media screen and (max-width:740px){
+ #ledger .deskBar button.confirmBooking{box-sizing:border-box;flex:1 0 100%;margin:0 0 5px;padding:10px 4px;gap:2px;font-size:1.07rem;flex-wrap:wrap}
+}
 </style></head>
 <body>
 <header>
@@ -2193,8 +2205,9 @@ function workspace(role,auth,rows){
  <p class="small">受付方法　${escape(channel||'Web')}　受付日時　${new Date(r.placed).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</p>
  <p style="white-space:pre-wrap">備考　${escape(o.notes||'なし')}</p><hr>
  ${items.map((it,i)=>lineItem(it,i,false,true)).join('')}
- <div class="deskBar">${trash?'<button class="primary" data-num="'+r.num+'" data-to="restore">復元する（要認証）</button>':`${Object.entries(states).filter(([s])=>s!==r.status&&(s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='pending'?'受付済みに戻す':label)+(s!=='done'?'（要認証）':'')+'</button>').join('')}
+ <div class="deskBar">${trash?'<button class="primary" data-num="'+r.num+'" data-to="restore">復元する（要認証）</button>':`${Object.entries(states).filter(([s])=>s!=='cancelled'&&s!==r.status&&(s!=='done'||r.status==='confirmed')).map(([s,label])=>'<button class="'+(s==='done'?'primary':s==='confirmed'&&r.status==='pending'?'confirmBooking':'white')+'" data-num="'+r.num+'" data-to="'+s+'">'+(s==='confirmed'&&r.status==='pending'?'<span aria-hidden="true">✓</span> 予約を確定する<small>（要認証）</small>':(s==='pending'?'受付済みに戻す':label)+(s!=='done'?'（要認証）':''))+'</button>').join('')}
  <button class="white" data-num="${r.num}" data-to="print">印刷</button>
+ ${r.status==='cancelled'?'':'<button class="white" data-num="'+r.num+'" data-to="cancelled">キャンセル（要認証）</button>'}
  <button class="text danger" data-num="${r.num}" data-to="delete">削除（要認証）</button>`}</div></div></td></tr>`
  }).join('')+'</tbody></table>':'<p class="panel">該当する予約はありません。</p>';
  version=signature;
