@@ -2022,16 +2022,14 @@ const limited=role==='owner';
  function monthly(show){
  const [y,m]=period.split('-').map(Number);
  $('period').textContent=y+'年'+m+'月';
- const trial=filter.value==='trial',cancelled=filter.value==='cancelled';
- let count=0,pieces=0,sum=0,estimate=false,excluded=false;
+ let count=0,pieces=0,sum=0,estimate=false;
  for(const r of show){
  if((basis.value==='pickup'?r.order.month:japanMonth(r.placed))!==period)continue;
- if((r.order.test&&!trial)||(r.status==='cancelled'&&!cancelled)){excluded=true;continue}
+ if(r.order.test||r.status==='cancelled'||r.trashed_at)continue;
  count++;
  for(const x of r.order.items){const q=quote(safeCake(x));pieces++;sum+=q.amt;if(q.notes.length)estimate=true}
  }
- const label=trial?'テスト':cancelled?'キャンセル':'月計';
- figures.innerHTML='<span>'+label+' '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b>'+(excluded?'<small>'+(trial?'キャンセル除外':cancelled?'テスト除外':'テスト・キャンセル除外')+'</small>':'');
+ figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b><small>テスト･キャンセル･削除は対象外</small>';
  }
  function paint(){
  const query=search.value.trim().normalize('NFKC').toLowerCase();
