@@ -1044,6 +1044,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger .lineRow td:first-child{font-weight:600;white-space:nowrap}
 #ledger .lineRow td.placedCell{color:#715e5b;font-size:.83rem;line-height:1.5}
 @media(max-width:740px){#ledger .lineRow td.placedCell{font-size:.75rem}}
+#ledger .refCell,#ledger .mobileRef{white-space:nowrap;font-variant-numeric:tabular-nums}
 #ledger .placedLabel{display:none}
 #ledger .placedTime{display:block}
 #ledger .placedCell time{white-space:nowrap}
@@ -2408,7 +2409,7 @@ detailBtn.onclick=async()=>{
  const items=res.items.map(safeCake);
  const pickup=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(res.month+'-'+String(res.day).padStart(2,'0')+'T00:00:00+09:00'));
  const totalPrice=items.reduce((sum,item)=>sum+quote(item).amt,0);
- const html='<h3>ご予約内容</h3><p>受取日時　'+escape(pickup)+'　'+escape(String(res.time))+'</p>'+items.map((item,i)=>lineItem(item,i,false,true,true)).join('')+'<div class="bill"><strong>合計（税込）　'+items.length+'台</strong><strong>'+yen(totalPrice)+'</strong></div><p class="small">金額は現在の価格表に基づく目安です。予約内容は3分後に閉じます。</p>';
+ const html='<h3>ご予約内容</h3>'+(res.receipt_no?'<p>受付番号　'+escape(displayReceipt(res))+'</p>':'')+'<p>受取日時　'+escape(pickup)+'　'+escape(String(res.time))+'</p>'+items.map((item,i)=>lineItem(item,i,false,true,true)).join('')+'<div class="bill"><strong>合計（税込）　'+items.length+'台</strong><strong>'+yen(totalPrice)+'</strong></div><p class="small">金額は現在の価格表に基づく目安です。予約内容は3分後に閉じます。</p>';
  showLookupStatus(res);revealSuffix(false);lastFour.value='';detailGate.hidden=true;errBox.textContent='';
  readback.innerHTML=html;savedOrder.hidden=false;
  readbackTimer=setTimeout(()=>clearReadback(),180000);
@@ -2477,6 +2478,7 @@ function saveTicketImage(){
 function ticketInfo(){
  return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>予約票を画像で保存するか、スクリーンショットを撮っておくことをおすすめします。<br>お名前や電話番号が含まれます。画像の共有にはご注意ください。<br>最新の予約状況は、予約ページ上部に確認コードを入力してご確認ください。<br>続けて電話番号の下4桁を入力すると、予約内容も確認できます。<br><a href="tel:08060910445">電話での確認も可能です。(営業時間内)</a><br><a href="tel:08060910445" class="changeCall">ご予約の変更・キャンセルは営業時間内にお電話ください。</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
 }
+function displayReceipt(r){const value=String(r?.receipt_no??'');return /^(?:T)?[0-9]{2}-[0-9]{4,}$/.test(value)?value:String(r?.num??'—')}
 let receipt=0,attempt=null,sending=false;
 const changeReasons={phone:'電話',instagram:'Instagram DM',counter:'店頭',shop:'店舗都合'};
 function orderDigest(order){
@@ -2500,7 +2502,7 @@ function renderEditHistory(events){
  return events.length?'<p class="small">変更履歴には氏名・電話番号・備考・プレートの文面は残りません。</p>'+events.map(e=>'<article class="editEvent"><h3>'+escape(e.stamp)+' JST · '+(e.role==='owner'?'店主用':'管理者用')+' · '+escape(changeReasons[e.reason]||'')+'</h3>'+changeSummary(e.before,e.after,e)+'</article>').join(''):'<p>変更履歴はありません。</p>';
 }
 function reviewCancellation(){
- $('page').innerHTML='<section id="review"><div class="panel"><h2>予約全体をキャンセル</h2><p>受付番号 '+manual.num+'</p><div class="warning">最後の1台です。変更途中の内容は保存せず、元の予約全体をキャンセルします。</div>'+orderDigest(manual.original)+'<p>お客様への自動通知はありません。</p>'+editPin()+'<p id="sendInfo" role="alert" class="danger"></p><div class="bottom">'+btn('go:0','戻る','white')+btn('finish','予約全体をキャンセルする','primary')+'</div></div></section>';
+ $('page').innerHTML='<section id="review"><div class="panel"><h2>予約全体をキャンセル</h2><p>受付番号 '+(manual.receiptNo||manual.num)+'</p><div class="warning">最後の1台です。変更途中の内容は保存せず、元の予約全体をキャンセルします。</div>'+orderDigest(manual.original)+'<p>お客様への自動通知はありません。</p>'+editPin()+'<p id="sendInfo" role="alert" class="danger"></p><div class="bottom">'+btn('go:0','戻る','white')+btn('finish','予約全体をキャンセルする','primary')+'</div></div></section>';
 }
 
 async function saveManual(){
@@ -2525,7 +2527,7 @@ async function saveManual(){
  if(draft.original){
  draft.saved=true;draft.finish();return;
  }
- draft.saved=true;receipt=result.num;ticketData=result;attempt=null;go(3);
+ draft.saved=true;receipt=displayReceipt(result);ticketData=result;attempt=null;go(3);
  }catch(e){
  if(manual===draft){error.textContent=Object.values(deskErrors).includes(e.message)?e.message:draft.original?'変更結果を確認できません。一覧を再読み込みし、変更履歴をご確認ください。':'登録結果が不明です。入力内容を変えず再試行してください。';}
  }finally{buttons.forEach(b=>b.disabled=false);sending=false;renderIntake()}
@@ -2549,7 +2551,7 @@ async function sendBooking(){
  try{
  const result=await desk({action:'book',id:attempt.id,order});
  if(!result?.num)throw Error();
- ticketData=result;receipt=result.num;attempt=null;go(3);
+ ticketData=result;receipt=displayReceipt(result);attempt=null;go(3);
  }catch(e){if(e.message===deskErrors.paused){intake={paused:true,rev:intake?.rev||0};$('sendInfo').dataset.paused='1';loadCalendar()}$('sendInfo').textContent=Object.values(deskErrors).includes(e.message)?e.message:'受付を確認できません。画面を閉じず同じ内容で再度送信してください。'}
  finally{buttons.forEach(b=>b.disabled=false);sending=false;renderIntake()}
 }
@@ -2561,7 +2563,7 @@ function review(done=false){
  const attention=x.kind==='check'||!x.deadline||uncertain();
  const dateWarning=[x.reason,!x.deadline?'年末年始を挟むため、ご予約の締切は店舗にご確認ください。':''].filter(Boolean).join('。');
  $('page').innerHTML=`<section id="review"><div class="panel">
- ${returnHome}<div class="ticketHead"><p>${manual?.original?'受付番号 '+manual.num+' ／ '+changeReasons[manual.source]:manual?'手動予約 ／ '+intakes[manual.source]:'Matariya Bakery'}</p><h2>${manual?.original?'変更内容の確認':manual?(done?'台帳に登録しました':'手動予約の確認'):done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${manual?'':done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
+ ${returnHome}<div class="ticketHead"><p>${manual?.original?'受付番号 '+(manual.receiptNo||manual.num)+' ／ '+changeReasons[manual.source]:manual?'手動予約 ／ '+intakes[manual.source]:'Matariya Bakery'}</p><h2>${manual?.original?'変更内容の確認':manual?(done?'台帳に登録しました':'手動予約の確認'):done?'お客様控え　受付番号 '+receipt+'':'オーダー内容の確認'}</h2><p class="small">${state.test?'【テスト予約・製造不要】 ':''}${manual?'':done?'受付済み・店舗確認待ち':'まだ送信していません。'}</p></div>
  ${manual?manualPanel(done):done?ticketInfo():''}
  <div class="heads"><h2>${icon('cal',20)}お受け取り</h2>${btn('go:0','商品・日付を変更','text')}</div>
  <p class="chosenInfo">2027年${dateStr(state.day)}　${escape(state.time)}</p>
@@ -2591,7 +2593,7 @@ function go(step){
  }
  if(manual?.original){
  if(step!==2)manual.cancelAll=false;
- $('editBanner').textContent='予約内容を変更　受付番号 '+manual.num+' · '+manualStates[manual.decision];
+ $('editBanner').textContent='予約内容を変更　受付番号 '+(manual.receiptNo||manual.num)+' · '+manualStates[manual.decision];
  $('editReason').disabled=step>=2;
  $('title').textContent=manual.cancelAll?'予約全体をキャンセル':['ケーキと受取日','お客様情報','変更内容の確認'][step];
  $('subtitle').textContent=manual.cancelAll?'パスコードでキャンセルを確定します。':manual.decision==='confirmed'?'確定を維持します。受付番号・確認コードは変わりません。':'受付済みを維持します。受付番号・確認コードは変わりません。';
@@ -3129,7 +3131,7 @@ function bookingWorkbook(snapshot){
  const fmt=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const labels={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
  for(const r of snapshot.rows.slice().sort((a,b)=>a.order.month.localeCompare(b.order.month)||a.order.day-b.order.day||a.order.time.localeCompare(b.order.time)||a.num-b.num)){
- const o=r.order,head=[o.month+'-'+String(o.day).padStart(2,'0'),o.time,r.num,labels[r.status]||r.status,o.name],kind=o.test===true?'テスト予約':'本予約';
+ const o=r.order,head=[o.month+'-'+String(o.day).padStart(2,'0'),o.time,displayReceipt(r),labels[r.status]||r.status,o.name],kind=o.test===true?'テスト予約':'本予約';
  const match=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】\n?/.exec(o.notes||'');
  let amount=0,unknown=false,check=false;
  o.items.forEach((raw,i)=>{
@@ -3826,7 +3828,7 @@ function workspace(role,auth,rows){
  const title=reopen?'受付済みに戻す':to==='purge'?'予約の完全削除':to==='cancelled'?'予約をキャンセル':to==='delete'?'ゴミ箱に移動':to==='restore'?'予約を復元':to==='forget'?'端末登録を解除':states[to];
  pendingAction={r,to};
  $('onceTitle').textContent=title;
- $('onceInfo').innerHTML=(r?'受付番号 '+Number(r.num)+'　<span translate="no">'+escape(r.order.name)+'</span>'+' 様　'+escape(dateStr(Number(r.order.day)))+' '+escape(r.order.time):'')+(to==='delete'?'<span class="actionHelp">'+trashWarning+'</span>':to==='restore'?'　'+restoreWarning:to==='cancelled'?'<span class="actionHelp">予約をキャンセルしますか？ キャンセル後は、絞り込みの「キャンセル」から確認できます。</span>':'');
+ $('onceInfo').innerHTML=(r?'受付番号 '+displayReceipt(r)+'　<span translate="no">'+escape(r.order.name)+'</span>'+' 様　'+escape(dateStr(Number(r.order.day)))+' '+escape(r.order.time):'')+(to==='delete'?'<span class="actionHelp">'+trashWarning+'</span>':to==='restore'?'　'+restoreWarning:to==='cancelled'?'<span class="actionHelp">予約をキャンセルしますか？ キャンセル後は、絞り込みの「キャンセル」から確認できます。</span>':'');
  if(reopen){
  $('onceInfo').insertAdjacentHTML('beforeend','<span class="actionHelp">キャンセルした予約を受付済みに戻しますか？</span><span class="actionHelp">「未承認」で予約内容を確認してから確定してください。</span>'+(r.order.test===true?'':'<strong class="actionHelp">受付済みに戻すと、月別の売上集計に再び含まれます。</strong>'));
  }
@@ -3889,7 +3891,7 @@ function workspace(role,auth,rows){
  receiveBookings(newer);
  if(isPurge||isEmpty||reopen){
  const notice=$('editSaved');
- notice.textContent=reopen?calText('受付番号 '+r.num+' を受付済みに戻しました。「未承認」で内容を確認してから確定してください。','Booking #'+r.num+' is pending again. Review it under Pending before confirming.'):isEmpty?calText('ゴミ箱から'+action.count+'件を完全削除しました。',action.count+(action.count===1?' booking permanently deleted.':' bookings permanently deleted.')):calText('受付番号 '+r.num+' を完全削除しました。','Booking #'+r.num+' was permanently deleted.');
+ notice.textContent=reopen?calText('受付番号 '+displayReceipt(r)+' を受付済みに戻しました。「未承認」で内容を確認してから確定してください。','Booking #'+displayReceipt(r)+' is pending again. Review it under Pending before confirming.'):isEmpty?calText('ゴミ箱から'+action.count+'件を完全削除しました。',action.count+(action.count===1?' booking permanently deleted.':' bookings permanently deleted.')):calText('受付番号 '+displayReceipt(r)+' を完全削除しました。','Booking #'+displayReceipt(r)+' was permanently deleted.');
  notice.hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(()=>{notice.hidden=true},7000);
  }
  }
@@ -4222,7 +4224,7 @@ if(role==='admin'){
  }
  const scope=trash?groups.trash:filter.value==='cancelled'?groups.cancelled:active;
  const matches=filter.value==='specific'?active.filter(r=>specificAll?onDay(r,specificDay):due(r,specificDay)):Object.hasOwn(groups,filter.value)?groups[filter.value]:active.filter(r=>!filter.value||r.status===filter.value);
- const show=matches.filter(r=>!query||[r.order.name,r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)));
+ const show=matches.filter(r=>!query||[r.order.name,displayReceipt(r),r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)));
  // Choose the order and start highlighting from the same visible booking numbers.
  const arriving=chimes.startVisible(show);
  if(arriving.size){
@@ -4235,7 +4237,7 @@ if(role==='admin'){
  if(!trash)monthly(show);
  drawStaffCalendar();
  const viewKey=JSON.stringify([sortField,sortDirection,filter.value,query]);
- const signature=JSON.stringify([sortField,sortDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.status,r.code,r.placed])]);
+ const signature=JSON.stringify([sortField,sortDirection,filter.value,query,...show.map(r=>[r.num,r.receipt_no,r.rev,r.status,r.code,r.placed])]);
  if(signature!==version){hidePhone();
  const grouped=show.length>1&&pickupGroup(show[0])!==pickupGroup(show[show.length-1]);
  const ledgerLabel=sortField==='pickup'
@@ -4246,9 +4248,9 @@ if(role==='admin'){
  list.innerHTML='<table id="ledger" aria-label="'+ledgerLabel+'"><thead><tr>'+sortHeading('pickup',grouped)+sortHeading('placed',grouped)+'<th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+(show.length?show.map((r,rowIndex)=>{
  const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${rowIndex%2?'alternateRow':''} ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td class="placedCell"><span class="placedLabel">受付日時 </span>${placedStamp(r.placed)}</td><td class="statusCell">${r.status==='pending'&&!trash?'<small class="arrivalTag">新着</small>':''}<span class="badge ${r.status}">${states[r.status]}</span>${trash?'<small class="deskKind">ゴミ箱</small>':''}${o.test===true?'<small class="deskKind">テスト予約</small>':'<small class="deskKind realBooking">本予約</small>'}</td><td class="refCell">${r.num}</td><td class="ticketCell"><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${r.num}</small></td><td class="who"><span translate="no">${escape(o.name)}</span>${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${r.num}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${rowIndex%2?'alternateRow':''} ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td class="placedCell"><span class="placedLabel">受付日時 </span>${placedStamp(r.placed)}</td><td class="statusCell">${r.status==='pending'&&!trash?'<small class="arrivalTag">新着</small>':''}<span class="badge ${r.status}">${states[r.status]}</span>${trash?'<small class="deskKind">ゴミ箱</small>':''}${o.test===true?'<small class="deskKind">テスト予約</small>':'<small class="deskKind realBooking">本予約</small>'}</td><td class="refCell">${escape(displayReceipt(r))}</td><td class="ticketCell"><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${escape(displayReceipt(r))}</small></td><td class="who"><span translate="no">${escape(o.name)}</span>${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${escape(displayReceipt(r))}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="10" class="moreCell"><div class="panel orderCard">
- <strong>受付番号 ${r.num}　<span translate="no">${escape(o.name)}</span> 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test===true?'【テスト】':'【本予約】'}</strong>
+ <strong>受付番号 ${escape(displayReceipt(r))}　<span translate="no">${escape(o.name)}</span> 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test===true?'【テスト】':'【本予約】'}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
  <p class="small">受付方法　${escape(channel||'Web')}　受付日時　${placedDate(r.placed)?.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})||'—'}</p>
  <p style="white-space:pre-wrap">備考　${o.notes?'<span translate="no">'+escape(o.notes)+'</span>':'なし'}</p><hr>
@@ -4499,7 +4501,7 @@ if(role==='admin'){
  }
  if(to!=='done'){hidePhone();requestOwner(r,to);return}
  const o=r.order;
- if(window.confirm(window.mbTranslate('受付番号 '+r.num+'　'+dateStr(o.day)+' '+o.time+'　')+o.name+window.mbTranslate(' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+'お渡し済みに変更しますか？ お客様への自動通知はありません。')))refresh({action:'status',status:to,num:r.num,rev:r.rev})
+ if(window.confirm(window.mbTranslate('受付番号 '+displayReceipt(r)+'　'+dateStr(o.day)+' '+o.time+'　')+o.name+window.mbTranslate(' 様\n'+o.items.map(x=>MENU[x.k].ja).join('、')+'\n'+'お渡し済みに変更しますか？ お客様への自動通知はありません。')))refresh({action:'status',status:to,num:r.num,rev:r.rev})
  };
  filter.onchange=()=>{previousView=null;paint()};
  $('reloadDesk').onclick=async function(){
@@ -4516,7 +4518,7 @@ async function bookingEditor(r,b){
  if(!contact?.tel||rows.find(v=>v.num===r.num)?.rev!==r.rev)throw Error(deskErrors.stale);
  const original={...r.order,tel:contact.tel,items:r.order.items.map(safeCake),notes:String(r.order.notes||'').replace(/^【手動受付：[^】]+】\n?/,'')};
  const previous={state:{...state},attempt,ticket:ticketData,receipt};
- manual={previous,role,original,num:r.num,decision:r.status,saved:false,source:'phone',finish:finishManual,cancelAll:false,
+ manual={previous,role,original,num:r.num,receiptNo:displayReceipt(r),decision:r.status,saved:false,source:'phone',finish:finishManual,cancelAll:false,
  submit:async function(order,id,pin){
  const proof=await staffProof(role,'',pin);
  if(manual!==this||!list.isConnected)throw Error(deskErrors.expired);
@@ -4537,7 +4539,7 @@ async function orderHistory(r,b){
  hidePhone();b.disabled=true;
  try{
  const events=await desk({...auth,action:'edit_history',num:r.num});
- if(list.isConnected&&b.isConnected&&!manual&&!pop.open&&!document.hidden&&Array.isArray(events))showPop('変更履歴　受付番号 '+r.num,renderEditHistory(events),true);
+ if(list.isConnected&&b.isConnected&&!manual&&!pop.open&&!document.hidden&&Array.isArray(events))showPop('変更履歴　受付番号 '+displayReceipt(r),renderEditHistory(events),true);
  }catch(e){if(list.isConnected)mbAlert(e.message)}
  finally{b.disabled=false}
 }
@@ -4549,7 +4551,7 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  if(sending)return;
  if((state.items.length||state.day||state.name||state.tel||state.notes)&&!mbConfirm(manual.original?'予約の変更を破棄して一覧に戻りますか？':'入力途中の手動予約を破棄して一覧に戻りますか？'))return;
  }
- const previous=manual.previous,done=manual.saved,edited=manual.num;manual=null;
+ const previous=manual.previous,done=manual.saved,edited=manual.receiptNo||manual.num;manual=null;
  if(pop.open)pop.close();
  $('page').replaceChildren();edit=null;editing=-1;attempt=previous.attempt;ticketData=previous.ticket;receipt=previous.receipt;
  Object.assign(state,previous.state);
