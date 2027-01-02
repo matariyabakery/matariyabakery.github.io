@@ -3865,11 +3865,20 @@ if(role==='admin'){
  };
  renderEmptyButton(groups.trash.length);
  const cards=['briefToday','briefTomorrow'];
- // Show the next actual booked pickup dates, rather than empty business days.
+ // First show today's operational summary or the earliest actual booked pickup.
+ // For the second card, show the next available pickup day even if no booking exists.
  const bookedDays=new Set(active.filter(r=>['confirmed','pending'].includes(r.status)).map(r=>r.order.month+'-'+String(r.order.day).padStart(2,'0')).filter(day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=today));
  const todayInfo=today.startsWith('2027-01-')?januaryDay(Number(today.slice(-2))):null;
  // Keep today's operational summary on a pickup day, or when a pickup actually occurred.
  if((todayInfo&&todayInfo.kind!=='closed')||active.some(r=>r.status==='done'&&onDay(r,today)))bookedDays.add(today);
+ const firstPickup=[...bookedDays].sort()[0];
+ if(firstPickup?.startsWith('2027-01-')){
+ for(let d=Number(firstPickup.slice(-2))+1;d<=31;d++){
+ if(januaryDay(d).kind==='closed')continue;
+ bookedDays.add('2027-01-'+String(d).padStart(2,'0'));
+ break;
+ }
+ }
  let found=0;
  for(const day of [...bookedDays].sort().slice(0,2)){
  const ms=Date.parse(day+'T12:00:00+09:00');
