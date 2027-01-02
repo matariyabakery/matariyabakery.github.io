@@ -79,9 +79,9 @@ begin
   return '{}';
  elsif p->>'action'='claim' then
   if c.public_key is null then return '{"bootstrap":true}';end if;
-  with pick as (select n.device,mb_bookings.notice_unread(n.device) ids from mb_bookings.notice_devices n join mb_bookings.devices d on d.id=n.device and d.approved is not null
+  with pick as (select n.device,d.kind,mb_bookings.notice_unread(n.device) ids from mb_bookings.notice_devices n join mb_bookings.devices d on d.id=n.device and d.approved is not null
   where (n.attempted is null or n.attempted<now()-interval '3 minutes') and n.last_sent<>mb_bookings.notice_unread(n.device) order by n.attempted nulls first limit 20),
-  claimed as (update mb_bookings.notice_devices n set attempted=clock_timestamp() from pick where n.device=pick.device returning n.device,n.instance,n.subscription,n.lang,pick.ids)
+  claimed as (update mb_bookings.notice_devices n set attempted=clock_timestamp() from pick where n.device=pick.device returning n.device,n.instance,n.subscription,n.lang,pick.kind as role,pick.ids)
   select coalesce(jsonb_agg(to_jsonb(claimed)),'[]'::jsonb) into jobs from claimed;
   return jsonb_build_object('publicKey',c.public_key,'privateKey',c.private_key,'jobs',jobs,'stamp',floor(extract(epoch from clock_timestamp())*1000));
  elsif p->>'action'='sent' then
