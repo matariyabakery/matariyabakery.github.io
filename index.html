@@ -2087,6 +2087,7 @@ body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) input::placehold
 <script src="cake-cream-fruit-options-v3.js"></script>
 <script src="cake-cream-fruit-sprinkles-v3.js"></script>
 <script src="cake-unified-finish-v3.js"></script>
+<script src="cake-catalog-photos-v1.js"></script>
 <script>
 'use strict';
 const mbConfirm=message=>window.confirm(window.mbTranslate(message)),mbAlert=message=>window.alert(window.mbTranslate(message));
@@ -2212,7 +2213,10 @@ const dateStr=d=>`1月${d}日（${weekdays[(d+4)%7]}）`;
 const viewports=[[0,189,272,278],[0,535,280,278],[0,885,277,286],[1,204,160,199],[1,204,552,201],[1,605,161,194],[1,605,552,194],[1,1010,166,208],[1,1010,554,201],[2,202,166,202],[2,602,166,202],[2,1011,166,202],[2,201,558,204],[2,604,558,204],[2,1011,558,204]];
 const dim=[[1080,1516],[1214,863],[1222,870]];
 for(let i=0;i<IMAGES.length;i++)document.documentElement.style.setProperty('--pic'+i,'url("'+IMAGES[i]+'")');
+const extraPhotos=window.matariyaMoreCakes||[];
+extraPhotos.forEach((src,i)=>document.documentElement.style.setProperty('--cakePreview'+(i+3),'url("'+src+'")'));
 function photo(k){
+ if(extraPhotos[k-3]&&!manual)return `<div class="photo" role="img" aria-label="${MENU[k].ja}（写真加工見本）" style="background:center/cover no-repeat var(--cakePreview${k})"></div>`;
  const [i,cx,cy,h]=viewports[k],w=h*1.22,[W,H]=dim[i];
  const zoom=W/w*100,x=(cx-w/2)/(W-w)*100,y=(cy-h/2)/(H-h)*100;
  return `<div class="photo c${k}" role="img" aria-label="${MENU[k].ja}"><span class="image" style="background-image:var(--pic${i});background-size:${zoom}% auto;background-position:${x}% ${y}%"></span></div>`;
@@ -2466,7 +2470,7 @@ function guide(calendar=false){
  <h3>価格と仕上がり</h3><p>表示は税込みです。果物や仕上げは季節・仕入れにより変わります。</p>`;
  showPop(calendar?'2027年1月の営業カレンダー':'ご予約ガイド・価格表',`<div class="guideArt">${calendarNotes()}${calendar?'':explain}${calendar?art(originals[0],0):originals.map(art).join('')}${calendar?explain:''}<div class="note">店舗の空き状況とは連動していません。</div></div>`,true);
 }
-const hasEditedCataloguePhoto=k=>!manual&&((k===0&&fruitCompareSrc)||(k===1&&strawberryCompareSrc)||(k===2&&fruitDripCompareSrc));
+const hasEditedCataloguePhoto=k=>!manual&&((k===0&&fruitCompareSrc)||(k===1&&strawberryCompareSrc)||(k===2&&fruitDripCompareSrc)||extraPhotos[k-3]);
 function customerCataloguePhoto(k){
  if(k===2&&fruitDripCompareSrc&&!manual)return `<div class="photo catalogFruitDrip" role="img" aria-label="フルーツドリップケーキ（写真加工見本）"><span class="image"></span></div>`;
  if(k===1&&strawberryCompareSrc&&!manual)return `<div class="photo catalogStrawberry" role="img" aria-label="いちごのデコレーションケーキ（写真加工見本）"><span class="image"></span></div>`;
