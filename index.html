@@ -1446,7 +1446,7 @@ ul.taskPath{gap:clamp(12px,2.3vh,20px)}
  body.staffView .monitor>.deskBar #addManual{flex:0 0 auto}
 }
 @media(prefers-reduced-motion:no-preference){
- #reloadDesk[aria-busy="true"] svg{animation:deskSpin 1s linear infinite}
+ #reloadDesk[aria-busy="true"] svg,#reloadPage[aria-busy="true"] svg{animation:deskSpin 1s linear infinite}
  @keyframes deskSpin{to{transform:rotate(360deg)}}
 }
 </style><style>
@@ -1884,7 +1884,7 @@ body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) input::placehold
 <main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><strong id="editBanner"></strong><label id="editReasonLabel">変更理由<select id="editReason"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="counter">店頭</option><option value="shop">店舗都合</option></select></label><button type="button" class="text" id="manualReturn"><span aria-hidden="true">←</span>予約一覧に戻る</button></section><div id="openNote" hidden role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
  <div class="top"><div><h1 tabindex="-1" id="title">ホールケーキのご予約</h1><p id="subtitle">ご予約はお受け取りの2営業日前までにお願いします。</p></div>
  <nav id="steps" aria-label="予約の手順"></nav>
- <div class="customerTools"><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage">↻ リロード</button></div>
+ <div class="customerTools"><a class="iconJump" href="#iconTools">アイコンの追加・削除</a><button type="button" class="mbReload" id="reloadPage"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg>リロード</button></div>
  </div>
  <div id="pauseNote" hidden role="status" translate="no"></div><form id="checkTicket" hidden autocomplete="off">
 <label for="ticketDigits">お申し込み済みの方　確認コード（4桁）</label>
@@ -2658,11 +2658,22 @@ async function desk(p){
  const out=await r.json();if(typeof out==='string')throw Error(deskErrors[out]||'再度お試しください。');return out
  }finally{clearTimeout(timer)}
 }
-$('reloadPage').onclick=()=>{
- if(sending)return;
+$('reloadPage').onclick=function(){
+ if(sending||this.disabled)return;
  if(state.step===3){if(!mbConfirm('受付番号と確認コードの控えが消えます。保存してからリロードしてください。続けますか？'))return}
  else if((state.items.length||state.day||state.name||state.tel||state.notes||$('ticketDigits').value)&&!mbConfirm('選択した商品や入力内容を消してページを読み直しますか？'))return;
- location.reload();
+ this.disabled=true;
+ this.setAttribute('aria-busy','true');
+ if(!matchMedia('(prefers-reduced-motion:no-preference)').matches){location.reload();return}
+ // Allow one turn of the same icon as the desk before navigation.
+ const page=$('customer');
+ page.inert=true;
+ setTimeout(()=>{
+   page.inert=false;
+   this.disabled=false;
+   this.removeAttribute('aria-busy');
+   location.reload();
+ },1000);
 };
 let ticketData=null;
 const ticketStates={pending:'店舗確認待ちです。まだ予約は確定していません。',confirmed:'ご予約が確定しました。',done:'お渡し済みです。',cancelled:'キャンセル済みです。',declined:'今回はお受けできません。'};
