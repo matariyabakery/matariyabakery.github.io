@@ -1724,6 +1724,10 @@ body.staffCustomerPreview .head .righthead{display:flex;flex-wrap:wrap;gap:5px;m
 body.staffView #staffTodaySummary{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;flex-wrap:wrap;gap:2px 9px;font-size:clamp(.75rem,1.2vw,.86rem);line-height:1.4;font-weight:600;color:#70344a;font-variant-numeric:tabular-nums}
 #staffTodaySummary span{white-space:nowrap}
 #staffTodaySummary span+span{font-weight:700}
+#staffTodaySummary .staffTodayDateGroup{display:inline-flex;align-items:center;gap:5px}
+#staffTodaySummary .staffTodayState{display:inline-block;padding:2px 5px;border-radius:5px;background:#eeeae8;color:#635b57;font-size:.9em;font-weight:700}
+#staffTodaySummary .staffTodayState[data-kind=open]{background:#e2f5ec;color:#176247}
+#staffTodaySummary .staffTodayState[data-kind=pickup]{background:#fff1cc;color:#80530a}
 @media screen and (max-width:979px){body.staffView #staffTodaySummary{order:2;flex:1 0 100%;justify-content:center;padding:2px 0;font-size:.85rem}}
 @media print{#staffTodaySummary{display:none!important}}
 /* The staff toolbar stays in place while the ledger has its own scrollport. */
@@ -2058,12 +2062,13 @@ function januaryDay(d) {
 function staffBusinessProgress(ms){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(ms).map(p=>[p.type,p.value]));
  const year=Number(parts.year),month=Number(parts.month),day=Number(parts.day);
- let elapsed=null,total=null;
+ let elapsed=null,total=null,kind='unknown';
  if(year===2027&&month===1&&!calOffline){
+  kind=januaryDay(day).kind;
   elapsed=0;total=0;
   for(let d=1;d<=31;d++)if(januaryDay(d).kind==='open'){total++;if(d<=day)elapsed++}
  }
- return {year,month,day,weekday:parts.weekday,elapsed,total};
+ return {year,month,day,weekday:parts.weekday,elapsed,total,kind};
 }
 function staffMonday(d){return !!manual&&Number.isInteger(d)&&d>=4&&d<=31&&d%7===4&&(!janChanges[d]||janChanges[d].kind==='reset');}
 const $=id=>document.getElementById(id);
@@ -3633,12 +3638,17 @@ function workspace(role,auth,rows){
  document.querySelector('header .logo').after(deskHeading);
  const staffTodaySummary=document.createElement('div');
  staffTodaySummary.id='staffTodaySummary';staffTodaySummary.setAttribute('translate','no');
- const staffTodayDate=document.createElement('span'),staffTodayDays=document.createElement('span');
- staffTodaySummary.append(staffTodayDate,staffTodayDays);deskHeading.after(staffTodaySummary);
+ const staffTodayDate=document.createElement('span'),staffTodayDays=document.createElement('span'),staffTodayState=document.createElement('span'),staffTodayDateGroup=document.createElement('span');
+ staffTodayDateGroup.className='staffTodayDateGroup';staffTodayState.className='staffTodayState';staffTodayDateGroup.append(staffTodayDate,staffTodayState);
+ staffTodaySummary.append(staffTodayDateGroup,staffTodayDays);deskHeading.after(staffTodaySummary);
  function drawStaffToday(ms=Date.now()){
   const p=staffBusinessProgress(ms),en=document.documentElement.lang==='en';
   const date=en?new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'short',day:'numeric',weekday:'short'}).format(ms):p.year+'年'+p.month+'月'+p.day+'日（'+p.weekday+'）';
   const days=p.total===null?(calOffline?calText('営業日 取得不可','Open days unavailable'):calText('営業日 未発表','Open days unannounced')):calText('営業日 '+p.elapsed+'／'+p.total+'日','Open days '+p.elapsed+'/'+p.total);
+  const stateLabels={open:calText(janChanges[p.day]?.kind==='open'?'臨時営業':'営業日','Open'),closed:calText(janChanges[p.day]?.kind==='closed'?'臨時休業':'休業日','Closed'),pickup:calText('休業・受渡のみ','Pickup only'),unknown:calOffline?calText('取得不可','Unavailable'):calText('未発表','Unannounced')};
+  const status=stateLabels[p.kind]||stateLabels.unknown;
+  if(staffTodayState.dataset.kind!==p.kind)staffTodayState.dataset.kind=p.kind;
+  if(staffTodayState.textContent!==status)staffTodayState.textContent=status;
   if(staffTodayDate.textContent!==date)staffTodayDate.textContent=date;
   if(staffTodayDays.textContent!==days)staffTodayDays.textContent=days;
  }
