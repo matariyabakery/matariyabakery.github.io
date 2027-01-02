@@ -1045,6 +1045,9 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger .lineRow td.placedCell{color:#715e5b;font-size:.83rem;line-height:1.5}
 @media(max-width:740px){#ledger .lineRow td.placedCell{font-size:.75rem}}
 #ledger .refCell,#ledger .mobileRef{white-space:nowrap;font-variant-numeric:tabular-nums}
+#ledger .receiptYear,#ledger .receiptSerial{display:block;line-height:1.25}
+#ledger .receiptYear{font-size:.8em;color:var(--dim);font-weight:500}
+#ledger .receiptSerial{font-weight:600}
 #ledger .placedLabel{display:none}
 #ledger .placedTime{display:block}
 #ledger .placedCell time{white-space:nowrap}
@@ -2479,6 +2482,8 @@ function ticketInfo(){
  return ticketData?.code?'<div class="ticketCode">予約確認コード<strong>'+escape(ticketData.code)+'</strong>有効期限　'+escape(ticketData.expires.replaceAll("-","/"))+'（お受け取り予定日の40日後まで）<br>予約票を画像で保存するか、スクリーンショットを撮っておくことをおすすめします。<br>お名前や電話番号が含まれます。画像の共有にはご注意ください。<br>最新の予約状況は、予約ページ上部に確認コードを入力してご確認ください。<br>続けて電話番号の下4桁を入力すると、予約内容も確認できます。<br><a href="tel:08060910445">電話での確認も可能です。(営業時間内)</a><br><a href="tel:08060910445" class="changeCall">ご予約の変更・キャンセルは営業時間内にお電話ください。</a><br>'+btn('saveTicket','予約票を画像で保存','primary','style="margin-top:10px"')+'</div>':'';
 }
 function displayReceipt(r){const value=String(r?.receipt_no??'');return /^(?:T)?[0-9]{2}-[0-9]{4,}$/.test(value)?value:String(r?.num??'—')}
+function receiptLines(r){const value=displayReceipt(r),m=/^(T?[0-9]{2})-([0-9]{4,})$/.exec(value);return m?'<span class="receiptYear">'+m[1]+'</span><span class="receiptSerial">'+m[2]+'</span>':escape(value)}
+function matchesDeskSearch(r,q){if(!q)return true;const full=displayReceipt(r).toLowerCase(),serial=full.split('-')[1]||'';if(/^[0-9]{4}$/.test(q))return String(r.code??'')===q;if(/^[0-9]{5,}$/.test(q))return serial===q;if(/^t?[0-9]{2}-[0-9]{4,}$/.test(q))return full===q;return [r.order.name,full,/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(q))}
 let receipt=0,attempt=null,sending=false;
 const changeReasons={phone:'電話',instagram:'Instagram DM',counter:'店頭',shop:'店舗都合'};
 function orderDigest(order){
@@ -4224,7 +4229,7 @@ if(role==='admin'){
  }
  const scope=trash?groups.trash:filter.value==='cancelled'?groups.cancelled:active;
  const matches=filter.value==='specific'?active.filter(r=>specificAll?onDay(r,specificDay):due(r,specificDay)):Object.hasOwn(groups,filter.value)?groups[filter.value]:active.filter(r=>!filter.value||r.status===filter.value);
- const show=matches.filter(r=>!query||[r.order.name,displayReceipt(r),r.num,r.code||'',/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(r.order.notes||'')?.[1]||''].some(x=>String(x).normalize('NFKC').toLowerCase().includes(query)));
+ const show=matches.filter(r=>matchesDeskSearch(r,query));
  // Choose the order and start highlighting from the same visible booking numbers.
  const arriving=chimes.startVisible(show);
  if(arriving.size){
@@ -4248,7 +4253,7 @@ if(role==='admin'){
  list.innerHTML='<table id="ledger" aria-label="'+ledgerLabel+'"><thead><tr>'+sortHeading('pickup',grouped)+sortHeading('placed',grouped)+'<th>状況</th><th class="refCell">受付番号</th><th>確認コード</th><th>お名前</th><th>電話番号</th><th class="secondary">台数</th><th class="secondary">税込合計</th><th>詳細</th></tr></thead><tbody>'+(show.length?show.map((r,rowIndex)=>{
  const o=r.order,channel=/^【手動受付：(電話|Instagram DM|店頭用紙受取|店頭受付|店頭)】/.exec(o.notes||'')?.[1],items=o.items.map(safeCake),sum=yen(items.reduce((a,it)=>a+quote(it).amt,0)),expanded=open.has(String(r.num));
  const rowId='entry'+r.num;
- return `<tr class="lineRow ${rowIndex%2?'alternateRow':''} ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td class="placedCell"><span class="placedLabel">受付日時 </span>${placedStamp(r.placed)}</td><td class="statusCell">${r.status==='pending'&&!trash?'<small class="arrivalTag">新着</small>':''}<span class="badge ${r.status}">${states[r.status]}</span>${trash?'<small class="deskKind">ゴミ箱</small>':''}${o.test===true?'<small class="deskKind">テスト予約</small>':'<small class="deskKind realBooking">本予約</small>'}</td><td class="refCell">${escape(displayReceipt(r))}</td><td class="ticketCell"><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none">受付番号 ${escape(displayReceipt(r))}</small></td><td class="who"><span translate="no">${escape(o.name)}</span>${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${escape(displayReceipt(r))}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
+ return `<tr class="lineRow ${rowIndex%2?'alternateRow':''} ${expanded?'expanded':''}" data-open="${r.num}"><td>1/${o.day} <b class="compact" style="display:block">${escape(o.time)}</b></td><td class="placedCell"><span class="placedLabel">受付日時 </span>${placedStamp(r.placed)}</td><td class="statusCell">${r.status==='pending'&&!trash?'<small class="arrivalTag">新着</small>':''}<span class="badge ${r.status}">${states[r.status]}</span>${trash?'<small class="deskKind">ゴミ箱</small>':''}${o.test===true?'<small class="deskKind">テスト予約</small>':'<small class="deskKind realBooking">本予約</small>'}</td><td class="refCell" aria-label="受付番号 ${escape(displayReceipt(r))}">${receiptLines(r)}</td><td class="ticketCell"><span class="codeNum">${escape(r.code||'—')}</span><small class="mobileRef" style="display:none" aria-label="受付番号 ${escape(displayReceipt(r))}">${receiptLines(r)}</small></td><td class="who"><span translate="no">${escape(o.name)}</span>${channel?'<small class="sourceTag">'+escape(channel)+'</small>':''}</td><td class="phoneCell">${trash?'—':'<button id="telRow'+r.num+'" data-num="'+r.num+'" data-to="phone" aria-label="'+phoneHint+'" title="'+phoneHint+'">'+phoneMask+'</button>'}</td><td class="secondary">${items.length}台</td><td class="secondary">${sum}</td><td><button data-row="${r.num}" aria-controls="${rowId}" aria-expanded="${expanded}" aria-label="受付番号${escape(displayReceipt(r))}の詳細">${expanded?'閉じる':'詳細'}</button></td></tr>
  <tr id="${rowId}" ${expanded?'':'hidden'}><td colspan="10" class="moreCell"><div class="panel orderCard">
  <strong>受付番号 ${escape(displayReceipt(r))}　<span translate="no">${escape(o.name)}</span> 様　${dateStr(o.day)} ${escape(o.time)}　${items.length}台　${sum}　${states[r.status]}${o.test===true?'【テスト】':'【本予約】'}</strong>
  ${trash?'<p class="danger">復元期限　'+new Date(r.purge_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）</p>':''}
