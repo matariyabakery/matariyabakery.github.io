@@ -1674,13 +1674,13 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView #specialDays{grid-column:3}
  body.staffView #intakeToggle{grid-column:4}
  body.staffView .staffTitleBox :is(#ownerIdeas,#devicesButton){grid-column:5}
- body.staffView .staffTitleBox>#openCustomerView{grid-column:6;justify-self:start;width:auto;min-width:120px;padding-inline:10px}
+ body.staffView .staffTitleBox>#openCustomerView{grid-column:6;justify-self:start;width:min(120px,100%);min-width:0;padding-inline:4px}
  body.staffView .staffTop .quickDesk{grid-column:7/10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-column-gap);width:100%;margin:0;min-width:0}
  body.staffView .staffTop .quickDesk button{display:flex;flex-direction:row;justify-content:center;min-width:0;width:100%;padding:3px 3px;font-size:clamp(11px,1.1vw,14px);gap:3px}
  body.staffView .monitor>.deskBar .deskSearch{grid-column:1/4;width:100%;min-width:0;max-width:none}
  body.staffView .monitor>.deskBar #filterDesk{grid-column:4;width:100%;min-width:0;max-width:none}
  body.staffView .monitor>.deskBar #addManual{grid-column:5;width:100%;min-width:0;max-width:none;font-size:clamp(12px,1.1vw,14px)}
- body.staffView .monitor>.deskBar #bookingFlow{grid-column:6;justify-self:start;width:auto;max-width:100%;min-width:0;min-height:34px}
+ body.staffView .monitor>.deskBar #bookingFlow{grid-column:6;justify-self:start;width:min(120px,100%);max-width:100%;min-width:0;min-height:34px;justify-content:center}
  body.staffView .monitor>.deskBar .deskPushTools{grid-column:7/9;width:100%;min-width:0;justify-content:flex-end}
  body.staffView .monitor>.deskBar .deskPushTools #mbPushButton{width:100%;min-width:0;flex:1 1 100%}
  body.staffView .monitor>.deskBar #reloadDesk{grid-column:9;width:100%;min-width:0;max-width:none;margin:0;min-height:34px}
