@@ -2445,11 +2445,12 @@ function cakeDialog(k,idx=-1){
  edit=idx>=0&&state.items[idx].k===k?{...state.items[idx]}:{...defaults(),k,si:MENU[k].sizes[0][0]===5?0:1,plate:idx>=0?state.items[idx].plate:''};
  if(k===2&&!(idx>=0&&state.items[idx].k===k)){edit.drip=1;edit.dripColor='pink';}
  const m=MENU[k];
- const sizes=m.sizes.map(([go,cm,p,price],i)=>btn('size:'+i,`<strong>${go}号</strong><span>${cm}cm・${p}名</span><span class="amount">${yen(k===2?cataloguePrice(k,i):price)}</span>`,'','aria-pressed="false"')).join('');
- const others=k<2?`<details ${edit.other?'open':''}><summary>その他のサイズを相談する</summary><select class="lineSelect" aria-label="共通表の参考サイズ" id="moreSizes"><option value="0">上のサイズから選ぶ</option>${base.filter(([n])=>n===3||n>=7).map(([n,c,p,v])=>`<option value="${n}" ${n===edit.other?'selected':''}>${n}号・${p}名　${yen(v)}（参考）</option>`).join('')}</select></details>`:'';
+ const sizeChoices=k<=2?base.map(([go,cm,p,ref])=>{const i=m.sizes.findIndex(x=>x[0]===go);return {go,cm,p,price:i>=0?cataloguePrice(k,i):(k===2?Math.round(ref*1.05):ref),act:i>=0?'size:'+i:'otherSize:'+go,reference:i<0}}):m.sizes.map(([go,cm,p,price],i)=>({go,cm,p,price,act:'size:'+i,reference:false}));
+ const sizes=sizeChoices.map(({go,cm,p,price,act,reference})=>btn(act,`<strong>${go}号</strong><span>${cm}cm・${p}名</span><span class="amount">${yen(price)}</span>${reference?'<small>参考額</small>':''}`,'','aria-pressed="false"')).join('');
+ const others=k<=2?'<p class="small">3号・7〜10号は共通価格表の参考額です。対応・料金は店舗確認後に確定します。</p>':'';
  const opts=optData.filter(([key])=>key==='extra'?allowsFruit(k):k<=2).map(([key,name,p])=>`<label class="opt"><input type="checkbox" data-option="${key}" ${selectedFinish(edit,key)?'checked':''}>${name}<span>＋${p}%</span></label>`).join('')+(k<=2?`<label class="split small">ドリップ<select class="lineSelect" style="width:auto" id="drip">${['なし','1色 ＋5%','2色 ＋10%'].map((t,i)=>k===2&&i===0?'':`<option value="${i}" ${dripColorCount(edit)===i?'selected':''}>${t}</option>`).join('')}</select></label>`:'')+(k===2?'<p class="small">サイズ欄は1色ドリップ込みの価格です。オプションは共通の基本価格に対して加算します。</p>':'')+(legacyDrip(edit)?'<p class="small">既存予約の金額は維持されます。仕上げの変更時は新しい料金方式で再計算します。</p>':'');
  showPop((idx>=0?idx+1:state.items.length+1)+'台目・'+(idx>=0?'変更':'サイズと仕上げ'),`<div class="productLine">${!manual&&(k<=1||(k===2&&fruitDripCompareSrc))?'':photo(k)}<div><div class="english">${m.en}</div><h3>${m.ja}</h3><p>${m.description}</p></div></div><hr>
- <div class="split"><strong>サイズ</strong><span class="small">1台・税込</span></div><div class="sizeSet ${m.sizes.length===4?'four':''}" id="sizes">${sizes}</div>${others}
+ <div class="split"><strong>サイズ</strong><span class="small">1台・税込</span></div><div class="sizeSet ${k<=2||m.sizes.length===4?'four':''}" id="sizes">${sizes}</div>${others}
 
  <hr>${opts?'<strong>オプション</strong>'+opts:''}${k<=2?'<div id="dripColors"></div>':''}${!manual&&(k<=1||(k===2&&fruitDripCompareSrc))?'<section class="cakeOptionPreview" id="cakeOptionPreview" aria-live="polite" aria-atomic="true"></section>':''}
  <label class="opt"><input type="checkbox" data-option="candle" ${edit.candle?'checked':''}>サービスキャンドル<span>無料</span></label><label class="field">お誕生日プレートの文字（無料） <span class="small">任意・${plateLimit}文字まで</span><input type="text" id="plate" aria-describedby="plateCount" autocomplete="off" placeholder="例　はるちゃん お誕生日おめでとう" value="${escape(edit.plate)}"><span id="plateCount" role="status" aria-atomic="true"></span></label>
@@ -2486,7 +2487,7 @@ function updateProduct(){
  updateDripControls();
  updateOptionPreview();
  const a=quote(edit),count=1;
- $('sizes').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',!edit.other&&edit.si===i));
+ $('sizes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===(edit.other?'otherSize:'+edit.other:'size:'+edit.si)));
  $('advice').innerHTML=a.notes.map(n=>msg(n)).join('');
  $('subtotal').innerHTML=`<div class="small">${count}台・${a.notes.length?'参考額':'小計'}（税込）</div><span class="money">${yen(a.amt*count)}</span>`;
 }
@@ -2836,6 +2837,8 @@ document.addEventListener('click',ev=>{
    const selected=$('categories').querySelector('.active');selected.focus({preventScroll:true});
    if($('categories').scrollWidth>$('categories').clientWidth)selected.scrollIntoView({block:'nearest',inline:'center'});break;
  }
+ case 'otherSize':
+   convertLegacyDrip(edit);edit.other=id;updateProduct();break;
  case 'size':
    edit.si=id;edit.other=0;if($('moreSizes'))$('moreSizes').value='0';updateProduct();break;
  case 'add':
