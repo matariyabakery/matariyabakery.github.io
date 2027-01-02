@@ -2686,13 +2686,15 @@ function setupChimes(role,initial,repaint){
  if(next!==Infinity)highlightTimer=setTimeout(()=>{if(!disposed&&ledger.isConnected)repaint()},next-now);
  }
  const tones={
+  cash:['チャリーン','Coin chime',[81,86,91,95],.052,.58,.075,[[1,1],[2.37,.26],[3.81,.10],[5.13,.045]]],
+  pico:['ピコーン','Pico chime',[76,84],.125,.48,.102,[[1,1],[2,.12],[3,.027]]],
   bell:['やさしいベル','Soft bell',[76,81,83],.22,.86,.086,[[1,1],[2.01,.19],[3.98,.05]]],
   wood:['陽だまりの木琴','Sunny marimba',[72,79,76,84],.145,.39,.115,[[1,1],[3.98,.15],[6.1,.032]]],
   glass:['ガラスのチャイム','Glass chimes',[79,86,88,91],.21,1.15,.067,[[1,1],[2.72,.11],[4.08,.03]]],
   scale:['ドレミファソラシド','Do re mi',[60,62,64,65,67,69,71,72],.135,.39,.097,[[1,1],[2,.2],[3,.035]]]
  };
- let choice='off',ctx=null,serial=0,voices=[],disposed=false,warning=false,timeout;
- try{const saved=localStorage.getItem(key);if(Object.hasOwn(tones,saved))choice=saved}catch{}
+ let choice='cash',ctx=null,serial=0,voices=[],disposed=false,warning=false,timeout;
+ try{const saved=localStorage.getItem(key);if(saved==='off'||Object.hasOwn(tones,saved))choice=saved}catch{}
  function label(k){return k==='off'?t('音なし','Off'):t(...tones[k].slice(0,2))}
  function draw(){
  button.textContent='♪ '+t('通知音','Sound')+(choice==='off'?' OFF':warning?' !':' ON');
@@ -2726,7 +2728,7 @@ function setupChimes(role,initial,repaint){
  const osc=ctx.createOscillator(),gain=ctx.createGain();
  osc.frequency.value=440*Math.pow(2,(m-69)/12)*ratio;
  gain.gain.setValueAtTime(0,at);
- gain.gain.linearRampToValueAtTime(volume*level,at+(k==='wood' ? .004 : .012));
+ gain.gain.linearRampToValueAtTime(volume*level,at+(k==='wood'||k==='cash' ? .004 : k==='pico' ? .007 : .012));
  gain.gain.exponentialRampToValueAtTime(.00008,at+duration);
  osc.connect(gain);gain.connect(ctx.destination);
  osc.onended=()=>{osc.disconnect();gain.disconnect();voices=voices.filter(v=>v!==osc)};
@@ -2810,7 +2812,7 @@ function setupChimes(role,initial,repaint){
  button.onclick=()=>{
  if(pop.open||manual||disposed)return;
  let draft=choice;
- showPop(t('新規予約の通知音','New booking sound'),'<div id="tonePicker" translate="no"><p class="small">'+t('音を選ぶと試聴できます。予約一覧を表示中に、新しいネット予約を受信すると鳴ります。','Select a sound to preview it. Alerts play when the visible booking list receives new online bookings.')+'</p><div id="toneChoices"></div><p class="small" id="toneNotice" role="status">'+t('このブラウザの','Saved in this browser for ')+t(role==='owner'?'店主用':'管理者用',role==='owner'?'Owner':'Admin')+t('に保存します。','.')+'</p><div class="bottom"><button class="white" type="button" data-act="close">'+t('戻る','Back')+'</button><button id="saveTone" type="button" class="primary">'+t('保存','Save')+'</button></div></div>');
+ showPop(t('新規予約の通知音','New booking sound'),'<div id="tonePicker" translate="no"><p class="small">'+t('音を選ぶと試聴できます。予約一覧を表示中に新しいネット予約を受信すると鳴ります。アプリを閉じているときは端末の標準通知音になります。','Select a sound to preview it. Alerts play when the visible booking list receives new online bookings. When the app is closed, the device uses its standard notification sound.')+'</p><div id="toneChoices"></div><p class="small" id="toneNotice" role="status">'+t('このブラウザの','Saved in this browser for ')+t(role==='owner'?'店主用':'管理者用',role==='owner'?'Owner':'Admin')+t('に保存します。','.')+'</p><div class="bottom"><button class="white" type="button" data-act="close">'+t('戻る','Back')+'</button><button id="saveTone" type="button" class="primary">'+t('保存','Save')+'</button></div></div>');
  const choices=$('toneChoices');
  function select(){for(const b of choices.children){const active=b.dataset.tone===draft;b.setAttribute('aria-pressed',String(active));b.lastElementChild.textContent=active?'✓':''}}
  for(const k of [...Object.keys(tones),'off']){
