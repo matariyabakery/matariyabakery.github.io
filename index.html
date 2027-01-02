@@ -2686,7 +2686,7 @@ function setupChimes(role,initial,repaint){
  if(next!==Infinity)highlightTimer=setTimeout(()=>{if(!disposed&&ledger.isConnected)repaint()},next-now);
  }
  const tones={
-  cash:['チャリーン','Coin chime',[77,81,86],.048,.245,.103,[[1,1],[2,.14],[3,.22],[5,.085],[7,.026]]],
+  cash:['チャリーン','Coin chime',[78,81,86],.078,.56,.091,[[1,1],[1.006,.17],[2.002,.145],[3.012,.042],[4.12,.014]]],
   pico:['ピコーン','Pico chime',[76,84],.125,.48,.102,[[1,1],[2,.12],[3,.027]]],
   bell:['やさしいベル','Soft bell',[76,81,83],.22,.86,.086,[[1,1],[2.01,.19],[3.98,.05]]],
   wood:['陽だまりの木琴','Sunny marimba',[72,79,76,84],.145,.39,.115,[[1,1],[3.98,.15],[6.1,.032]]],
@@ -2724,11 +2724,11 @@ function setupChimes(role,initial,repaint){
  if(disposed||id!==serial||document.hidden)return;
  const [,,notes,step,release,volume,partials]=tones[k],start=ctx.currentTime+.018;
  notes.forEach((m,i)=>partials.forEach(([ratio,level],j)=>{
- const at=start+i*step,duration=release*(j ? .43 : 1)*(i===notes.length-1?1.28:k==='cash' ? .30 : 1);
+ const at=start+i*step,duration=release*(j ? (k==='cash'&&j===1 ? .78 : .43) : 1)*(i===notes.length-1?1.28:k==='cash' ? .55 : 1);
  const osc=ctx.createOscillator(),gain=ctx.createGain();
  osc.frequency.value=440*Math.pow(2,(m-69)/12)*ratio;
  gain.gain.setValueAtTime(0,at);
- gain.gain.linearRampToValueAtTime(volume*level,at+(k==='wood'||k==='cash' ? .004 : k==='pico' ? .007 : .012));
+ gain.gain.linearRampToValueAtTime(volume*level,at+(k==='wood' ? .004 : k==='cash' ? .009 : k==='pico' ? .007 : .012));
  gain.gain.exponentialRampToValueAtTime(.00008,at+duration);
  osc.connect(gain);gain.connect(ctx.destination);
  osc.onended=()=>{osc.disconnect();gain.disconnect();voices=voices.filter(v=>v!==osc)};
