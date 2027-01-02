@@ -2342,7 +2342,9 @@ function singleFinishChoice(it){
  if(n)parts.push('ドリップの色：'+colors.map(c=>dripColors[c]).join('・'));
  return {single:true,sheet,col,colors,pair:true,label:parts.join('・'),extraNote:n===2?'2色の配置はイメージです。':''};
 }
-function optionPhotoChoice(it){
+function optionPhotoChoice(order){
+ // フルーツ増量は注文・料金だけに反映し、写真は標準量を使う。
+ const it=order.extra?{...order,extra:false}:order;
  const one=singleFinishChoice(it);if(one)return one;
  const cocoa=selectedFinish(it,'cream'),fruit=!!it.extra;
  if(it.k<=2&&window.matariyaCreamFruitOptions&&(cocoa||fruit)){
