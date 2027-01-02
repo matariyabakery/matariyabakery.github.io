@@ -1218,6 +1218,9 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 .taskCaption{display:flex;align-items:center;justify-content:space-between;font-size:.91rem;color:#8e3b52;font-weight:700;letter-spacing:.025em}
 .taskCaption span{font-variant-numeric:tabular-nums}
 .guideLeaf h3{font-family:inherit;font-size:clamp(1.33rem,2.3vw,1.76rem);line-height:1.32;color:#3d2a2c;margin:5px 0 0;text-wrap:balance}
+ul.taskPath .taskCard+.taskCard::before,ul.taskPath .taskCard+.taskCard::after{content:none}
+ul.taskPath .taskCard p,ul.taskPath+.taskTip{white-space:pre-line}
+ul.taskPath{gap:clamp(12px,2.3vh,20px)}
 .taskPath{display:flex;flex-direction:column;gap:var(--jump);--jump:clamp(31px,5.4vh,48px);list-style:none;margin:clamp(16px,3vh,30px) 0 0;padding:0}
 .taskCard{position:relative;display:flex;align-items:center;gap:clamp(12px,1.8vw,22px);min-height:clamp(84px,12.8vh,118px);--tag:#922d48;--fill:#fffbf9;--edge:#d7b9be;background:var(--fill);border:1.5px solid var(--edge);border-radius:15px;padding:13px clamp(16px,2vw,26px);box-sizing:border-box}
 .taskCard.task-pending{--fill:#fff5db;--tag:#74500b;--edge:#dcb35c}
@@ -2909,14 +2912,14 @@ function adminBackups(auth,list){
  return {draw,remove:()=>button.remove()};
 }
 function staffGuidePages(t,role){
- const sections=t(['予約を受ける','受け渡し','予約を変更する','キャンセル','ゴミ箱','営業日の設定','ネット予約の設定','管理者専用'],
-                  ['Take a booking','Pickup','Edit a booking','Cancellations','Trash','Opening days','Online bookings','Admin only']);
+ const sections=t(['予約を受ける','受け渡し','予約を変更する','キャンセル','ゴミ箱','営業日の設定','ネット予約の設定','管理者専用','権限の確認'],
+                  ['Take a booking','Pickup','Edit a booking','Cancellations','Trash','Opening days','Online bookings','Admin only','Permissions']);
  const pages=[];
- function page(group,ja,en){
+ function page(group,ja,en,reference=false){
   const [title,...parts]=t(ja,en);
   const note=parts.pop();
   const steps=parts.map(([label,hint,tone])=>({label,hint,tone:tone||'plain'}));
-  pages.push({group:sections[group],title,steps,note});
+  pages.push({group:sections[group],title,steps,note,reference});
  }
  page(0,['新しいネット予約を確定する',
   ['未承認','予約一覧の上にある「未承認」を押します。','pending'],
@@ -3100,6 +3103,16 @@ function staffGuidePages(t,role){
    ['Permanently delete all','Check the number on the final button before pressing it.','purge'],
    'All bookings and change histories in Trash will be permanently deleted.']);
  }
+ page(8,['管理者だけができること',
+  ['端末管理','新しい端末の申請を承認・拒否します。\n今使っている端末以外は、登録を解除できます。','pending'],
+  ['バックアップ','現在の予約台帳か、直近30日分の自動保存から選んで\nExcelファイルに保存します。','done'],
+  ['ゴミ箱からの完全削除','「完全削除」で1件、「ゴミ箱を空にする」で全件を削除します。\n完全削除した予約は復元できません。','purge'],
+  'この3つの操作には管理者用パスコードが必要です。\n店主も、キャンセル済みの予約をゴミ箱に移したり、復元したりできます。'],
+ ['What only admins can do',
+  ['Devices','Approve or reject new device requests.\nRevoke access for any device except the one in use.','pending'],
+  ['Backups','Export current bookings to Excel or choose a daily backup\nfrom the last 30 days.','done'],
+  ['Permanent deletion from Trash','Delete one booking permanently or select Empty Trash\nto delete them all. Neither action can be undone.','purge'],
+  'All three actions require the admin PIN.\nOwners can move cancelled bookings to Trash and restore them.'],true);
  return pages;
 }
 
@@ -3115,11 +3128,14 @@ function taskArtwork(data,index,count,t,role){
  art+=textAt(1,80,data.title,25,ink,true);
  data.steps.forEach(({label,hint,tone},i)=>{
   const y=108+171*i,[fill,edge,fg]=colors[tone];
-  art+=box(1,y,538,124,12,fill,edge)+box(18,y+22,39,39,12,fg,fg)+textAt(37.5,y+49,String(i+1),20,'#ffffff',true,'middle');
+  art+=box(1,y,538,124,12,fill,edge)+box(18,y+22,39,39,12,fg,fg);
+  if(data.reference){
+   art+=box(31,y+30,13,15,6,fg,'#ffffff')+box(27,y+39,21,14,2,'#ffffff','#ffffff')+line(37.5,y+44,37.5,y+48,fg,2.5);
+  }else art+=textAt(37.5,y+49,String(i+1),20,'#ffffff',true,'middle');
   const lines=hint.split('\n');
   art+=textAt(73,y+49,label,label.length>28?21:23,fg,true);
   lines.forEach((l,j)=>{art+=textAt(74,y+83+j*21,l,14.1)});
-  if(i<2){
+  if(!data.reference&&i<2){
    const end=y+159;
    art+=line(270,y+134,270,end,wine,3.5)+line(259,end-11,270,end,wine,3.5)+line(281,end-11,270,end,wine,3.5);
   }
@@ -3190,11 +3206,12 @@ function showBookingFlow(role){
   const direction=Math.sign(index-current);
   current=index;
   const data=pages[index];
+  const listTag=data.reference?'ul':'ol';
   const steps=data.steps.map(({label,hint,tone},i)=>`<li class="taskCard task-${tone}">
-   <span class="taskNumber" aria-hidden="true">${i+1}</span><div><strong>${escape(label)}</strong><p>${escape(hint)}</p></div></li>`).join('');
+   <span class="taskNumber" aria-hidden="true">${data.reference?icon('lock',21):i+1}</span><div><strong>${escape(label)}</strong><p>${escape(hint)}</p></div></li>`).join('');
   view.innerHTML=`<div class="guideLeaf"><div class="taskCaption">${escape(data.group)}<span>${index+1} / ${total}</span></div>
    <h3 id="guideTitle">${escape(data.title)}</h3>
-   <ol class="taskPath">${steps}</ol><p class="taskTip">${escape(data.note)}</p></div>`;
+   <${listTag} class="taskPath">${steps}</${listTag}><p class="taskTip">${escape(data.note)}</p></div>`;
   view.scrollTop=0;
   if(direction&&view.firstElementChild.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    view.firstElementChild.animate([{opacity:.45,transform:`translateX(${direction*24}px)`},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
