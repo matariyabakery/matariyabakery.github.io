@@ -1589,13 +1589,14 @@ body.staffView .head:has(#heading) #privacy{display:none}
  #bookingArrival .arrivalTrack::before{animation:mbArrivalDrain var(--arrival-duration) linear forwards}
 }
 @media print{#bookingArrival{display:none!important}}
-#backupButton{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #d8b534;border-radius:9px;color:#402b14;background:#ffe65b;font-weight:700;font-size:.86rem;min-height:34px}
+#backupButton{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border:1px solid #d8b534;border-radius:9px;color:#402b14;background:#ffe65b;font-weight:700;font-size:.86rem;min-height:34px;white-space:nowrap;line-height:1.15}
+#backupButton svg{flex:none}
 #backupButton:hover{background:#ffdc37}
 #backupForm label{display:block;margin:14px 0 5px;font-weight:600}
 #backupForm :is(input,select){display:block;width:100%;min-height:44px;font-size:16px;margin-top:5px}
 #backupPin{letter-spacing:.35em}#backupFeedback{color:#862943;margin:10px 0}
 body:not(.staffView) #backupButton{display:none}
-@media(max-width:850px){#backupButton span{display:none}#backupButton{min-height:42px;padding:7px}}
+@media(max-width:979px){#backupButton{min-height:42px;padding:7px 9px;flex:none}}
 @media print{#backupButton{display:none}}
 /* Secondary booking filters share the same shades as their list labels. */
 body.staffView .quickDesk{max-width:100%;flex-wrap:wrap}
@@ -1669,12 +1670,10 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView .staffTop,body.staffView .monitor>.deskBar,body.staffView .monthBar{display:grid;grid-template-columns:var(--desk-column-grid);align-items:center;gap:var(--desk-column-gap)}
  /* Match the three header controls to the three quick-count tracks. */
  body.staffView .head:has(#deskHeaderTools) .righthead{--desk-right-width:calc((100% - 8 * var(--desk-column-gap)) * .30 + 2 * var(--desk-column-gap));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-column-gap);width:var(--desk-right-width);flex:0 0 auto}
- body.staffView .head:has(#deskHeaderTools) .righthead:has(#backupButton){grid-template-columns:120px repeat(3,minmax(0,1fr));width:calc(var(--desk-right-width) + 120px + var(--desk-column-gap))}
  body.staffView .head #deskHeaderTools{display:contents}
  body.staffView .head #deskChime{grid-column:-4/-3;grid-row:1}
  body.staffView .head #deskHeaderTools .langSwitch{grid-column:-3/-2;grid-row:1}
  body.staffView .head #exit{grid-column:-2/-1;grid-row:1;justify-content:center}
- body.staffView .head #backupButton{grid-column:1;grid-row:1;justify-content:center;min-width:0}
  body.staffView .head:has(#deskHeaderTools) :is(#deskChime,#deskHeaderTools .langSwitch,#exit){box-sizing:border-box;width:100%;min-width:0;height:34px;min-height:34px;padding:3px 2px;font-size:clamp(11px,1.15vw,13px);gap:3px;white-space:nowrap;justify-content:center}
  body.staffView .staffTop{margin:6px 0}
  body.staffView .staffTop .staffTitleBox,body.staffView .monitor>.deskBar .deskBookingActions,body.staffView .monitor>.deskBar .deskTools{display:contents}
@@ -1702,6 +1701,9 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView .monthControls select{min-width:0;width:100%}
  body.staffView .monthBar #monthFigures{grid-column:4/7;min-height:34px;justify-self:start;width:min(100%,calc((100% - 2 * var(--desk-column-gap)) * 0.5390428212 + 2 * var(--desk-column-gap) + 120px))}
  body.staffView .monthBar #reportDesk{grid-column:7/10;justify-self:end;text-align:right;margin:0;min-width:0}
+ body.staffView .monthBar #backupButton{grid-column:7/8;width:100%;height:34px;min-height:34px;min-width:0;padding:3px 2px;gap:3px;font-size:clamp(10px,1.05vw,13px)}
+ body.staffView .monthBar #backupButton svg{width:14px;height:14px}
+ body.staffView .monthBar:has(#backupButton) #reportDesk{grid-column:8/10}
 }
 @media(max-width:740px){body.staffView #monthFigures{min-height:42px;padding:7px 10px}}
 #openCustomerView,#returnStaffView{min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid #d3abb7;border-radius:9px;background:#fff;color:var(--red);font-size:.86rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer}
@@ -3149,7 +3151,7 @@ function adminBackups(auth,list){
  button.type='button';button.id='backupButton';button.className='white';button.setAttribute('aria-haspopup','dialog');
  button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>バックアップ</span>';
  function draw(){button.title=t('予約バックアップ','Booking backups');button.setAttribute('aria-label',button.title)}
- draw();$('exit').before(button);
+ draw();$('reportDesk').before(button);
  button.onclick=async()=>{
  if(pop.open||manual||document.querySelector('dialog[open]')||!list.isConnected)return;
  showPop(t('予約バックアップ','Booking backups'),'<form id="backupForm" translate="no"><p>'+t('毎日午前3時（日本時間）に自動保存し、直近30日分を保管します。','Saved daily at 3 a.m. Japan time. The last 30 days are retained.')+'</p><label>'+t('Excelに保存する台帳','Export to Excel')+'<select id="backupDay"><option value="live">'+t('現在の予約一覧','Current bookings')+'</option></select></label><div id="backupCount" class="small" role="status">'+t('保存履歴を確認中…','Checking backups…')+'</div><p class="small">'+t('ゴミ箱を除き、テスト・キャンセルも区別して出力します。金額は現在の価格表による計算です。','Excludes trash. Test and cancelled orders are marked. Amounts use current prices.')+'</p><p class="authNotice">'+t('氏名・電話番号などを含むExcelファイルです。管理者の専用端末に保存してください。','Contains personal data. Save only on a private admin device.')+'</p><label>'+t('管理者用パスコード','Admin passcode')+'<input type="password" id="backupPin" autocomplete="off" inputmode="numeric" required pattern="[0-9]{4}" maxlength="4"></label><p role="status" id="backupFeedback"></p><button type="submit" class="primary full">'+t('Excelで保存','Download Excel')+'</button></form>');
