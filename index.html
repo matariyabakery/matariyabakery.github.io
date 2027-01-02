@@ -1674,7 +1674,7 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView #specialDays{grid-column:3}
  body.staffView #intakeToggle{grid-column:4}
  body.staffView .staffTitleBox :is(#ownerIdeas,#devicesButton){grid-column:5}
- body.staffView .staffTop>p.small{grid-column:6;min-width:0;margin:0;line-height:1.35;font-size:clamp(10px,1vw,12px)}
+ body.staffView .staffTitleBox>#openCustomerView{grid-column:6;justify-self:start;width:auto;min-width:120px;padding-inline:10px}
  body.staffView .staffTop .quickDesk{grid-column:7/10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-column-gap);width:100%;margin:0;min-width:0}
  body.staffView .staffTop .quickDesk button{display:flex;flex-direction:row;justify-content:center;min-width:0;width:100%;padding:3px 3px;font-size:clamp(11px,1.1vw,14px);gap:3px}
  body.staffView .monitor>.deskBar .deskSearch{grid-column:1/4;width:100%;min-width:0;max-width:none}
@@ -1693,6 +1693,22 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView .monthBar #reportDesk{grid-column:7/10;justify-self:end;text-align:right;margin:0;min-width:0}
 }
 @media(max-width:740px){body.staffView #monthFigures{min-height:42px;padding:7px 10px}}
+#openCustomerView,#returnStaffView{min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid #d3abb7;border-radius:9px;background:#fff;color:var(--red);font-size:.86rem;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer}
+#openCustomerView:hover,#returnStaffView:hover{background:#fff2f5}
+#returnStaffView{background:#91334d;color:white;border-color:#91334d}
+#returnStaffView:hover{background:#7b2940;color:white}
+#returnStaffView[hidden]{display:none!important}
+body.staffCustomerPreview #staffLinks{display:none!important}
+body.staffCustomerPreview .head .righthead{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+@media screen and (max-width:740px){
+ body.staffView .staffTitleBox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ body.staffView .staffTitleBox>button{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;min-height:44px;padding:4px 3px;font-size:clamp(12px,3.3vw,14px);line-height:1.25;white-space:normal}
+ body.staffView .staffTitleBox>button svg{flex:none;width:14px}
+ #returnStaffView{min-height:44px}
+ body.staffCustomerPreview .head{display:flex;flex-wrap:wrap;gap:5px}
+ body.staffCustomerPreview .head .righthead{justify-content:flex-end}
+}
+@media print{#openCustomerView,#returnStaffView{display:none!important}}
 </style>
 </head>
 <body>
@@ -1707,7 +1723,7 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
    <button type="button" id="owner" aria-controls="content">店主用</button>
    <button type="button" id="admin" aria-controls="content">管理者用</button><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button>
   </div>
-  <button type="button" class="langSwitch langExtra" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
+  <button type="button" class="langSwitch langExtra" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" id="returnStaffView" class="white" translate="no" hidden></button><button type="button" class="plainBtn" id="exit" hidden>ログアウト</button></div>
  </div>
 </header>
 <main class="wrap" id="customer"><section id="manualBar" hidden><strong>手動予約</strong><label>受付方法<select id="manualSource"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="paper">店頭用紙受取</option><option value="counter">店頭受付</option></select></label><strong id="editBanner"></strong><label id="editReasonLabel">変更理由<select id="editReason"><option value="phone">電話</option><option value="instagram">Instagram DM</option><option value="counter">店頭</option><option value="shop">店舗都合</option></select></label><button type="button" class="text" id="manualReturn"><span aria-hidden="true">←</span>予約一覧に戻る</button></section><div id="openNote" hidden role="status" style="margin:12px 0;padding:10px 14px;background:#fff0e8;color:#853c29;border:1px solid #e6c2ae;border-radius:8px;font-weight:600;font-size:.9rem">店頭受取の予約リクエストを受け付けます。店舗の承認後に予約が確定します。確認コードまたはお電話でご確認ください。</div>
@@ -2459,7 +2475,7 @@ function go(step){
  if(step>0&&(!state.items.length||!state.day))return;
  syncFields();
  clearReadback(true);state.step=step;$('checkTicket').hidden=step!==0;digits.value='';answer.classList.remove('isConfirmed');answer.textContent='';
- $('staffLinks').hidden=step!==0;
+ $('staffLinks').hidden=step!==0||document.body.classList.contains('staffCustomerPreview');
  $('dock').innerHTML='';$('toast').textContent='';
  $('title').textContent=['ホールケーキのご予約','受取時間とお客様情報','ご予約内容の確認','予約を受け付けました'][step];
  $('subtitle').textContent=['ご予約はお受け取りの2営業日前までにお願いします。','お受け取りは北海道・倶知安町の店頭です。','受取日時・商品・プレートの文字をご確認ください。','確認コードを控えてください。店舗の確認後に確定します。'][step];
@@ -2720,7 +2736,7 @@ function setupChimes(role,initial,repaint){
  }
  function startVisible(bookings){
  const arriving=new Set();
- if(disposed||!freshUntil.size||document.hidden||manual||document.querySelector('dialog[open]'))return arriving;
+ if(disposed||!freshUntil.size||document.hidden||manual||document.body.classList.contains('staffCustomerPreview')||document.querySelector('dialog[open]'))return arriving;
  const until=Date.now()+highlightMs;
  for(const r of bookings){
  const num=String(r.num);
@@ -2874,7 +2890,7 @@ function setupChimes(role,initial,repaint){
  function clearBadge(){clearTimeout(timeout);badge.classList.remove('newRequest')}
  function clear(){hideArrival();clearBadge()}
  function update(rows){
- if(disposed||document.hidden||manual)return 0;
+ if(disposed||document.hidden||manual||document.body.classList.contains('staffCustomerPreview'))return 0;
  let count=0;
  for(const r of rows){
  const num=String(r.num);
@@ -2919,6 +2935,7 @@ function setupChimes(role,initial,repaint){
  document.addEventListener('close',afterDialog,true);
  pending.addEventListener('click',clear);draw();
  return {draw,update,announce,startVisible,highlightRows,
+ suspend(){stop();clear()},
  queuePreview(num){freshUntil.set(String(num),0);showArrival(1,null,true)},
  hasPriority(num){return priorityUntil(freshUntil.get(String(num)))>Date.now()},
  dispose(){disposed=true;stop();clear();clearTimeout(highlightTimer);freshUntil.clear();
@@ -3477,7 +3494,7 @@ function workspace(role,auth,rows){
  const quickLabels={today:'本日',tomorrow:'明日',pending:'未承認'};
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${role==='admin'?'<span class="adminMark">'+labels[role]+'</span>':labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button><button type="button" id="staffCalendarButton" aria-haspopup="dialog" aria-controls="pop">${icon('cal',16)}カレンダー</button><button type="button" id="specialDays" aria-haspopup="dialog">臨時設定</button><button type="button" id="intakeToggle" aria-haspopup="dialog" translate="no" disabled>確認中…</button>${role==='admin'?'<button type="button" id="devicesButton" aria-haspopup="dialog" translate="no">端末管理</button>':role==='owner'?'<button type="button" id="ownerIdeas" aria-expanded="false" aria-controls="ideaPanel">採用候補</button>':''}</div><p class="small">お渡し済み以外の変更は要認証<br>30秒ごとに自動更新</p> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
+ content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${role==='admin'?'<span class="adminMark">'+labels[role]+'</span>':labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button><button type="button" id="staffCalendarButton" aria-haspopup="dialog" aria-controls="pop">${icon('cal',16)}カレンダー</button><button type="button" id="specialDays" aria-haspopup="dialog">臨時設定</button><button type="button" id="intakeToggle" aria-haspopup="dialog" translate="no" disabled>確認中…</button>${role==='admin'?'<button type="button" id="devicesButton" aria-haspopup="dialog" translate="no">端末管理</button>':role==='owner'?'<button type="button" id="ownerIdeas" aria-expanded="false" aria-controls="ideaPanel">採用候補</button>':''}<button type="button" id="openCustomerView" class="white" translate="no">お客様ページへ</button></div> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${Object.entries(quickLabels).map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
  ${role==='owner'?'<section id="ideaPanel" aria-labelledby="ownerIdeas" hidden></section>':''}
@@ -3515,7 +3532,7 @@ function workspace(role,auth,rows){
  $('privacy').before(deskHeaderTools);
  const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
  let busy=false,last=Date.now(),version='',timer;
- const resetIdle=()=>last=Date.now();
+ const resetIdle=()=>{if(!document.body.classList.contains('staffCustomerPreview'))last=Date.now()};
  const chimes=setupChimes(role,rows,paint);
  const backups=role==='admin'?adminBackups(auth,list):null;
 
@@ -3883,7 +3900,7 @@ if(role==='admin'){
  loadDevices();
 }
 
- const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw();backups?.draw();drawIdeas()});
+ const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw();backups?.draw();drawIdeas();drawViewButtons()});
  pinLanguage.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
  function briefCard(id,title,ms,orders,note,completed,isToday){
@@ -4370,33 +4387,68 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  content.hidden=true;$('customer').hidden=$('dock').hidden=false;
  go(0);
  };
+ // Keep the existing authenticated desk mounted while viewing the customer page.
+ const previewActive=()=>document.body.classList.contains('staffCustomerPreview');
+ const openCustomer=$('openCustomerView'),returnStaff=$('returnStaffView');
+ function drawViewButtons(){
+  openCustomer.textContent=calText('お客様ページへ','Customer page');
+  openCustomer.title=calText('ログインしたままお客様用ページを表示','View the customer page without signing out');
+  returnStaff.textContent=role==='admin'?calText('管理者用に戻る','Back to admin'):calText('店主用に戻る','Back to owner');
+ }
+ let deskScroll=0,customerScroll=previousY;
+ drawViewButtons();
+ openCustomer.onclick=()=>{
+  if(previewActive()||manual||sending||busy||document.querySelector('dialog[open]'))return;
+  hidePhone();chimes.suspend();deskScroll=window.scrollY;
+  document.body.classList.remove('staffView');document.body.classList.add('staffCustomerPreview');
+  content.hidden=true;content.inert=true;
+  $('customer').hidden=$('guideBtn').hidden=$('dock').hidden=false;
+  $('staffLinks').hidden=true;returnStaff.hidden=false;
+  document.title=customerTitle;
+  returnStaff.focus({preventScroll:true});window.scrollTo(0,customerScroll);
+  loadCalendar();
+ };
+ returnStaff.onclick=()=>{
+  if(!previewActive()||manual||sending||document.querySelector('dialog[open]'))return;
+  if(Date.now()-last>1800000){home(role);return}
+  syncFields();clearReadback(true);customerScroll=window.scrollY;
+  $('customer').hidden=$('guideBtn').hidden=$('staffLinks').hidden=$('dock').hidden=true;
+  returnStaff.hidden=true;content.hidden=false;content.inert=false;
+  document.body.classList.remove('staffCustomerPreview');document.body.classList.add('staffView');
+  document.title=labels[role]+'｜Matariya Bakery';last=Date.now();
+  openCustomer.focus({preventScroll:true});window.scrollTo(0,deskScroll);
+  refresh();
+ };
  mbNotice=window.mbPushSetup?.(auth);
  paint();$('heading').focus();window.scrollTo(0,0);brief.showModal();loadPinStatus();loadCalendar().then(()=>{if(list.isConnected)paint()});
- function tick(){if(document.hidden){hidePhone();if(manual?.original&&$('tel')?.type==='tel')$('tel').nextElementSibling?.click();if($('backupPin'))$('backupPin').value='';if($('intakePin'))$('intakePin').value='';if($('specialPin'))$('specialPin').value='';if($('devicePin'))$('devicePin').value='';if($('manualPin'))$('manualPin').value=''}if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden)refresh()}
+ function tick(){if(document.hidden){hidePhone();if(manual?.original&&$('tel')?.type==='tel')$('tel').nextElementSibling?.click();if($('backupPin'))$('backupPin').value='';if($('intakePin'))$('intakePin').value='';if($('specialPin'))$('specialPin').value='';if($('devicePin'))$('devicePin').value='';if($('manualPin'))$('manualPin').value=''}if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden&&!previewActive())refresh()}
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();deskHeaderTools.remove();if(pop.open)pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
 function home(focus=''){
  if(manual)manual.finish(true);
+ const preview=document.body.classList.contains('staffCustomerPreview');
  stopDesk();
- if(content.hidden)return;
+ if(content.hidden&&!preview)return;
  content.replaceChildren();
- content.hidden=true;
- $('exit').hidden=true;
- document.body.classList.remove('staffView');document.title=customerTitle;
+ content.hidden=true;content.inert=false;
+ $('exit').hidden=true;$('returnStaffView').hidden=true;
+ document.body.classList.remove('staffView','staffCustomerPreview');document.title=customerTitle;
  $('customer').hidden=false;
  $('guideBtn').hidden=false;
  $('staffLinks').hidden=state.step!==0;
  $('dock').hidden=false;
- if(focus)$(focus).focus({preventScroll:true});
- window.scrollTo(0,previousY);
+ if(!preview){
+  if(focus)$(focus).focus({preventScroll:true});
+  window.scrollTo(0,previousY);
+ }
 }
 function openRole(role){
- if(state.step!==0||!content.hidden||pop.open)return;
+ if(state.step!==0||!content.hidden||pop.open||document.body.classList.contains('staffCustomerPreview'))return;
  clearReadback(true);previousY=window.scrollY;lastEntry=role;document.title=labels[role]+'｜Matariya Bakery';
  $('customer').hidden=$('guideBtn').hidden=$('staffLinks').hidden=$('dock').hidden=true;
  $('toast').textContent='';
