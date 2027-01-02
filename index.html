@@ -2854,10 +2854,10 @@ function setupStaffTheme(role){
  }
  button.onclick=()=>{
   if(pop.open||manual||document.querySelector('dialog[open]'))return;
-  showPop(calText('カラーモード','Color mode'),'<div id="staffThemeOptions" translate="no">'+modes.map(m=>'<button type="button" class="staffThemeOption" data-mode="'+m[0]+'" aria-pressed="'+String(m[0]===selected)+'"><span class="themeSwatch" style="--swatch-bg:'+m[3]+';--swatch-accent:'+m[4]+';--swatch-soft:'+m[5]+'"><i></i><i></i></span><span>'+label(m)+'</span><span class="themeCheck" aria-hidden="true">'+(m[0]===selected?'✓':'')+'</span></button>').join('')+'</div><p class="small">'+calText('この端末の'+(role==='admin'?'管理者用':'店主用')+'に保存します。','Saved for this staff role on this device.')+'</p>',false,btn('close',calText('閉じる','Close'),'white full'));
+  showPop(calText('カラーモード','Color mode'),'<div id="staffThemeOptions" translate="no">'+modes.map(m=>'<button type="button" class="staffThemeOption" data-mode="'+m[0]+'" aria-pressed="'+String(m[0]===selected)+'"><span class="themeSwatch" style="--swatch-bg:'+m[3]+';--swatch-accent:'+m[4]+';--swatch-soft:'+m[5]+'"><i></i><i></i></span><span>'+label(m)+'</span><span class="themeCheck" aria-hidden="true">'+(m[0]===selected?'✓':'')+'</span></button>').join('')+'</div><p class="small">'+calText('この端末の'+(role==='admin'?'管理者用':'店主用')+'に保存します。','Saved for this staff role on this device.')+'</p>',false);
   $('staffThemeOptions').onclick=e=>{
    const option=e.target.closest('button[data-mode]');if(!option||!modes.some(m=>m[0]===option.dataset.mode))return;
-   selected=option.dataset.mode;try{localStorage.setItem(key,selected)}catch{}draw();
+   selected=option.dataset.mode;try{localStorage.setItem(key,selected)}catch{}draw();pop.close();
   };
  };
  draw();
