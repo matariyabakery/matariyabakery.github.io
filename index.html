@@ -2084,9 +2084,9 @@ body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) input::placehold
 
 <script src="./cake-option-photos-v4.js"></script>
 <script src="cake-drip-colors-v1.js"></script>
-<script src="cake-cream-fruit-options-v1.js"></script>
-<script src="cake-cream-fruit-sprinkles-v1.js"></script>
-<script src="cake-unified-finish-v1.js"></script>
+<script src="cake-cream-fruit-options-v2.js"></script>
+<script src="cake-cream-fruit-sprinkles-v2.js"></script>
+<script src="cake-unified-finish-v2.js"></script>
 <script>
 'use strict';
 const mbConfirm=message=>window.confirm(window.mbTranslate(message)),mbAlert=message=>window.alert(window.mbTranslate(message));
@@ -2251,6 +2251,33 @@ function colorGridChoice(it){
 if(window.matariyaCreamFruitOptions)document.documentElement.style.setProperty('--creamFruitPhoto','url("'+window.matariyaCreamFruitOptions+'")');
 if(window.matariyaCreamFruitSprinkles)document.documentElement.style.setProperty('--sprinkleFinish','url("'+window.matariyaCreamFruitSprinkles+'")');
 // Only the turquoise drip is tinted. Preserve the fruit, cream and sprinkle band.
+// Each visible sector covers several drips. Place joins in the gaps between runs.
+function dripSectors(data,n){
+ const depths=new Int32Array(n);
+ for(let x=0;x<n;x++){
+  let run=0;
+  for(let y=Math.floor(.32*n);y<.90*n;y++){
+   const i=(y*n+x)*4, cyan=Math.min(data[i+1],data[i+2])-data[i];
+   run=cyan>60&&Math.abs(data[i+1]-data[i+2])<cyan*.75+12?run+1:0;
+   if(run>n*.026)depths[x]=y;
+  }
+ }
+ const joins=[.19,.525,.81].map((center,i)=>{
+  let best=Infinity,mid=Math.round(center*n);
+  for(let x=Math.round((center-.068)*n);x<(center+.068)*n;x++){
+   if(!depths[x])continue;
+   let low=0;
+   for(let k=-5;k<=5;k++)low=Math.max(low,depths[x+k]);
+   const score=low+Math.abs(x-center*n)*1.45;
+   if(score<best){best=score;mid=x}
+  }
+  return {mid,base:depths[mid]||n*.67,dir:i===1?1:-1};
+ });
+ return Array.from({length:n},(_,y)=>joins.map(({mid,base,dir})=>{
+  const t=Math.min(1,Math.max(0,(base-y)/(.115*n)));
+  return mid+dir*n*(.036*t*t+.009*Math.sin(Math.PI*t));
+ }));
+}
 const tintSources=new Map();
 const tintPalette={pink:[247,117,146],blue:[84,200,234],yellow:[249,205,45],chocolate:[114,60,38]};
 function getDripSheet(key){
@@ -2276,12 +2303,14 @@ customElements.define('cake-finish',class extends HTMLElement{
    if(colors){
     const shade=colors.split(',').map(c=>tintPalette[c]);
     const pixels=ctx.getImageData(0,0,n,n),data=pixels.data;
+    const sectors=shade.length===2?dripSectors(data,n):null;
     for(let y=Math.floor(n*.30);y<n*.925;y++)for(let x=0;x<n;x++){
      const j=(y*n+x)*4,r=data[j],g=data[j+1],b=data[j+2];
      const cyan=Math.min(g,b)-r;
      if(cyan<14||Math.abs(g-b)>cyan*.75+12)continue;
      const alpha=Math.min(1,(cyan-14)/48);
-     const target=shade.length===2&&x>=n*.5?shade[1]:shade[0];
+     const cuts=sectors?.[y];
+     const target=cuts&&((x>=cuts[0]&&x<cuts[1])||x>=cuts[2])?shade[1]:shade[0];
      const light=(g+b)/2, white=Math.max(0,(r-65)/190);
      const depth=Math.min(1.08,light/201);
      for(let z=0;z<3;z++){
@@ -2351,7 +2380,7 @@ function optionPhoto(it,p=optionPhotoChoice(it)){
  if(p.single)return `<cake-finish class="photo optionReference singlePreview" role="img" aria-label="${escape(p.label)}" data-sheet="${p.sheet}" data-row="${it.k}" data-col="${p.col}" data-colors="${p.colors.join(',')}"></cake-finish>`;
  if(p.finish)return '<div class="photo optionReference creamFruitPhoto'+(p.showSprinkles?' rainbowBase':'')+'" role="img" aria-label="'+escape(p.label)+'" style="background-position:'+p.col*50+'% '+it.k*50+'%"></div>';
  if(p.grid){
-  const layers=p.colors.map((c,i)=>'<span class="colorGridLayer" style="background-image:var(--dripGrid-'+p.grid+');background-position:'+dripPositions[c]+(i===1?';clip-path:inset(0 0 0 50%)':'')+'"></span>').join('');
+  const layers=p.colors.map((c,i)=>'<span class="colorGridLayer" style="background-image:var(--dripGrid-'+p.grid+');background-position:'+dripPositions[c]+(i===1?';clip-path:polygon(14% 0,55% 0,55% 54%,51% 70%,51% 100%,85% 100%,85% 65%,82% 48%,82% 0,100% 0,100% 100%,16% 100%,16% 64%,14% 47%)':'')+'"></span>').join('');
   return '<div class="photo optionReference dripColorGrid" role="img" aria-label="'+escape(p.label)+'">'+layers+'</div>';
  }
  if(p.pair)return `<div class="photo optionReference ${it.k===2?'fruitDripCompare'+(p.combo?' withCombo':''):it.k===1?'strawberryCompare'+(p.drip?' withDrip':''):'fruitCompare'+(p.sprinkles?' withSprinkles':'')}" role="img" aria-label="${escape(p.label)}"></div>`;
