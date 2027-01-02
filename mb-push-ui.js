@@ -7,7 +7,7 @@ window.mbPushSetup=function(auth){
  const lang=()=>document.documentElement.lang==='en'?'en':'ja';
  const t=(ja,en)=>lang()==='en'?en:ja;
  const supported=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
- function status(msg){if(!disposed&&label.isConnected)label.textContent=msg}
+ function status(msg,visible=false){if(!disposed&&label.isConnected){label.textContent=msg;label.hidden=!visible}}
  function draw(){
   if(disposed||!button.isConnected)return;
   const running=!!snapshot?.enabled;
@@ -20,7 +20,7 @@ window.mbPushSetup=function(auth){
   button.style.backgroundColor=running?'var(--red)':'#fff';
   button.style.color=running?'#fff':'var(--red)';
   button.style.borderColor=running?'var(--red)':'#d4b1b5';
-  status(!supported()?t('対応端末でホーム画面から起動してください','Open the installed app on a supported device'):snapshot?.enabled?t('未承認 '+snapshot.count+'件','Pending: '+snapshot.count):snapshot?.key?t('未承認予約の通知（この端末）','Pending booking alerts (this device)'):t('通知準備中','Push not ready'));
+  status(!supported()?t('対応端末でホーム画面から起動してください','Open the installed app on a supported device'):snapshot?.enabled?t('未承認 '+snapshot.count+'件','Pending: '+snapshot.count):snapshot?.key?t('未承認予約の通知（この端末）','Pending booking alerts (this device)'):t('通知準備中','Push not ready'),!supported()||!!(snapshot&&!snapshot.key));
  }
  async function rpc(action,fields={}){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
@@ -38,7 +38,7 @@ window.mbPushSetup=function(auth){
   try{if(r.enabled&&r.count&&navigator.setAppBadge)await navigator.setAppBadge(r.count);else if(navigator.clearAppBadge)await navigator.clearAppBadge()}catch{}
  }
  async function accept(r,force=false){snapshot=r;draw();if(supported())await badge(r,force)}
- function enqueue(fn){chain=chain.catch(()=>{}).then(async()=>{if(!disposed)await fn()}).catch(()=>{status(t('通知情報を更新できません。再試行してください','Unable to update push alerts. Please retry.'))});return chain}
+ function enqueue(fn){chain=chain.catch(()=>{}).then(async()=>{if(!disposed)await fn()}).catch(()=>{status(t('通知情報を更新できません。再試行してください','Unable to update push alerts. Please retry.'),true)});return chain}
  function update(){return enqueue(async()=>accept(await rpc('status')))}
  async function applicationKey(key){const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(key.length/4)*4,'='));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
  button.onclick=()=>{
@@ -63,7 +63,7 @@ window.mbPushSetup=function(auth){
     let sub=await ready.pushManager.getSubscription();
     if(!sub){sub=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:await applicationKey(snapshot.key)});made=sub}
     const r=await rpc('enable',{subscription:sub.toJSON()});await accept(r);
-   }catch(e){if(made)await made.unsubscribe().catch(()=>{});draw();status(e.message==='endpoint_in_use'?t('このブラウザは別の役割で登録済みです','This browser is already enrolled for another staff role'):e.message==='permission'?t('通知の許可が必要です','Notification permission is required'):t('通知を有効にできません。再試行してください','Could not enable alerts. Please retry.'))}
+   }catch(e){if(made)await made.unsubscribe().catch(()=>{});draw();status(e.message==='endpoint_in_use'?t('このブラウザは別の役割で登録済みです','This browser is already enrolled for another staff role'):e.message==='permission'?t('通知の許可が必要です','Notification permission is required'):t('通知を有効にできません。再試行してください','Could not enable alerts. Please retry.'),true)}
   });
  };
  const observer=new MutationObserver(draw);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
