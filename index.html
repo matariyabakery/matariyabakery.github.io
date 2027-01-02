@@ -1058,7 +1058,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger tr[hidden]{display:none!important}
 #ledger th:last-child,#ledger .lineRow td:last-child{text-align:right;padding-right:9px}
 @media(max-width:910px){#ledger .secondary{display:none}}
-@media(max-width:690px){
+@media(max-width:690px), (hover:none) and (pointer:coarse) and (max-height:600px) and (max-width:1000px){
  #ledger,#ledger tbody,#ledger tr:not([hidden]),#ledger .moreCell{display:block;width:100%}
  #ledger thead{display:block;width:100%}
  #ledger thead tr:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px 10px;background:#f8ecee}
@@ -1709,6 +1709,26 @@ body.staffCustomerPreview .head .righthead{display:flex;flex-wrap:wrap;gap:5px;m
  body.staffCustomerPreview .head .righthead{justify-content:flex-end}
 }
 @media print{#openCustomerView,#returnStaffView{display:none!important}}
+/* The staff toolbar stays in place while the ledger has its own scrollport. */
+@media screen{
+ body.staffView:has(#deskList){height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ body.staffView:has(#deskList)>header{flex:0 0 auto}
+ body.staffView:has(#deskList)>footer{display:none}
+ body.staffView #content:not([hidden]):has(#deskList){display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;margin-top:0;margin-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ body.staffView #staffControls{flex:0 1 auto;min-height:0;max-height:calc(100% - 120px);max-height:calc(100% - min(150px,30dvh));overflow:auto;overscroll-behavior:contain}
+ body.staffView #staffControls>.monitor{margin:0;max-width:100%}
+ body.staffView #staffListArea{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;width:100%;margin:0}
+ body.staffView #deskList{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:44px}
+ body.staffView #ledger thead{position:sticky;top:0;z-index:3;background:#f8ecee}
+ body.staffView #ledger tr.lineRow.freshBooking{scroll-margin-block:0 10px}
+ body.staffView #staffControls:has(#mbPushLabel:not([hidden])){padding-bottom:45px}
+}
+@media screen and (max-width:690px), screen and (hover:none) and (pointer:coarse) and (max-height:600px) and (max-width:1000px){
+ body.staffView #deskList{scroll-padding-top:60px}
+ body.staffView #ledger{min-width:max(100%,calc(var(--mb-list-width,100%) * var(--mb-list-zoom,1)))}
+ body.staffView #ledger thead{left:0;width:var(--mb-list-width,100%);max-width:100%}
+ body.staffView #ledger tbody{touch-action:pan-x pan-y;zoom:var(--mb-list-zoom,1);min-width:var(--mb-list-width,100%)}
+}
 </style>
 </head>
 <body>
@@ -3489,12 +3509,68 @@ function showBookingFlow(role){
  goTo(0);
  showTopics(compact.matches);
 }
+// Two-finger zoom changes only the rows of the compact mobile ledger.
+function setupStaffListZoom(list){
+ const compact=window.matchMedia('(max-width:690px), (hover:none) and (pointer:coarse) and (max-height:600px) and (max-width:1000px)');
+ const clampZoom=value=>Math.max(.85,Math.min(2.25,value));
+ let zoom=1,pinch=null,safariGesture=null,ignoreClickUntil=0;
+ const updateBase=()=>{if(list.clientWidth>0)list.style.setProperty('--mb-list-width',list.clientWidth+'px')};
+ const setZoom=(next,x,y)=>{
+  next=clampZoom(next);
+  if(!Number.isFinite(next)||Math.abs(next-zoom)<.001)return;
+  const r=list.getBoundingClientRect(),head=list.querySelector('thead')?.getBoundingClientRect();
+  const ax=Math.max(0,Math.min(list.clientWidth,x-r.left));
+  const ay=Math.max(0,Math.min(list.clientHeight,y-r.top-(head?.height||0)));
+  const ratio=next/zoom,top=(list.scrollTop+ay)*ratio-ay,left=(list.scrollLeft+ax)*ratio-ax;
+  zoom=next;list.style.setProperty('--mb-list-zoom',String(zoom));
+  list.scrollTop=Math.max(0,top);list.scrollLeft=Math.max(0,left);
+ };
+ const inRows=target=>!!target?.closest?.('#ledger tbody');
+ const point=touches=>({d:Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY),x:(touches[0].clientX+touches[1].clientX)/2,y:(touches[0].clientY+touches[1].clientY)/2});
+ const begin=e=>{
+  if(!compact.matches||e.touches.length!==2||!Array.from(e.touches).every(t=>inRows(t.target)))return;
+  updateBase();const p=point(e.touches);if(p.d<8)return;
+  pinch={d:p.d,zoom};safariGesture=null;ignoreClickUntil=Date.now()+400;
+  if(e.cancelable)e.preventDefault();
+ };
+ const move=e=>{
+  if(!pinch||e.touches.length!==2)return;
+  if(e.cancelable)e.preventDefault();
+  const p=point(e.touches);setZoom(pinch.zoom*p.d/pinch.d,p.x,p.y);ignoreClickUntil=Date.now()+400;
+ };
+ const end=e=>{
+  if(pinch&&e.touches.length<2){pinch=null;ignoreClickUntil=Date.now()+400;if(e.cancelable)e.preventDefault()}
+ };
+ // Older WebKit also sends native gesture events. Suppress page-wide zoom
+ // while the user pinches the rows; use its scale only if touch events are absent.
+ const gestureStart=e=>{
+  if(!compact.matches||!inRows(e.target))return;
+  if(e.cancelable)e.preventDefault();
+  if(!pinch){updateBase();safariGesture={zoom};ignoreClickUntil=Date.now()+400}
+ };
+ const gestureMove=e=>{
+  if(!pinch&&!safariGesture)return;
+  if(e.cancelable)e.preventDefault();
+  if(!pinch&&safariGesture){
+   const r=list.getBoundingClientRect();
+   setZoom(safariGesture.zoom*e.scale,Number.isFinite(e.clientX)?e.clientX:r.left+r.width/2,Number.isFinite(e.clientY)?e.clientY:r.top+r.height/2);
+  }
+  ignoreClickUntil=Date.now()+400;
+ };
+ const gestureEnd=e=>{if(safariGesture||pinch){safariGesture=null;ignoreClickUntil=Date.now()+400;if(e.cancelable)e.preventDefault()}};
+ const suppress=e=>{if(Date.now()<ignoreClickUntil&&inRows(e.target)){e.preventDefault();e.stopImmediatePropagation()}};
+ const handlers=[['touchstart',begin],['touchmove',move],['touchend',end],['touchcancel',end],['gesturestart',gestureStart],['gesturechange',gestureMove],['gestureend',gestureEnd]];
+ for(const [event,fn] of handlers)list.addEventListener(event,fn,{passive:false});
+ list.addEventListener('click',suppress,true);
+ window.addEventListener('resize',updateBase,{passive:true});updateBase();
+ return ()=>{for(const [event,fn] of handlers)list.removeEventListener(event,fn);list.removeEventListener('click',suppress,true);window.removeEventListener('resize',updateBase)};
+}
 function workspace(role,auth,rows){
  let mbNotice;
  const quickLabels={today:'本日',tomorrow:'明日',pending:'未承認'};
  $('exit').hidden=false;
  const states={pending:'受付済み',confirmed:'確定',done:'お渡し済み',cancelled:'キャンセル'};
- content.innerHTML=`<div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${role==='admin'?'<span class="adminMark">'+labels[role]+'</span>':labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button><button type="button" id="staffCalendarButton" aria-haspopup="dialog" aria-controls="pop">${icon('cal',16)}カレンダー</button><button type="button" id="specialDays" aria-haspopup="dialog">臨時設定</button><button type="button" id="intakeToggle" aria-haspopup="dialog" translate="no" disabled>確認中…</button>${role==='admin'?'<button type="button" id="devicesButton" aria-haspopup="dialog" translate="no">端末管理</button>':role==='owner'?'<button type="button" id="ownerIdeas" aria-expanded="false" aria-controls="ideaPanel">採用候補</button>':''}<button type="button" id="openCustomerView" class="white" translate="no">お客様ページへ</button></div> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
+ content.innerHTML=`<div id="staffControls"><div class="staffTop"><div class="staffTitleBox"><h1 id="heading" tabindex="-1">${role==='admin'?'<span class="adminMark">'+labels[role]+'</span>':labels[role]}・予約一覧</h1><button type="button" id="openBrief" aria-haspopup="dialog" aria-controls="pickupBrief">${icon('cal',16)}受渡予定</button><button type="button" id="staffCalendarButton" aria-haspopup="dialog" aria-controls="pop">${icon('cal',16)}カレンダー</button><button type="button" id="specialDays" aria-haspopup="dialog">臨時設定</button><button type="button" id="intakeToggle" aria-haspopup="dialog" translate="no" disabled>確認中…</button>${role==='admin'?'<button type="button" id="devicesButton" aria-haspopup="dialog" translate="no">端末管理</button>':role==='owner'?'<button type="button" id="ownerIdeas" aria-expanded="false" aria-controls="ideaPanel">採用候補</button>':''}<button type="button" id="openCustomerView" class="white" translate="no">お客様ページへ</button></div> <div class="quickDesk" role="group" aria-label="予約のクイック絞り込み">
  ${Object.entries(quickLabels).map(([k,label])=>'<button type="button" id="quick_'+k+'" aria-controls="deskList" aria-pressed="false">'+label+'<b id="quickCount_'+k+'">0</b></button>').join('')}
  </div></div>
  ${role==='owner'?'<section id="ideaPanel" aria-labelledby="ownerIdeas" hidden></section>':''}
@@ -3514,7 +3590,7 @@ function workspace(role,auth,rows){
  <select id="monthBasis" aria-label="月別集計の基準日"><option value="placed">受付日</option><option value="pickup">受渡予定日</option></select></div>
  <div id="monthFigures" class="monthFigures" role="status"></div>
  <p id="reportDesk" role="status" class="small"></p>
-</div><div id="deskList"></div></div>
+</div></div></div><div class="monitor" id="staffListArea"><div id="deskList" tabindex="0" aria-label="予約一覧"></div></div>
  ${role==='admin'?'<dialog id="devicePanel" aria-labelledby="deviceHeading"><div class="split"><h2 id="deviceHeading">端末管理</h2><button id="deviceClose" class="white" type="button">閉じる</button></div><p class="small">本人に申請番号を確認してから承認してください。心当たりのない申請は拒否してください。</p><label class="field">管理者用パスコード<input type="password" id="devicePin" inputmode="numeric" maxlength="4" autocomplete="off"></label><p id="deviceError" role="status"></p><div id="deviceRows" translate="no"></div></dialog>':''}
  <dialog id="pickupBrief" aria-labelledby="briefHeading">
  <h2 id="briefHeading">直近の受け渡し予定</h2>${role==='admin'?'<button type="button" class="white" id="deviceBrief" translate="no" hidden></button>':''}<div id="briefSecurity" class="authNotice" translate="no" role="status" hidden></div>
@@ -3531,7 +3607,8 @@ function workspace(role,auth,rows){
  const deskHeaderTools=$('deskHeaderTools');
  $('privacy').before(deskHeaderTools);
  const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
- let busy=false,last=Date.now(),version='',timer;
+ const removeListZoom=setupStaffListZoom(list);
+ let busy=false,last=Date.now(),version='',lastViewKey='',timer;
  const resetIdle=()=>{if(!document.body.classList.contains('staffCustomerPreview'))last=Date.now()};
  const chimes=setupChimes(role,rows,paint);
  const backups=role==='admin'?adminBackups(auth,list):null;
@@ -4015,6 +4092,7 @@ if(role==='admin'){
  show.sort(byDeskDate);
  if(!trash)monthly(show);
  drawStaffCalendar();
+ const viewKey=JSON.stringify([sortField,sortDirection,filter.value,query]);
  const signature=JSON.stringify([sortField,sortDirection,filter.value,query,...show.map(r=>[r.num,r.rev,r.status,r.code,r.placed])]);
  if(signature!==version){hidePhone();
  const grouped=show.length>1&&pickupGroup(show[0])!==pickupGroup(show[show.length-1]);
@@ -4042,6 +4120,7 @@ if(role==='admin'){
  ${canTrashBooking(r)?'<button type="button" class="moveToTrash" data-num="'+r.num+'" data-to="delete" aria-haspopup="dialog" aria-controls="ownerGate"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg><span>ゴミ箱へ（要認証）</span></button>':''}`}</div></div></td></tr>`
  }).join(''):'<tr><td colspan="10" class="moreCell"><p class="panel">該当する予約はありません。</p></td></tr>')+'</tbody></table>';
  version=signature;
+ if(viewKey!==lastViewKey){list.scrollTop=0;list.scrollLeft=0;lastViewKey=viewKey}
  if(focusedSort)list.querySelector('button[data-desk-sort="'+focusedSort+'"]')?.focus({preventScroll:true});
  }
  chimes.highlightRows(arriving,show);
@@ -4424,8 +4503,9 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  function tick(){if(document.hidden){hidePhone();if(manual?.original&&$('tel')?.type==='tel')$('tel').nextElementSibling?.click();if($('backupPin'))$('backupPin').value='';if($('intakePin'))$('intakePin').value='';if($('specialPin'))$('specialPin').value='';if($('devicePin'))$('devicePin').value='';if($('manualPin'))$('manualPin').value=''}if(document.hidden&&gate.open)dismissGate();if(Date.now()-last>1800000)home(role);else if(!document.hidden&&!previewActive())refresh()}
  timer=setInterval(tick,60000);
  document.addEventListener('visibilitychange',tick);
+ list.addEventListener('wheel',resetIdle,{passive:true});
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{removeListZoom();list.removeEventListener('wheel',resetIdle);mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
