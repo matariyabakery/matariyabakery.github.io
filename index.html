@@ -1733,7 +1733,7 @@ body.staffView #staffTodaySummary{display:flex;align-items:center;justify-conten
 @media print{#staffTodaySummary{display:none!important}}
 
 /* Staff-only theme chooser. Status colors and arrival animations remain semantic. */
-body.staffView .monitor>.deskBar #staffThemeButton{min-height:44px;min-width:94px;max-width:100%;padding:3px 6px;white-space:normal;overflow-wrap:anywhere;line-height:1.12;text-align:center;justify-content:center;font-size:.83rem}
+body.staffView .monitor>.deskBar #staffThemeButton{min-height:44px;min-width:94px;max-width:100%;padding:3px 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.12;text-align:center;justify-content:center;font-size:.83rem}
 @media screen and (min-width:980px){
  body.staffView .monitor>.deskBar .deskPushTools{grid-column:7/8}
  body.staffView .monitor>.deskBar .deskPushTools #mbPushButton{font-size:clamp(11px,1.13vw,13px);padding-inline:2px}
@@ -2843,7 +2843,7 @@ function setupStaffTheme(role){
  function draw(){
   document.body.dataset.staffTheme=selected;
   const currentLabel=label(modes.find(m=>m[0]===selected));
-  button.textContent=currentLabel;
+  button.textContent=selected==='mono'?calText('ホワイト\nブラック','White &\nblack'):currentLabel;
   button.title=calText('カラーモード：','Color mode: ')+currentLabel;
   button.setAttribute('aria-label',button.title);
   const options=$('staffThemeOptions');
