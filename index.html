@@ -1656,6 +1656,44 @@ body.staffView .head:has(#deskHeaderTools) .righthead{gap:6px;flex-wrap:wrap;jus
 @media screen and (max-width:420px){body.staffView .head:has(#deskHeaderTools) .righthead{flex-wrap:wrap;gap:4px}body.staffView .head .deskHeaderTools .langSwitch::before{display:none}}
 @media print{.deskHeaderTools{display:none!important}}
 </style>
+<style>
+/* Monthly amount is the leading value; the original filtering and calculation remain unchanged. */
+body.staffView #monthFigures{box-sizing:border-box;display:flex;align-items:center;gap:5px 11px;min-height:34px;padding:5px 11px;border:1px solid #e3c3cd;border-radius:8px;background:#fff6f8;line-height:1.25;min-width:0}
+body.staffView #monthFigures b{font-size:clamp(1rem,1.6vw,1.12rem);color:#912d49;white-space:nowrap;font-weight:800}
+body.staffView #monthFigures span{white-space:nowrap}
+body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
+@media screen and (min-width:980px){
+ body.staffView{--desk-column-grid:repeat(3,minmax(0,10.1fr)) repeat(2,minmax(0,10.7fr)) minmax(0,24fr) repeat(3,minmax(0,8.1fr));--desk-column-gap:5px}
+ body.staffView .staffTop,body.staffView .monitor>.deskBar,body.staffView .monthBar{display:grid;grid-template-columns:var(--desk-column-grid);align-items:center;gap:var(--desk-column-gap)}
+ body.staffView .staffTop{margin:6px 0}
+ body.staffView .staffTop .staffTitleBox,body.staffView .monitor>.deskBar .deskBookingActions,body.staffView .monitor>.deskBar .deskTools{display:contents}
+ body.staffView .staffTop .staffTitleBox>button{box-sizing:border-box;min-width:0;width:100%;height:34px;min-height:34px;display:inline-flex;justify-content:center;align-items:center;gap:3px;padding:3px 4px;font-size:clamp(12px,1.1vw,14px);line-height:1.15;white-space:normal}
+ body.staffView .staffTop .staffTitleBox>button svg{width:14px;height:14px;flex:none}
+ body.staffView #openBrief{grid-column:1}
+ body.staffView #staffCalendarButton{grid-column:2}
+ body.staffView #specialDays{grid-column:3}
+ body.staffView #intakeToggle{grid-column:4}
+ body.staffView .staffTitleBox :is(#ownerIdeas,#devicesButton){grid-column:5}
+ body.staffView .staffTop>p.small{grid-column:6;min-width:0;margin:0;line-height:1.35;font-size:clamp(10px,1vw,12px)}
+ body.staffView .staffTop .quickDesk{grid-column:7/10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-column-gap);width:100%;margin:0;min-width:0}
+ body.staffView .staffTop .quickDesk button{display:flex;flex-direction:row;justify-content:center;min-width:0;width:100%;padding:3px 3px;font-size:clamp(11px,1.1vw,14px);gap:3px}
+ body.staffView .monitor>.deskBar .deskSearch{grid-column:1/4;width:100%;min-width:0;max-width:none}
+ body.staffView .monitor>.deskBar #filterDesk{grid-column:4;width:100%;min-width:0;max-width:none}
+ body.staffView .monitor>.deskBar #addManual{grid-column:5;width:100%;min-width:0;max-width:none;font-size:clamp(12px,1.1vw,14px)}
+ body.staffView .monitor>.deskBar #bookingFlow{grid-column:6;justify-self:start;width:auto;max-width:100%;min-width:0;min-height:34px}
+ body.staffView .monitor>.deskBar .deskPushTools{grid-column:7/9;width:100%;min-width:0;justify-content:flex-end}
+ body.staffView .monitor>.deskBar .deskPushTools #mbPushButton{width:100%;min-width:0;flex:1 1 100%}
+ body.staffView .monitor>.deskBar #reloadDesk{grid-column:9;width:100%;min-width:0;max-width:none;margin:0;min-height:34px}
+ body.staffView .monthBar{margin:4px 0}
+ body.staffView .monthBar #monthSummary{grid-column:1/4;display:grid;grid-template-columns:32px minmax(0,1fr) 32px minmax(0,1.1fr);align-items:center;gap:4px;min-width:0}
+ body.staffView .monthBar #monthSummary[hidden]{display:none!important}
+ body.staffView .monthControls strong{min-width:0;white-space:nowrap}
+ body.staffView .monthControls select{min-width:0;width:100%}
+ body.staffView .monthBar #monthFigures{grid-column:4/7;min-height:34px}
+ body.staffView .monthBar #reportDesk{grid-column:7/10;justify-self:end;text-align:right;margin:0;min-width:0}
+}
+@media(max-width:740px){body.staffView #monthFigures{min-height:42px;padding:7px 10px}}
+</style>
 </head>
 <body>
 <header>
@@ -3724,7 +3762,7 @@ function workspace(role,auth,rows){
  count++;
  for(const x of r.order.items){const q=quote(safeCake(x));pieces++;sum+=q.amt;if(q.notes.length)estimate=true}
  }
- figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b>'+(includesTest?'<small>テスト含む</small>':'');
+ figures.innerHTML='<b>'+(estimate?'概算 ':'')+yen(sum)+'</b><span>月計 '+count+'件・'+pieces+'台</span>'+(includesTest?'<small>テスト含む</small>':'');
  }
  const brief=$('pickupBrief');
  const historyBox=$('authHistory'),briefSecurity=$('briefSecurity');
