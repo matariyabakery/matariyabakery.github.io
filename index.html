@@ -2205,7 +2205,7 @@ const fruitDripCompareSrc=window.matariyaCakeOptionPhotos?.fruitDripComparison;
 if(fruitDripCompareSrc)document.documentElement.style.setProperty('--fruitDripCompare','url("'+fruitDripCompareSrc+'")');
 if(strawberryCompareSrc)document.documentElement.style.setProperty('--strawberryCompare','url("'+strawberryCompareSrc+'")');
 if(fruitCompareSrc)document.documentElement.style.setProperty('--fruitCompare','url("'+fruitCompareSrc+'")');
-const dripColors=Object.freeze({pink:'ピンク',blue:'水色',yellow:'黄色',chocolate:'チョコレート色'});
+const dripColors=Object.freeze({pink:'ピンク',blue:'水色',yellow:'黄色',chocolate:'チョコレート'});
 const dripPositions=Object.freeze({pink:'0% 0%',blue:'100% 0%',yellow:'0% 100%',chocolate:'100% 100%'});
 const validDripColor=c=>typeof c==='string'&&Object.hasOwn(dripColors,c)?c:'';
 const dripColorCount=it=>it.k===2?(it.combo?2:1):it.k<=1?Math.min(2,Math.max(0,Number(it.drip)||0)):0;
