@@ -21,8 +21,8 @@ Deno.serve(async req=>{
  for(const job of jobs){
   if(!endpointOK(job.subscription.endpoint))continue;
   try{
-   await webpush.sendNotification(job.subscription,JSON.stringify({count:job.ids.length,role:job.role,lang:job.lang,stamp:state.stamp}),{vapidDetails:{subject:"https://matariyabakery.pages.dev/",publicKey:state.publicKey,privateKey:state.privateKey},TTL:120,urgency:"normal",topic:"mb-reservations",timeout:5000});
-   await rpc(token,"sent",{device:job.device,instance:job.instance,ids:job.ids});
+   await webpush.sendNotification(job.subscription,JSON.stringify({count:job.ids.length,role:job.role,lang:job.lang,test:job.test===true,stamp:state.stamp}),{vapidDetails:{subject:"https://matariyabakery.pages.dev/",publicKey:state.publicKey,privateKey:state.privateKey},TTL:120,urgency:"normal",topic:"mb-reservations",timeout:5000});
+   await rpc(token,"sent",{device:job.device,instance:job.instance,ids:job.ids,test:job.test===true});
   }catch(e){if([404,410].includes(Number(e?.statusCode)))await rpc(token,"gone",{device:job.device,instance:job.instance});}
  }
  return reply(204);
