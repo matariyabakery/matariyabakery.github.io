@@ -1048,7 +1048,8 @@ body:has(#checkOrder:checked){overflow:hidden}
 #ledger .placedTime{display:block}
 #ledger .placedCell time{white-space:nowrap}
 #ledger .dateHeading button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:34px;padding:4px 6px;white-space:nowrap;line-height:1.3;font-weight:600;color:#8d3048;background:white;border:1px solid #cba7ac;border-radius:8px}
-#ledger .dateHeading button span{width:1em;font:700 1.05em/1 system-ui,sans-serif}
+#ledger .dateHeading button span{display:inline-block;min-width:1em;font:700 .95em/1 system-ui,sans-serif;text-align:center;flex:none}
+#ledger .dateHeading button[aria-pressed="false"] span{font-size:.72em;letter-spacing:-.05em}
 #ledger .dateHeading button[aria-pressed="true"]{background:#91334d;border-color:#91334d;color:white}
 #ledger .dateHeading button:hover{border-color:#753348;box-shadow:0 0 0 1px #753348}
 #ledger .dateHeading button:focus-visible{outline:2px solid #632139;outline-offset:2px}
@@ -3874,7 +3875,7 @@ function workspace(role,auth,rows){
  ?(!active?'受渡日時を早い順に並べ替え':sortDirection===1?'受渡日時は早い順です。押すと遅い順になります。':'受渡日時は遅い順です。押すと早い順になります。')
  :(!active?'受付日時を新しい順に並べ替え':sortDirection===1?'受付日時は古い順です。押すと新しい順になります。':'受付日時は新しい順です。押すと古い順になります。');
  const direction=grouped?'other':sortDirection===1?'ascending':'descending';
- const arrow=active?(sortDirection===1?'↑':'↓'):'↕︎';
+ const arrow=active?(sortDirection===1?'▲':'▼'):'▲▼';
  return '<th class="dateHeading" scope="col"'+(active?' aria-sort="'+direction+'"':'')+'><button type="button" data-desk-sort="'+field+'" aria-pressed="'+active+'" title="'+hint+'" aria-label="'+hint+'">'+label+'<span aria-hidden="true">'+arrow+'</span></button></th>';
  }
  function toggleDeskSort(field){
