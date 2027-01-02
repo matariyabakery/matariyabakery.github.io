@@ -4124,7 +4124,7 @@ if(role==='admin'){
  if(focusedSort)list.querySelector('button[data-desk-sort="'+focusedSort+'"]')?.focus({preventScroll:true});
  }
  chimes.highlightRows(arriving,show);
- report.innerHTML='<span class="syncStamp">一覧 '+show.length+'／'+scope.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' 更新</span>';
+ report.innerHTML='<span class="syncStamp">'+show.length+'／'+scope.length+'件　'+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' 更新</span>';
  }
  let openAfterRefresh=false;
  $('intakeToggle').onclick=async()=>{
