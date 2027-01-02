@@ -1861,9 +1861,8 @@ body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) input::placehold
 <style>
 .photo.creamFruitPhoto,.cakeOptionPreview .photo.creamFruitPhoto{aspect-ratio:1;background-image:var(--creamFruitPhoto);background-size:300% 300%;background-repeat:no-repeat}
 .photo.creamFruitPhoto.rainbowBase,.cakeOptionPreview .photo.creamFruitPhoto.rainbowBase{background-image:var(--sprinkleFinish)}
-.finishPair{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.finishPair .photo{width:100%;margin:0 auto 5px}
-.finishPair p{overflow-wrap:anywhere}
+.photo.singlePreview,.cakeOptionPreview .photo.singlePreview{display:block;aspect-ratio:1;background:#fff9f6}
+.singlePreview canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -2087,6 +2086,7 @@ body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) input::placehold
 <script src="cake-drip-colors-v1.js"></script>
 <script src="cake-cream-fruit-options-v1.js"></script>
 <script src="cake-cream-fruit-sprinkles-v1.js"></script>
+<script src="cake-unified-finish-v1.js"></script>
 <script>
 'use strict';
 const mbConfirm=message=>window.confirm(window.mbTranslate(message)),mbAlert=message=>window.alert(window.mbTranslate(message));
@@ -2250,17 +2250,76 @@ function colorGridChoice(it){
 }
 if(window.matariyaCreamFruitOptions)document.documentElement.style.setProperty('--creamFruitPhoto','url("'+window.matariyaCreamFruitOptions+'")');
 if(window.matariyaCreamFruitSprinkles)document.documentElement.style.setProperty('--sprinkleFinish','url("'+window.matariyaCreamFruitSprinkles+'")');
+// Only the turquoise drip is tinted. Preserve the fruit, cream and sprinkle band.
+const tintSources=new Map();
+const tintPalette={pink:[247,117,146],blue:[84,200,234],yellow:[249,205,45],chocolate:[114,60,38]};
+function getDripSheet(key){
+ if(!tintSources.has(key)){
+  const img=new Image();
+  img.src=window.matariyaSingleFinish[key];
+  tintSources.set(key,img.decode().then(()=>img));
+ }
+ return tintSources.get(key);
+}
+customElements.define('cake-finish',class extends HTMLElement{
+ async connectedCallback(){
+  if(this.firstChild)return;
+  const {sheet,row,col,colors}=this.dataset;
+  try{
+   const image=await getDripSheet(sheet);
+   if(!this.isConnected||this.firstChild)return;
+   const w=image.naturalWidth/3,h=image.naturalHeight/3;
+   const canvas=document.createElement('canvas');
+   const n=canvas.width=canvas.height=Math.round(w);
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(image,w*Number(col)+1,h*Number(row)+1,w-2,h-2,0,0,n,n);
+   if(colors){
+    const shade=colors.split(',').map(c=>tintPalette[c]);
+    const pixels=ctx.getImageData(0,0,n,n),data=pixels.data;
+    for(let y=Math.floor(n*.30);y<n*.925;y++)for(let x=0;x<n;x++){
+     const j=(y*n+x)*4,r=data[j],g=data[j+1],b=data[j+2];
+     const cyan=Math.min(g,b)-r;
+     if(cyan<14||Math.abs(g-b)>cyan*.75+12)continue;
+     const alpha=Math.min(1,(cyan-14)/48);
+     const target=shade.length===2&&x>=n*.5?shade[1]:shade[0];
+     const light=(g+b)/2, white=Math.max(0,(r-65)/190);
+     const depth=Math.min(1.08,light/201);
+     for(let z=0;z<3;z++){
+      const v=target[z]*depth*(1-white)+255*white;
+      data[j+z]=data[j+z]*(1-alpha)+v*alpha;
+     }
+    }
+    ctx.putImageData(pixels,0,0);
+   }
+   this.replaceChildren(canvas);
+  }catch{this.textContent=window.mbTranslate?.('写真を読み込めませんでした。')||'写真を読み込めませんでした。'}
+ }
+});
+function singleFinishChoice(it){
+ const n=dripColorCount(it),cream=selectedFinish(it,'cream'),extra=!!it.extra,sprinkle=selectedFinish(it,'sprinkle');
+ if(it.k>2||(!sprinkle&&!n)||(!n&&(cream||extra)))return null;
+ const sheet=cream||extra?(sprinkle?1:0):2;
+ if(!window.matariyaSingleFinish?.[sheet])return null;
+ const col=sheet===2?(n?(sprinkle?1:2):0):cream?(extra?2:0):1;
+ const colors=n?[validDripColor(it.dripColor)||'pink']:[];if(n===2)colors.push(validDripColor(it.dripColor2)||(colors[0]==='blue'?'pink':'blue'));
+ const parts=[];
+ if(cream)parts.push('チョコレート生クリーム');
+ if(extra)parts.push('フルーツ増量');
+ if(sprinkle)parts.push('スプリンクル付き');
+ if(n)parts.push('ドリップの色：'+colors.map(c=>dripColors[c]).join('・'));
+ return {single:true,sheet,col,colors,pair:true,label:parts.join('・')+'（写真加工見本）',extraNote:n===2?'2色の配置はイメージです。':''};
+}
 function optionPhotoChoice(it){
+ const one=singleFinishChoice(it);if(one)return one;
  const cocoa=selectedFinish(it,'cream'),fruit=!!it.extra;
  if(it.k<=2&&window.matariyaCreamFruitOptions&&(cocoa||fruit)){
   const showSprinkles=!!(selectedFinish(it,'sprinkle')&&window.matariyaCreamFruitSprinkles);
   const col=cocoa?(fruit?2:0):1, label=['チョコレート生クリーム','フルーツ増量','チョコレート生クリーム・フルーツ増量'][col]+(showSprinkles?'・スプリンクル付き':'')+'（写真加工見本）';
-  const drip=colorGridChoice(it);
-  const separate=drip&&(it.k!==2||drip.colors.length>1||drip.colors[0]!=='pink');
+
   const notes=[];
   if(selectedFinish(it,'sprinkle')&&!showSprinkles)notes.push('スプリンクルは写真に反映されていません。');
-  if(separate)notes.push('ドリップの色は別の見本でご確認ください。');
-  return {finish:true,showSprinkles,col,label,pair:true,extraNote:notes.join(' '),detail:separate?drip:null};
+  if(dripColorCount(it))notes.push('ドリップの色は写真に反映されていません。');
+  return {finish:true,showSprinkles,col,label,pair:true,extraNote:notes.join(' ')};
  }
  const color=colorGridChoice(it);
  if(color)return color;
@@ -2289,6 +2348,7 @@ function optionPhotoChoice(it){
  return {src:null,label:customized?'この組み合わせの写真はまだありません。通常の写真を表示しています。':'通常の仕上がり写真'};
 }
 function optionPhoto(it,p=optionPhotoChoice(it)){
+ if(p.single)return `<cake-finish class="photo optionReference singlePreview" role="img" aria-label="${escape(p.label)}" data-sheet="${p.sheet}" data-row="${it.k}" data-col="${p.col}" data-colors="${p.colors.join(',')}"></cake-finish>`;
  if(p.finish)return '<div class="photo optionReference creamFruitPhoto'+(p.showSprinkles?' rainbowBase':'')+'" role="img" aria-label="'+escape(p.label)+'" style="background-position:'+p.col*50+'% '+it.k*50+'%"></div>';
  if(p.grid){
   const layers=p.colors.map((c,i)=>'<span class="colorGridLayer" style="background-image:var(--dripGrid-'+p.grid+');background-position:'+dripPositions[c]+(i===1?';clip-path:inset(0 0 0 50%)':'')+'"></span>').join('');
@@ -2301,10 +2361,10 @@ function updateOptionPreview(){
  const target=$('cakeOptionPreview');
  if(!target)return;
  const p=optionPhotoChoice(edit);
- const signature=(p.src?p.label:p.label+edit.k)+(p.extraNote||'')+(p.detail?.label||'')+(p.detail?.grid||'');
+ const signature=(p.src?p.label:p.label+edit.k)+(p.extraNote||'');
  if(target.dataset.signature===signature)return;
  target.dataset.signature=signature;
- target.innerHTML=`<strong>仕上がり写真プレビュー</strong>${p.detail?'<div class="finishPair"><div>'+optionPhoto(edit,p)+'<p>'+p.label+'</p></div><div>'+optionPhoto(edit,p.detail)+'<p>'+p.detail.label+'</p></div></div>':optionPhoto(edit,p)+'<p>'+p.label+'</p>'}${p.extraNote?`<p>${p.extraNote}</p>`:''}<p>${p.pair?'写真をAIで加工したイメージです。実際の仕上がりとは異なる場合があります。':'写真は仕上がりの一例です。'}</p>`;
+ target.innerHTML=`<strong>仕上がり写真プレビュー</strong>${optionPhoto(edit,p)}<p>${p.label}</p>${p.extraNote?`<p>${p.extraNote}</p>`:''}<p>${p.pair?'写真をAIで加工したイメージです。実際の仕上がりとは異なる場合があります。':'写真は仕上がりの一例です。'}</p>`;
 }
 const base=[[3,9,'1〜2',2800],[4,12,'3〜4',4200],[5,15,'5〜6',5500],[6,18,'7〜8',7800],[7,21,'9〜12',11100],[8,24,'13〜16',16800],[9,27,'17〜20',23000],[10,30,'21〜24',29000]];
 const allowsFruit=()=>true;
