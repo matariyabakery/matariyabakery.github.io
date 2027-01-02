@@ -1690,7 +1690,7 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView .monthBar #monthSummary[hidden]{display:none!important}
  body.staffView .monthControls strong{min-width:0;white-space:nowrap}
  body.staffView .monthControls select{min-width:0;width:100%}
- body.staffView .monthBar #monthFigures{grid-column:4/7;min-height:34px}
+ body.staffView .monthBar #monthFigures{grid-column:4/7;min-height:34px;justify-self:start;width:min(100%,calc((100% - 2 * var(--desk-column-gap)) * 0.4713656388 + 2 * var(--desk-column-gap) + 120px))}
  body.staffView .monthBar #reportDesk{grid-column:7/10;justify-self:end;text-align:right;margin:0;min-width:0}
 }
 @media(max-width:740px){body.staffView #monthFigures{min-height:42px;padding:7px 10px}}
