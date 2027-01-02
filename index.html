@@ -2827,15 +2827,15 @@ async function staffProof(role,code,pin){
 function setupStaffTheme(role){
  const button=$('staffThemeButton'),key='mb.staff-theme.1.'+role;
  const modes=[
-  ['bakery','マタリヤベーカリーカラー','Matariya Bakery','#fffaf8','#91334d','#f3e3e7'],
-  ['night','ナイトモード','Night','#242a34','#496b99','#334050'],
-  ['mint','ミントカラー','Mint','#edf8f3','#236b59','#cce9de'],
-  ['sepia','セピアカラー','Sepia','#f9f0df','#805b35','#ebd8b8'],
+  ['bakery','マタリヤ','Matariya Bakery','#fffaf8','#91334d','#f3e3e7'],
+  ['night','ナイト','Night','#242a34','#496b99','#334050'],
+  ['mint','ミント','Mint','#edf8f3','#236b59','#cce9de'],
+  ['sepia','セピア','Sepia','#f9f0df','#805b35','#ebd8b8'],
   ['lavender','ラベンダー','Lavender','#f6f2fc','#72518f','#e6daf3'],
   ['mono','ホワイトブラック','White & black','#f7f7f7','#202124','#e3e3e3'],
-  ['black','ブラックモード','Black','#111111','#555558','#343438'],
+  ['black','ブラック','Black','#111111','#555558','#343438'],
   ['sky','スカイブルー','Sky blue','#edf6fd','#276a9b','#cde5f6'],
-  ['peach','ピーチカラー','Peach','#fff1e9','#a04d32','#f7d4c4']
+  ['peach','ピーチ','Peach','#fff1e9','#a04d32','#f7d4c4']
  ];
  let selected='bakery';
  try{const stored=localStorage.getItem(key);if(modes.some(m=>m[0]===stored))selected=stored}catch{}
