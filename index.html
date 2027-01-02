@@ -1664,8 +1664,17 @@ body.staffView #monthFigures b{font-size:clamp(1rem,1.6vw,1.12rem);color:#912d49
 body.staffView #monthFigures span{white-space:nowrap}
 body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
 @media screen and (min-width:980px){
- body.staffView{--desk-column-grid:repeat(3,minmax(0,10.1fr)) repeat(2,minmax(0,10.7fr)) minmax(0,24fr) repeat(3,minmax(0,8.1fr));--desk-column-gap:5px}
+ body.staffView{--desk-column-grid:repeat(3,minmax(0,10.1fr)) repeat(2,minmax(0,10.7fr)) minmax(0,18.3fr) repeat(3,minmax(0,10fr));--desk-column-gap:5px}
  body.staffView .staffTop,body.staffView .monitor>.deskBar,body.staffView .monthBar{display:grid;grid-template-columns:var(--desk-column-grid);align-items:center;gap:var(--desk-column-gap)}
+ /* Match the three header controls to the three quick-count tracks. */
+ body.staffView .head:has(#deskHeaderTools) .righthead{--desk-right-width:calc((100% - 8 * var(--desk-column-gap)) * .30 + 2 * var(--desk-column-gap));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-column-gap);width:var(--desk-right-width);flex:0 0 auto}
+ body.staffView .head:has(#deskHeaderTools) .righthead:has(#backupButton){grid-template-columns:120px repeat(3,minmax(0,1fr));width:calc(var(--desk-right-width) + 120px + var(--desk-column-gap))}
+ body.staffView .head #deskHeaderTools{display:contents}
+ body.staffView .head #deskChime{grid-column:-4/-3;grid-row:1}
+ body.staffView .head #deskHeaderTools .langSwitch{grid-column:-3/-2;grid-row:1}
+ body.staffView .head #exit{grid-column:-2/-1;grid-row:1;justify-content:center}
+ body.staffView .head #backupButton{grid-column:1;grid-row:1;justify-content:center;min-width:0}
+ body.staffView .head:has(#deskHeaderTools) :is(#deskChime,#deskHeaderTools .langSwitch,#exit){box-sizing:border-box;width:100%;min-width:0;height:34px;min-height:34px;padding:3px 2px;font-size:clamp(11px,1.15vw,13px);gap:3px;white-space:nowrap;justify-content:center}
  body.staffView .staffTop{margin:6px 0}
  body.staffView .staffTop .staffTitleBox,body.staffView .monitor>.deskBar .deskBookingActions,body.staffView .monitor>.deskBar .deskTools{display:contents}
  body.staffView .staffTop .staffTitleBox>button{box-sizing:border-box;min-width:0;width:100%;height:34px;min-height:34px;display:inline-flex;justify-content:center;align-items:center;gap:3px;padding:3px 4px;font-size:clamp(12px,1.1vw,14px);line-height:1.15;white-space:normal}
@@ -1690,7 +1699,7 @@ body.staffView #monthFigures small{white-space:nowrap;color:#745f5b}
  body.staffView .monthBar #monthSummary[hidden]{display:none!important}
  body.staffView .monthControls strong{min-width:0;white-space:nowrap}
  body.staffView .monthControls select{min-width:0;width:100%}
- body.staffView .monthBar #monthFigures{grid-column:4/7;min-height:34px;justify-self:start;width:min(100%,calc((100% - 2 * var(--desk-column-gap)) * 0.4713656388 + 2 * var(--desk-column-gap) + 120px))}
+ body.staffView .monthBar #monthFigures{grid-column:4/7;min-height:34px;justify-self:start;width:min(100%,calc((100% - 2 * var(--desk-column-gap)) * 0.5390428212 + 2 * var(--desk-column-gap) + 120px))}
  body.staffView .monthBar #reportDesk{grid-column:7/10;justify-self:end;text-align:right;margin:0;min-width:0}
 }
 @media(max-width:740px){body.staffView #monthFigures{min-height:42px;padding:7px 10px}}
