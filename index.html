@@ -1750,6 +1750,10 @@ body.staffView[data-staff-theme=night]{--paper:#171c24;--ink:#f0f3f7;--dim:#bac6
 body.staffView[data-staff-theme=mint]{--paper:#edf8f3;--ink:#203d35;--dim:#4c7164;--staff-panel:#ffffff;--staff-alt:#e5f2ed;--pink:#d2e9df;--line:#a7cbbd;--red:#286b5a;--staff-solid:#236b59;--milk:#e1f2eb;background:var(--paper);color:var(--ink)}
 body.staffView[data-staff-theme=sepia]{--paper:#f9f0df;--ink:#453522;--dim:#7a644b;--staff-panel:#fffbf2;--staff-alt:#f1e5d0;--pink:#ebd8b8;--line:#d3bb96;--red:#79532e;--staff-solid:#805b35;--milk:#f3e4cc;background:var(--paper);color:var(--ink)}
 body.staffView[data-staff-theme=lavender]{--paper:#f6f2fc;--ink:#3b304a;--dim:#746383;--staff-panel:#fefcff;--staff-alt:#eee7f7;--pink:#e4d8f1;--line:#c9b9dc;--red:#684785;--staff-solid:#72518f;--milk:#eee5f9;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=mono]{--paper:#ffffff;--ink:#202124;--dim:#55585c;--staff-panel:#ffffff;--staff-alt:#f1f1f1;--pink:#e6e6e6;--line:#c6c8cb;--red:#292b2e;--staff-solid:#202124;--milk:#ededee;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=black]{--paper:#101010;--ink:#f3f3f3;--dim:#c9c9c9;--staff-panel:#181818;--staff-alt:#242424;--pink:#383838;--line:#56565a;--red:#e1e1e1;--staff-solid:#4a4a4d;--milk:#303033;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=sky]{--paper:#edf6fd;--ink:#233e53;--dim:#527289;--staff-panel:#ffffff;--staff-alt:#e5f1fa;--pink:#d6eaf8;--line:#a7c7de;--red:#235d87;--staff-solid:#276a9b;--milk:#dfeffb;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=peach]{--paper:#fff1e9;--ink:#4d3229;--dim:#805d50;--staff-panel:#fffdfa;--staff-alt:#fae8df;--pink:#f7d4c4;--line:#e5b6a2;--red:#93472d;--staff-solid:#a04d32;--milk:#fce2d5;background:var(--paper);color:var(--ink)}
 body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) header,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) dialog,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) .dialogHead,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #deskList,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .orderCard,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief{background:var(--staff-panel);color:var(--ink);border-color:var(--line)}
 body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) .logo span,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #staffTodaySummary,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #monthFigures b,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief .briefDay b,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief .briefCounts>span:not(.briefDone){color:var(--red)}
 body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #monthFigures{background:var(--pink);border-color:var(--line);color:var(--ink)}
@@ -2827,7 +2831,11 @@ function setupStaffTheme(role){
   ['night','ナイトモード','Night','#242a34','#496b99','#334050'],
   ['mint','ミントカラー','Mint','#edf8f3','#236b59','#cce9de'],
   ['sepia','セピアカラー','Sepia','#f9f0df','#805b35','#ebd8b8'],
-  ['lavender','ラベンダーカラー','Lavender','#f6f2fc','#72518f','#e6daf3']
+  ['lavender','ラベンダーカラー','Lavender','#f6f2fc','#72518f','#e6daf3'],
+  ['mono','ホワイトブラック','White & black','#f7f7f7','#202124','#e3e3e3'],
+  ['black','ブラックモード','Black','#111111','#555558','#343438'],
+  ['sky','スカイブルー','Sky blue','#edf6fd','#276a9b','#cde5f6'],
+  ['peach','ピーチカラー','Peach','#fff1e9','#a04d32','#f7d4c4']
  ];
  let selected='bakery';
  try{const stored=localStorage.getItem(key);if(modes.some(m=>m[0]===stored))selected=stored}catch{}
