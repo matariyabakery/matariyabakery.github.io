@@ -2244,7 +2244,7 @@ function colorGridChoice(it){
  const colors=second?[first,second]:[first];
  const notes=[];
  if(count===2)notes.push('2色の配置はイメージです。');
- if(it.k<2&&(it.cream||it.sponge||it.sprinkle||it.extra))notes.push('その他の選択したオプションは写真に反映されていません。');
+ if(it.k<2&&(it.cream||it.sprinkle||it.extra))notes.push('その他の選択したオプションは写真に反映されていません。');
  if(it.k===2&&dripPreviewNotes(it))notes.push(dripPreviewNotes(it));
  return {grid,colors,pair:true,label:'ドリップの色：'+colors.map(c=>dripColors[c]).join('・')+'（写真加工見本）',extraNote:notes.join(' ')};
 }
@@ -2325,11 +2325,11 @@ function optionPhotoChoice(it){
  if(color)return color;
  if(dripColorCount(it)&&(validDripColor(it.dripColor)||validDripColor(it.dripColor2))&&window.matariyaDripColorPhotos){
   const first=validDripColor(it.dripColor)||validDripColor(it.dripColor2),grid=it.k===0?'fruit':it.k===1?'strawberry':comboPhoto(it)?'combo':'drip';
-  return {grid,colors:[first],pair:true,label:'ドリップの色：'+dripColors[first]+'（写真加工見本）',extraNote:'指定されていない色は写真に反映されていません。'+(it.extra?' フルーツ増量は写真に反映されていません。':'')+(it.k<2&&(it.cream||it.sponge||it.sprinkle)?' その他の選択したオプションは写真に反映されていません。':'')};
+  return {grid,colors:[first],pair:true,label:'ドリップの色：'+dripColors[first]+'（写真加工見本）',extraNote:'指定されていない色は写真に反映されていません。'+(it.extra?' フルーツ増量は写真に反映されていません。':'')+(it.k<2&&(it.cream||it.sprinkle)?' その他の選択したオプションは写真に反映されていません。':'')};
  }
  const photos=window.matariyaCakeOptionPhotos||{};
- const customized=Boolean(it.drip||it.sprinkle||it.extra||it.cream||it.sponge);
- const exclusive=!it.extra&&!it.cream&&!it.sponge;
+ const customized=Boolean(it.drip||it.sprinkle||it.extra||it.cream);
+ const exclusive=!it.extra&&!it.cream;
  if(it.k===2&&fruitDripCompareSrc){
   const combo=comboPhoto(it);
   const label=combo?'チョコ生・2色ドリップ・スプリンクル付き（写真加工見本）':'通常の仕上がり（写真加工見本）';
