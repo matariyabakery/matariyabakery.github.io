@@ -4079,7 +4079,7 @@ if(role==='admin'){
  const sortButton=e.target.closest('button[data-desk-sort]');
  if(sortButton)return toggleDeskSort(sortButton.dataset.deskSort);
  const head=e.target.closest('button[data-row]')?.closest('tr[data-open]');
- if(head){const toggle=head.querySelector('button[data-row]'),row=$('entry'+head.dataset.open);row.hidden=!row.hidden;toggle.setAttribute('aria-expanded',String(!row.hidden));toggle.textContent=row.hidden?'詳細':'閉じる';head.classList.toggle('expanded',!row.hidden);if(!row.hidden)mbNotice?.read(head.dataset.open);return}
+ if(head){const toggle=head.querySelector('button[data-row]'),row=$('entry'+head.dataset.open);row.hidden=!row.hidden;toggle.setAttribute('aria-expanded',String(!row.hidden));toggle.textContent=row.hidden?'詳細':'閉じる';head.classList.toggle('expanded',!row.hidden);return}
  const b=e.target.closest('button[data-num]');if(!b||busy)return;
  const r=rows.find(r=>r.num===Number(b.dataset.num)),to=b.dataset.to;
  if(to==='purge'&&(!b.isConnected||b.closest('[hidden]')||!canPurge(r)))return;
