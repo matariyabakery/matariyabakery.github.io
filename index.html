@@ -1584,7 +1584,30 @@ body.staffView .quickDesk{max-width:100%;flex-wrap:wrap}
 #ideaList li+li{border-top:1px solid #efdfdf}
 #ideaList li::marker,#ideaList strong{color:#862943;font-weight:700}
 #ideaList span{display:block;margin-top:3px;font-size:.92rem;color:#564949}
-</style></head>
+</style><style>
+.deskPushTools,.deskHeaderTools{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.deskPushTools{flex-wrap:wrap}
+.deskPushTools #mbPushLabel{white-space:nowrap;font-size:.76rem;max-width:18em;overflow:hidden;text-overflow:ellipsis}
+body:not(.staffView) .deskHeaderTools{display:none!important}
+body.staffView .head .deskHeaderTools>button{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-height:34px;padding:3px 8px;font-size:.86rem;white-space:nowrap}
+body.staffView .head:has(#deskHeaderTools) .righthead{gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+@media screen and (min-width:741px){
+ body.staffView .monitor>.deskBar .deskSearch{flex:1 1 135px;min-width:125px;max-width:290px}
+ body.staffView .monitor>.deskBar .deskBookingActions{flex:none;gap:5px}
+ body.staffView .monitor>.deskBar .deskTools{flex:0 1 auto;gap:5px;min-width:0}
+ body.staffView .monitor>.deskBar .deskPushTools{flex:0 1 auto;flex-wrap:nowrap;gap:5px}
+ body.staffView .monitor>.deskBar #reloadDesk{margin-left:0}
+}
+@media screen and (max-width:740px){
+ body.staffView .head .deskHeaderTools>button{min-height:44px;padding-inline:6px;font-size:.82rem}
+ body.staffView .monitor>.deskBar .deskTools{flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap;max-width:100%}
+ body.staffView .monitor>.deskBar .deskPushTools{flex:1 1 auto;gap:4px}
+ body.staffView .monitor>.deskBar #reloadDesk{min-width:56px;flex:0 0 56px;width:56px;margin-left:auto}
+}
+@media screen and (max-width:420px){body.staffView .head:has(#deskHeaderTools) .righthead{flex-wrap:wrap;gap:4px}body.staffView .head .deskHeaderTools .langSwitch::before{display:none}}
+@media print{.deskHeaderTools{display:none!important}}
+</style>
+</head>
 <body>
 <header>
  <div class="wrap head">
@@ -3371,7 +3394,7 @@ function workspace(role,auth,rows){
  ${role==='owner'?'<section id="ideaPanel" aria-labelledby="ownerIdeas" hidden></section>':''}
  <div id="editSaved" role="status" hidden></div><div id="pinBanner" class="authNoticeWrap" translate="no" hidden><details id="authHistory" class="authNotice" style="margin:0"><summary id="authSummary"></summary><div id="authEntries"></div></details><button id="dismissPin" type="button" aria-label="警告を閉じる">×</button></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="trial">テスト予約</option><option value="cancelled">キャンセル</option><option value="trash">ゴミ箱</option></select>
- <span class="deskBookingActions"><button class="primary" type="button" id="addManual">＋ 手動予約</button><button class="white" type="button" id="bookingFlow" aria-haspopup="dialog" aria-controls="pop">${icon("book",17)}操作ガイド</button></span><span class="deskTools"><span translate="no" style="display:inline-flex;flex-wrap:wrap;gap:7px;align-items:center"><button type="button" class="white" id="mbPushButton" disabled>通知を有効にする</button><button type="button" class="white" id="mbPushTest" hidden>通知を試す</button><small id="mbPushLabel" role="status"></small></span><button type="button" id="deskChime" translate="no" aria-haspopup="dialog">♪ 通知音 OFF</button><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
+ <span class="deskBookingActions"><button class="primary" type="button" id="addManual">＋ 手動予約</button><button class="white" type="button" id="bookingFlow" aria-haspopup="dialog" aria-controls="pop">${icon("book",17)}操作ガイド</button></span><span class="deskTools"><span class="deskPushTools" translate="no"><button type="button" class="white" id="mbPushButton" disabled>通知を有効にする</button><button type="button" class="white" id="mbPushTest" hidden>通知を試す</button><small id="mbPushLabel" role="status"></small></span><span class="deskHeaderTools" id="deskHeaderTools"><button type="button" id="deskChime" translate="no" aria-haspopup="dialog">♪ 通知音 OFF</button><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button></span><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（30秒ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
  <section id="trashNotice" class="small trashGuide" hidden aria-labelledby="trashGuideTitle">
  <b id="trashGuideTitle">ゴミ箱の使い方</b>
  <ol class="trashSteps">
@@ -3399,6 +3422,8 @@ function workspace(role,auth,rows){
 `;
  const deskHeading=$('heading');
  document.querySelector('header .logo').after(deskHeading);
+ const deskHeaderTools=$('deskHeaderTools');
+ $('privacy').before(deskHeaderTools);
  const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
  let busy=false,last=Date.now(),version='',timer;
  const resetIdle=()=>last=Date.now();
@@ -4194,7 +4219,7 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  timer=setInterval(tick,30000);
  document.addEventListener('visibilitychange',tick);
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();if(pop.open)pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();deskHeaderTools.remove();if(pop.open)pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
