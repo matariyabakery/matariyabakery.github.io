@@ -838,7 +838,7 @@ body:has(#checkOrder:checked){overflow:hidden}
 .unit>label:has(.pv-extra:checked):after{content:var(--ask,"");font-size:.76rem;color:#885023}
 #configCart:has(#checkOrder:checked) .unit>label:first-child{display:none!important}
 #configCart:has(#checkOrder:checked) .unit:has(.pv-extra:not(:checked))>small:after{content:"フルーツトッピングなし";display:block;color:#704749;margin-top:6px}
-#configCart:has(#checkOrder:checked) :is([class*=" line-0-"],[class*=" line-1-"],[class*=" line-2-"],[class*=" line-3-"]) .unit:has(.pv-extra:not(:checked))>small:after{content:"フルーツ増量なし"}
+#configCart:has(#checkOrder:checked) :is([class*=" line-0-"],[class*=" line-1-"],[class*=" line-2-"],[class*=" line-3-"],[class*=" line-4-"]) .unit:has(.pv-extra:not(:checked))>small:after{content:"フルーツ増量なし"}
 #configCart:has(#checkOrder:checked) .unit>label:last-child:has(textarea:placeholder-shown){display:block!important}
 #configCart:has(#checkOrder:checked) .unit>label:last-child:has(textarea:placeholder-shown):before{content:"プレートなし"}
 #configCart:has(#checkOrder:checked) .unit textarea:placeholder-shown{display:none}
@@ -2404,7 +2404,7 @@ function updateOptionPreview(){
 }
 const base=[[3,9,'1〜2',2800],[4,12,'3〜4',4200],[5,15,'5〜6',5500],[6,18,'7〜8',7800],[7,21,'9〜12',11100],[8,24,'13〜16',16800],[9,27,'17〜20',23000],[10,30,'21〜24',29000]];
 const allowsFruit=()=>true;
-const usesFruitIncrease=k=>k<=3;
+const usesFruitIncrease=k=>k<=4;
 const fruitLabel=k=>usesFruitIncrease(k)?'フルーツ増量':'フルーツトッピング';
 const optionText=(k,key,label,p,html=false)=>key==='extra'&&usesFruitIncrease(k)
  ? label+'（基本価格の＋'+p+'％）'
