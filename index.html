@@ -133,8 +133,19 @@ body:has(dialog[open]){overflow:hidden}
 .photo.dripColorGrid,.cakeOptionPreview .photo.dripColorGrid{aspect-ratio:1;background:white}
 .dripColorGrid .colorGridLayer{position:absolute;inset:0;display:block;background-size:200% 200%;background-repeat:no-repeat}
 #dripColors:not(:empty){margin:10px 0;padding:12px;border:1px solid #ead8dd;border-radius:10px;background:#fff9fa}
-#dripColors .field{margin:6px 0}
-#dripColors select{width:100%}
+#dripColors .dripColorGroup{margin-top:9px;min-width:0}
+.dripColorTitle{display:block;font-size:.86rem;font-weight:600;margin-bottom:6px}
+.dripColorRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dripColorTile{position:relative;cursor:pointer;min-width:0;display:block}
+.dripColorTile input{position:absolute;opacity:0;width:1px;height:1px;inset:0 auto auto 0}
+.dripColorFace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:72px;height:100%;padding:7px 2px;border:1px solid #ddcfcc;border-radius:9px;background:#fff;font-size:.78rem;font-weight:600;line-height:1.24;text-align:center;overflow-wrap:anywhere;transition:border-color .15s,background-color .15s}
+.dripColorSwatch{display:block;width:28px;height:28px;border:1px solid #0002;border-radius:50%;background:var(--swatch);flex:none}
+.dripColorTile input:checked+.dripColorFace{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red);background:#fceff3;color:var(--red)}
+.dripColorTile input:focus-visible+.dripColorFace{outline:2px solid var(--red);outline-offset:2px}
+.dripColorTile input:disabled+.dripColorFace{opacity:.42;cursor:not-allowed}
+.dripColorAuto{display:inline-flex;align-items:center;gap:5px;font-size:.81rem;margin-top:4px;min-height:32px;cursor:pointer}
+.dripColorAuto input{margin:0;width:16px;height:16px}
+@media(max-width:390px){#dripColors:not(:empty){padding:9px}.dripColorRow{gap:4px}.dripColorFace{font-size:.72rem;padding:7px 1px;min-height:66px}.dripColorSwatch{width:25px;height:25px}}
 .optionReference img{display:block;width:100%;height:100%;object-fit:contain}
 .photo.fruitCompare,.cakeOptionPreview .photo.fruitCompare{aspect-ratio:1;background-image:var(--fruitCompare);background-size:200% 100%;background-repeat:no-repeat;background-position:left center}
 .photo.fruitCompare.withSprinkles{background-position:right center}
@@ -2439,12 +2450,22 @@ function setDefaultDripColors(){
 function updateDripControls(){
  const target=$('dripColors');if(!target)return;
  const n=dripColorCount(edit);
- const sig=[n,edit.dripColor||'',edit.dripColor2||''].join('|');
- if(target.dataset.signature===sig)return;
- target.dataset.signature=sig;
- if(!n){target.replaceChildren();return}
- const options=(selected,excluded)=>[['','指定なし（おまかせ）'],...Object.entries(dripColors)].map(([v,l])=>'<option value="'+v+'"'+(v===selected?' selected':'')+(v&&v===excluded?' disabled':'')+'>'+l+'</option>').join('');
- target.innerHTML='<strong>ドリップの色</strong><label class="field">'+(n===2?'1色目':'')+'<select aria-label="ドリップの色・1色目" id="dripColor">'+options(validDripColor(edit.dripColor),'')+'</select></label>'+(n===2?'<label class="field">2色目<select aria-label="ドリップの色・2色目" id="dripColor2">'+options(validDripColor(edit.dripColor2),validDripColor(edit.dripColor))+'</select></label>':'');
+ if(!n){target.replaceChildren();target.dataset.signature='0';return}
+ if(target.dataset.signature!==String(n)){
+  target.dataset.signature=String(n);
+  const swatches={pink:'#f47e9d',blue:'#65c9e7',yellow:'#f4cd38',chocolate:'#79432c'};
+  const group=(field,num)=>{
+   const label='ドリップの色・'+num+'色目';
+   const tile=(v,l)=>'<label class="dripColorTile"><input type="radio" name="'+field+'" data-drip-field="'+field+'" value="'+v+'"><span class="dripColorFace"><span class="dripColorSwatch" aria-hidden="true" style="--swatch:'+swatches[v]+'"></span><span>'+l+'</span></span></label>';
+   return '<div class="dripColorGroup" role="radiogroup" aria-label="'+label+'">'+(n===2?'<span class="dripColorTitle">'+num+'色目</span>':'')+'<div class="dripColorRow">'+Object.entries(dripColors).map(([v,l])=>tile(v,l)).join('')+'</div><label class="dripColorAuto"><input type="radio" name="'+field+'" data-drip-field="'+field+'" value="">指定なし（おまかせ）</label></div>';
+  };
+  target.innerHTML='<strong>ドリップの色</strong>'+group('dripColor',1)+(n===2?group('dripColor2',2):'');
+ }
+ for(const radio of target.querySelectorAll('input[data-drip-field]')){
+  const field=radio.dataset.dripField;
+  radio.disabled=field==='dripColor2'&&Boolean(radio.value&&radio.value===validDripColor(edit.dripColor));
+  radio.checked=radio.value===validDripColor(edit[field]);
+ }
 }
 function updateProduct(){
  checkPlate();
@@ -2868,8 +2889,8 @@ pop.addEventListener('change',ev=>{
  const el=ev.target;
  if(el.dataset.option){edit[el.dataset.option]=el.checked;if(el.dataset.option==='combo'&&el.checked)setDefaultDripColors();}
  else if(el.id==='drip'){edit.drip=Number(el.value);setDefaultDripColors();}
- else if(el.id==='dripColor'){edit.dripColor=validDripColor(el.value);if(dripColorCount(edit)===2&&edit.dripColor&&edit.dripColor===edit.dripColor2)edit.dripColor2=edit.dripColor==='blue'?'pink':'blue';}
- else if(el.id==='dripColor2')edit.dripColor2=validDripColor(el.value);
+ else if(el.dataset.dripField==='dripColor'&&el.checked){edit.dripColor=validDripColor(el.value);if(dripColorCount(edit)===2&&edit.dripColor&&edit.dripColor===edit.dripColor2)edit.dripColor2=edit.dripColor==='blue'?'pink':'blue';}
+ else if(el.dataset.dripField==='dripColor2'&&el.checked)edit.dripColor2=validDripColor(el.value);
  else if(el.id==='moreSizes')edit.other=Number(el.value);
  else return;
  updateProduct();
