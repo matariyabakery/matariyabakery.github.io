@@ -1188,16 +1188,17 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 #pop.staffGuideWindow .dialogHead{gap:10px;padding:10px 18px}
 #pop.staffGuideWindow .dialogHead h2{color:var(--red);font-size:1.16rem}
 #pop.staffGuideWindow .dialogBody{padding:0;min-height:0;min-width:0}
-.guideLayout,.guideRight{display:grid;min-width:0;min-height:0;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:218px minmax(0,1fr)}
+.guideLayout,.guideRight{display:grid;min-width:0;min-height:0;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(242px,28vw,302px) minmax(0,1fr)}
 .guideRight{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-.guideToc{position:relative;margin:0;white-space:normal;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow:auto;overscroll-behavior:contain;background:#fcf7f5;border-right:1px solid #eadbda;padding:18px 10px}
-.guideToc>b{color:var(--dim);font-size:.88rem;padding:0 10px 6px}
-.guideToc button{white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px;text-align:left;flex:none;min-height:50px;line-height:1.4;padding:9px 8px;border-radius:9px;font-size:.9rem;color:#62444c;font-weight:600}
+.guideToc{position:relative;margin:0;white-space:normal;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow:auto;overscroll-behavior:contain;background:#fcf7f5;border-right:1px solid #eadbda;padding:12px 10px 30px}
+.guideToc>b{color:var(--red);font-size:1.06rem;padding:2px 10px 4px}
+.guideToc button{white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px;text-align:left;flex:none;min-height:40px;line-height:1.38;padding:7px 9px;border-radius:9px;font-size:.9rem;color:#62444c;font-weight:600}
 .guideToc button:hover{background:#f7e9e9}
 .guideToc .topicNo{font-size:.77rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--red)}
 .guideToc button[aria-current=page]{background:#96324d;color:#fff}
 .guideToc button[aria-current=page] .topicNo{color:#ffe9e4}
-.guideToc .topicShort{display:none}
+.guideToc .guideGroup{display:block;margin:11px 9px 1px;padding-top:9px;border-top:1px solid #e7dada;color:#776663;font-size:.79rem;font-weight:bold}
+.guideToc>b+.guideGroup{margin-top:3px;padding-top:1px;border:0}
 .guidePrint,.guidePager,.guidePrint button,.guidePager button{display:flex;align-items:center}
 .guidePrint{margin-left:auto;gap:8px}
 .guidePrint button,.guidePager button{justify-content:center;gap:6px;min-height:42px;padding:5px 12px;border:1px solid #c796a3;border-radius:9px;color:#8b2946;background:#fff;font-size:.91rem;font-weight:650;line-height:1.35}
@@ -1211,85 +1212,80 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 .guideReadout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #pop .flowGuide{overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior:contain;min-height:0;min-width:0;scrollbar-gutter:stable;font-size:.916rem;line-height:1.55;overflow-wrap:anywhere}
 #pop .flowGuide:focus-visible{outline-offset:-4px}
-.guideLeaf{padding:18px 22px 22px}
-.flowGuide :is(p,h3,h4){font-family:inherit;line-height:inherit;margin:0}
-.flowGuide h3{font-size:1.3rem;line-height:1.35;color:#78283f}
-.flowGuide .flowIntro{margin-top:5px;color:#705755}
-.flowRoute{display:grid;grid-template-columns:minmax(145px,23%) minmax(0,1fr);gap:8px 16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
-.flowRoute:last-of-type{border-bottom:0}
-.flowRoute h4{display:flex;align-items:flex-start;font-weight:700;color:var(--red);font-size:1.01rem;line-height:1.42}
-.flowRoute p{grid-column:1/-1}
-.flowStep{display:inline-grid;place-items:center;flex:none;width:1.55em;height:1.55em;margin-right:7px;border-radius:50%;font-size:.86em;color:white;background:var(--red)}
-.flowPath{display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,.83fr) minmax(0,1fr) minmax(0,.83fr) minmax(0,1fr);gap:6px}
-.flowState{display:flex;align-items:center;justify-content:center;text-align:center;min-height:43px;padding:5px 4px;border-radius:8px;line-height:1.28;font-size:.85rem;font-weight:700;background:#f3eeee;color:#493d41;text-wrap:balance;overflow-wrap:anywhere}
-.guideLink{min-width:0}
-.guideLink{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;text-align:center;color:#8b2946;font-size:.735rem;line-height:1.25;font-weight:600}
-.guideLink span{position:relative;display:block;padding-bottom:8px}
-.guideLink span:before,.guideLink span:after{position:absolute;content:"";right:3px;bottom:0;height:0;border-bottom:1.5px solid currentColor;left:3px}
-.guideLink span:after{bottom:-3px;left:auto;width:8px;height:8px;border-right:1.5px solid currentColor;box-sizing:border-box;transform:rotate(-45deg)}
-.flow-pending{background:#fff1cc;color:#754906}.flow-confirmed{background:#e2f5ec;color:#175642}.flow-done{background:#e4effc;color:#245985}
-.flow-fulfilled{background:#eef2f7;color:#284d64}.flow-purge{background:#fbe9e9;color:#942c3d;font-size:.8rem}
-.flow-cancelled,.flow-trash{background:#e8eaed;color:#454c55}
-.flowNote{padding:11px 13px;border-left:3px solid #c58294;border-radius:4px 9px 9px 4px;background:#fff5f5}
-.flowNote p:first-child{color:#852843;font-weight:650}
-.flowNote p+p{margin-top:4px}
-@media(max-width:990px){
- .guideLayout{grid-template-columns:179px minmax(0,1fr)}
- .guideToc{padding:12px 6px}
- .guideToc button{font-size:.845rem;gap:6px}
- .flowRoute{grid-template-columns:minmax(0,1fr)}
- .guideLeaf{padding:14px 16px}
+#guideMenu{display:none}
+.guidePrint button:disabled{opacity:.53}
+.guideLeaf{max-width:810px;box-sizing:border-box;margin:auto;padding:clamp(16px,3vh,33px) clamp(17px,3.5vw,47px)}
+.taskCaption{display:flex;align-items:center;justify-content:space-between;font-size:.91rem;color:#8e3b52;font-weight:700;letter-spacing:.025em}
+.taskCaption span{font-variant-numeric:tabular-nums}
+.guideLeaf h3{font-family:inherit;font-size:clamp(1.33rem,2.3vw,1.76rem);line-height:1.32;color:#3d2a2c;margin:5px 0 0;text-wrap:balance}
+.taskPath{display:flex;flex-direction:column;gap:var(--jump);--jump:clamp(31px,5.4vh,48px);list-style:none;margin:clamp(16px,3vh,30px) 0 0;padding:0}
+.taskCard{position:relative;display:flex;align-items:center;gap:clamp(12px,1.8vw,22px);min-height:clamp(84px,12.8vh,118px);--tag:#922d48;--fill:#fffbf9;--edge:#d7b9be;background:var(--fill);border:1.5px solid var(--edge);border-radius:15px;padding:13px clamp(16px,2vw,26px);box-sizing:border-box}
+.taskCard.task-pending{--fill:#fff5db;--tag:#74500b;--edge:#dcb35c}
+.taskCard.task-confirmed{--fill:#e8f6ef;--tag:#145c44;--edge:#78b199}
+.taskCard.task-done{--fill:#e9f2fc;--tag:#225683;--edge:#87aacd}
+.taskCard:is(.task-cancelled,.task-trash){--fill:#f1f3f6;--tag:#414854;--edge:#9da6b2}
+.taskCard.task-purge{--fill:#ffedf0;--tag:#8b243d;--edge:#ca7f8b}
+.taskNumber{display:inline-grid;flex:none;width:42px;height:42px;place-items:center;border-radius:13px;font-size:1.33rem;font-weight:750;color:#fff;background:var(--tag);line-height:1}
+.taskCard strong{display:block;color:var(--tag);font-size:clamp(1.23rem,2.2vw,1.61rem);line-height:1.28;font-weight:750;text-wrap:balance}
+.taskCard p{font-size:clamp(.97rem,1.4vw,1.11rem);color:#463637;margin:6px 0 0;line-height:1.5}
+.taskCard+.taskCard::before,.taskCard+.taskCard::after{position:absolute;left:50%;content:"";box-sizing:border-box;color:#92354f}
+.taskCard+.taskCard::before{bottom:calc(100% + 8px);height:calc(var(--jump) - 14px);border-left:4px solid;transform:translateX(-50%)}
+.taskCard+.taskCard::after{bottom:calc(100% + 10px);height:16px;width:16px;border-right:4px solid;border-bottom:4px solid;transform:translateX(-50%) rotate(45deg);transform-origin:center}
+.guideLeaf .taskTip{font-size:1rem;line-height:1.5;background:#fff5f5;color:#752a3c;border-left:4px solid #b06279;border-radius:4px 10px 10px 4px;margin:clamp(14px,2.7vh,25px) 0 0;padding:11px 14px;font-weight:550}
+@media(max-width:900px){
+ .guidePrint button{padding-inline:8px}
+ .guideToc{padding-inline:6px}
+ .guideLeaf{padding:14px 17px 20px}
+ .taskCard{padding:13px;gap:12px}
+ .taskNumber{width:35px;height:35px;font-size:1.15rem}
 }
-@media(max-width:770px){
- .guideLayout{grid-template-columns:77px minmax(0,1fr)}
- .guideToc{padding:10px 4px;gap:4px}
- .guideToc>b{font-size:.77rem;padding:1px 0 4px;text-align:center}
- .guideToc button{flex-direction:column;justify-content:center;font-size:.8rem;gap:1px;text-align:center;padding:6px 1px;min-height:52px}
- .guideToc .topicFull{display:none}
- .guideToc .topicShort{display:block}
- .guideToc .topicNo{font-size:.7rem}
- .guidePrint button{padding:5px 8px;font-size:.84rem}
- .guideLeaf{padding:13px}
- .guidePager{padding:7px 12px}
-}
-@media(max-width:600px){
+@media(max-width:760px){
  #pop.staffGuideWindow[open]{width:100%;max-width:100%;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;box-sizing:border-box}
- #pop.staffGuideWindow .dialogHead{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:max(5px,env(safe-area-inset-top)) 12px 8px}
- #pop.staffGuideWindow .dialogHead h2{font-size:1rem}
- #pop.staffGuideWindow .dialogHead .close{grid-column:2;grid-row:1;justify-self:end}
+ #pop.staffGuideWindow .dialogHead{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:max(5px,env(safe-area-inset-top)) 12px 8px}
+ #pop.staffGuideWindow .dialogHead h2{text-align:center;font-size:1.08rem}
+ #pop.staffGuideWindow .dialogHead .close{grid-column:3;grid-row:1;justify-self:end}
+ #guideMenu{display:flex;align-items:center;gap:4px;min-height:39px;padding:4px 8px;font-size:.88rem;font-weight:bold;border-radius:8px;color:#892e47;background:#fff6f4;border:1px solid #c896a3}
+ #guideMenu[aria-expanded=true]{background:#922d48;color:white;border-color:#922d48}
  .guidePrint{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
- .guidePrint button{min-height:40px;font-size:clamp(12px,3.5vw,14px);padding:4px;gap:4px}
- .guideLayout{grid-template-columns:65px minmax(0,1fr)}
- .guidePager{padding:6px 8px max(7px,env(safe-area-inset-bottom));gap:4px}
- .guidePager button{padding:4px 6px;gap:1px;font-size:.8rem}
- .guidePosition{flex-direction:column;gap:1px;font-size:11px;text-align:center}
- .guidePosition b{font-size:.83rem}
- .guideLeaf{padding:12px 10px 16px}
- #pop .flowGuide{font-size:.88rem;scrollbar-gutter:auto}
- .flowGuide h3{font-size:1.12rem}
- .flowRoute{padding:13px 0;gap:8px}
- .flowRoute h4{font-size:.97rem}
- .flowNote{padding:9px}
- .flowPath{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto;gap:0 6px}
- .flowState{grid-column:1;min-height:32px;font-size:.81rem;line-height:1.25}
- .guideLink{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px;align-items:center;min-height:26px}
- .guideLink span{grid-column:2;min-width:0;padding:3px 0;text-align:left;font-size:.75rem}
- .guideLink span:before{left:calc(-57.5% - 6px);top:50%;height:16px;bottom:auto;right:auto;border-bottom:0;border-left:1.5px solid;transform:translateY(-50%)}
- .guideLink span:after{right:auto;left:calc(-57.5% - 9px);bottom:auto;top:calc(50% + 1px);transform:rotate(45deg)}
- .guideToc button{font-size:.77rem}
+ .guidePrint button{min-height:40px;font-size:clamp(12px,3.48vw,14px);padding:4px;gap:4px}
+ .guideLayout{grid-template-columns:minmax(0,1fr)}
+ .guideToc,.guideChoosing .guideRight{display:none}
+ .guideChoosing .guideToc{display:flex;border:none;padding:16px max(14px,env(safe-area-inset-left)) 30px}
+ .guideToc button{font-size:1rem;min-height:46px;padding:8px 11px}
+ .guideToc button::after{content:"›";margin-left:auto;font-size:1.32rem;line-height:1}
+ .guideToc .guideGroup{font-size:.88rem}
+ #pop .flowGuide{scrollbar-gutter:auto}
+ .guidePager{padding:6px 10px max(7px,env(safe-area-inset-bottom));gap:6px}
+ .guidePager button{padding:4px 7px;gap:2px;font-size:.87rem}
+ .guidePosition{flex-direction:column;gap:2px;line-height:1.2;text-align:center;font-size:12px}
+ .guideLeaf{padding:13px 14px 20px}
+ .taskCaption{font-size:.81rem}
+ .guideLeaf h3{font-size:clamp(1.16rem,5.35vw,1.54rem)}
+ .taskPath{--jump:clamp(29px,4.6vh,38px);margin-top:14px}
+ .taskCard{gap:10px;padding:12px;min-height:91px;border-radius:12px}
+ .taskNumber{width:32px;height:32px;border-radius:10px;font-size:1.08rem}
+ .taskCard strong{font-size:1.22rem}
+ .taskCard p,.guideLeaf .taskTip{font-size:.94rem;line-height:1.45}
+ .guideLeaf .taskTip{padding:9px 11px;margin-top:14px}
+ .taskCard+.taskCard::after{width:13px;height:13px;border-width:3px}
+ .taskCard+.taskCard::before{border-width:3px}
 }
-@media(max-width:355px){
- .guidePrint button svg{display:none}
- .guidePager button{padding:3px}
- .guidePosition span:not(.guideReadout){display:none}
+@media(max-width:367px){
+ .guidePrint button svg,.guidePager button svg{display:none}
+ .guideLeaf{padding:12px 10px 17px}
+ .guidePager button{padding-inline:9px;font-size:.81rem}
+ .taskCard{gap:8px;padding:10px}
+ .taskCard strong{font-size:1.12rem}
+ .taskNumber{width:28px;height:28px}
 }
 @media(max-height:500px) and (orientation:landscape){
  #pop.staffGuideWindow .dialogHead{display:flex;padding:5px 8px}
  .guidePrint{display:flex;width:auto;margin-left:auto}
- .guidePrint button{font-size:.76rem;padding:4px}
+ .guidePrint button{font-size:.78rem;padding:5px}
  .guidePrint svg{display:none}
  .guidePager{padding-block:3px}
- .guidePager button{min-height:34px}
+ .guidePager button{min-height:35px}
+ .taskCard{min-height:73px;padding-block:8px}
 }
 #bookingFlowSheet{display:none}
 @media print{
@@ -2912,155 +2908,239 @@ function adminBackups(auth,list){
  };
  return {draw,remove:()=>button.remove()};
 }
-function bookingFlowData(t){
- const labels={
-  pending:t('受付済み','Pending'),confirmed:t('確定','Confirmed'),done:t('お渡し済み','Collected'),
-  cancelled:t('キャンセル','Cancelled'),trash:t('ゴミ箱','Trash'),purge:t('完全削除\n（管理者認証）','Delete permanently\n(Admin PIN)'),
-  fulfilled:t('確定 または\nお渡し済み','Confirmed\nor collected')
- };
- const steps=[
-  {title:t('受付からお渡しまで','From booking to pickup'),states:['pending','confirmed','done'],actions:t(['予約を確定する','お渡し済み'],['Confirm booking','Collected']),
-   lines:t(['「未承認」で内容を確認して確定し、ケーキを渡したら「お渡し済み」を押します。','手動予約は、お客様と合意済みなら「確定」で登録できます。'],
-           ['Review Pending orders. Select Confirm booking, then Collected after pickup.','If the customer has agreed, you can register a manual booking as Confirmed.'])},
-  {title:t('予約をキャンセルする','Cancel a booking'),states:['fulfilled','pending','cancelled'],actions:t(['受付済みに戻す','キャンセル'],['Mark pending','Cancel']),
-   lines:t(['「キャンセル」は「受付済み」の予約にだけ表示されます。','確定後やお渡し後は、先に「受付済みに戻す」を押します。'],
-           ['Only pending bookings show the Cancel button.','For a confirmed or collected booking, select Mark pending first.'])},
-  {title:t('キャンセルを取り消す','Reopen a cancelled booking'),states:['cancelled','pending','confirmed'],actions:t(['受付済みに戻す','予約を確定する'],['Mark pending','Confirm booking']),
-   lines:t(['「キャンセル」で絞り込み、対象の「詳細」で「受付済みに戻す」を押します。','「未承認」で内容をもう一度確認してから「予約を確定する」を押します。'],
-           ['Filter by Cancelled, open Details and select Mark pending.','Review the booking under Pending before you select Confirm booking.'])},
-  {title:t('ゴミ箱に移す','Move a booking to Trash'),states:['cancelled','trash','purge'],actions:t(['ゴミ箱へ','手動で削除'],['Move to Trash','Manual deletion']),
-   lines:t(['テスト予約も先にキャンセルします。「キャンセル」の「詳細」で「ゴミ箱へ」を押します。','手動での完全削除は管理者のみ。操作しなくても60日後に自動で完全削除されます。'],
-           ['Cancel test orders first, too. In Cancelled, open Details and select Move to Trash.','Only admins can delete manually. Each booking is deleted after 60 days in Trash.'])},
-  {title:t('ゴミ箱から復元する','Restore a booking from Trash'),states:['trash','cancelled','pending'],actions:t(['復元する','受付済みに戻す'],['Restore','Mark pending']),
-   lines:t(['完全削除前に「ゴミ箱」の「詳細」で「復元する」を押すと、「キャンセル」に戻ります。','予約を再開する場合だけ、手順3のとおり「受付済みに戻す」を押します。'],
-           ['In Trash, open Details and select Restore. The booking returns to Cancelled.','To reopen the booking, select Mark pending as shown in step 3.'])}
- ];
- return {labels,steps,title:t('予約フロー','Booking flow'),
- intro:t('予約一覧の「詳細」から操作します。「受付済み」の予約は「未承認」で探せます。','Open Details in the booking list. Use Pending to find bookings awaiting confirmation.'),
- note:t('「ゴミ箱を空にする」も管理者認証が必要です。完全削除後は復元できません。','Empty Trash also requires an admin PIN. Permanent deletion cannot be undone.'),
- tip:t('テスト予約・キャンセル・ゴミ箱の予約は、月別の売上集計に含まれません。','Monthly sales exclude test orders, cancelled bookings and bookings in Trash.')};
+function staffGuidePages(t,role){
+ const sections=t(['予約を受ける','受け渡し','予約を変更する','キャンセル','ゴミ箱','営業日の設定','ネット予約の設定','管理者専用'],
+                  ['Take a booking','Pickup','Edit a booking','Cancellations','Trash','Opening days','Online bookings','Admin only']);
+ const pages=[];
+ function page(group,ja,en){
+  const [title,...parts]=t(ja,en);
+  const note=parts.pop();
+  const steps=parts.map(([label,hint,tone])=>({label,hint,tone:tone||'plain'}));
+  pages.push({group:sections[group],title,steps,note});
+ }
+ page(0,['新しいネット予約を確定する',
+  ['未承認','予約一覧の上にある「未承認」を押します。','pending'],
+  ['詳細','受取日時・商品・台数・備考を確認します。'],
+  ['予約を確定する','パスコードを入力して確定します。','confirmed'],
+  '製造や受け渡しが難しいときは、確定前にお客様へ連絡します。'],
+ ['Confirm a new online booking',
+  ['Pending','Select Pending at the top of the booking list.','pending'],
+  ['Details','Check pickup time, cakes, quantities and notes.'],
+  ['Confirm booking','Enter your PIN to confirm the booking.','confirmed'],
+  'If the order or time needs to change, contact the customer first.']);
+ page(0,['電話・店頭・DMで予約を入れる',
+  ['＋ 手動予約','電話・Instagram DM・店頭用紙受取・店頭受付から選びます。'],
+  ['注文内容を入力','ケーキと受取日時、お名前、電話番号を入力します。'],
+  ['台帳に登録する','登録する状態を選び、パスコードを入力して登録します。','confirmed'],
+  'お客様と合意済みなら「確定」、確認が必要なら「受付済み」を選びます。'],
+ ['Take a phone, counter or DM order',
+  ['+ Manual booking','Choose Phone, Instagram DM, Paper form or In person.'],
+  ['Enter the order','Add cakes, pickup date and time, name and phone number.'],
+  ['Save booking','Choose a status and enter your PIN before saving.','confirmed'],
+  'Choose Confirmed if agreed with the customer. Otherwise choose Pending.']);
+ page(1,['今日の受け渡しを確認する',
+  ['本日','一覧の上の「本日」を押して、未渡しの予約を表示します。'],
+  ['受取日時 ↑','受け取りが早い順になるように矢印を上向きにします。'],
+  ['詳細','商品、台数、プレートの文字、備考を確認します。','done'],
+  '「受付済み」と「確定」が表示されます。テスト予約は製造不要です。'],
+ ['Check today’s pickups',
+  ['Today','Show today’s orders that have not been collected.'],
+  ['Pickup ↑','Select Pickup until the earliest time is first.'],
+  ['Details','Check the cakes, quantity, plate text and notes.','done'],
+  'Both pending and confirmed bookings appear. Do not bake test orders.']);
+ page(1,['ケーキをお渡しする',
+  ['予約を検索','お名前・受付番号・確認コードのどれかで探します。'],
+  ['詳細','お名前、受取日時、商品、台数、金額を照合して渡します。'],
+  ['お渡し済み','お渡し後に押して確認します。認証は不要です。','done'],
+  '「受付済み」の予約は、内容を確認して先に「確定」にします。'],
+ ['Hand over the cakes',
+  ['Find the order','Search by name, booking number or code.'],
+  ['Details','Check name, date, cakes and total before handover.'],
+  ['Collected','After handover, select Collected and confirm. No PIN needed.','done'],
+  'For a pending booking, check the details and confirm it first.']);
+ page(1,['「お渡し済み」を取り消す',
+  ['お渡し済み','絞り込みで「お渡し済み」を選びます。','done'],
+  ['詳細','まだお渡ししていない予約か、受付番号と名前を確認します。'],
+  ['確定','「確定」を押して認証し、未渡しに戻します。','confirmed'],
+  '誤って「お渡し済み」を押したときに使います。予約は残ります。'],
+ ['Undo a mistaken pickup',
+  ['Collected','Select Collected in the filter.','done'],
+  ['Details','Check the name and number. Verify the handover was a mistake.'],
+  ['Confirmed','Select Confirmed and enter your PIN.','confirmed'],
+  'The booking returns to the orders awaiting pickup.']);
+ page(2,['受取日時を変える',
+  ['詳細 → 予約内容を変更','対象の予約を開き、変更理由を選びます。'],
+  ['受取日と時間を選ぶ','カレンダーで日付を選び、お客様情報で時間を確認します。'],
+  ['変更を保存','新しい日時を確認し、パスコードを入力して保存します。','confirmed'],
+  '元の受付状態と受付番号・確認コードは変わりません。'],
+ ['Change the pickup date or time',
+  ['Details → Edit booking','Open the booking and choose a reason for the change.'],
+  ['Choose the pickup','Select the date in the calendar and time in customer details.'],
+  ['Save changes','Check the new date and time, enter your PIN and save.','confirmed'],
+  'The booking status, number and code stay the same.']);
+ page(2,['ケーキの内容を変える',
+  ['詳細 → 予約内容を変更','変更理由を選び、何台目のケーキか確認します。'],
+  ['変更 ／ 種類を変更','サイズやプレートは「変更」、別のケーキは「種類を変更」。'],
+  ['変更を保存','仕上げ・文字・合計金額を確認し、認証して保存します。','confirmed'],
+  '保存後は予約の「詳細」から「変更履歴」を確認できます。'],
+ ['Change a cake or its options',
+  ['Details → Edit booking','Choose a reason and find the correct cake.'],
+  ['Edit or Switch cake','Use Edit for sizes and plates, or Switch cake for a new type.'],
+  ['Save changes','Check options, plate text and total. Enter your PIN and save.','confirmed'],
+  'Open Details and select Change history to review the edit.']);
+ page(2,['ケーキの台数を変える',
+  ['詳細 → 予約内容を変更','変更理由を選び、現在の台数を確認します。'],
+  ['追加 ／ 削除','次のケーキを選んで追加するか、減らす分だけ「削除」します。'],
+  ['変更を保存','台数と合計金額を照合し、認証して保存します。','confirmed'],
+  '最後の1台も取り消すときは「予約をキャンセルする」を参照してください。'],
+ ['Change the number of cakes',
+  ['Details → Edit booking','Choose a reason and check the current quantity.'],
+  ['Add or remove a cake','Choose another cake to add it, or select Remove on one cake.'],
+  ['Save changes','Verify the new quantity and total. Enter your PIN and save.','confirmed'],
+  'To remove the final cake, see “Cancel a booking”.']);
+ page(3,['予約をキャンセルする',
+  ['詳細','お名前・受付番号・受取日時を確認します。'],
+  ['受付済みに戻す','確定・お渡し済みの場合は認証して戻します。受付済みなら次へ。','pending'],
+  ['キャンセル','「キャンセル」を押し、認証して「キャンセルする」を押します。','cancelled'],
+  '記録は「キャンセル」に残ります。月別の売上集計からは外れます。'],
+ ['Cancel a booking',
+  ['Details','Check the name, booking number and pickup time.'],
+  ['Mark pending','Use your PIN to go back. Skip if already pending.','pending'],
+  ['Cancel','Select Cancel, enter your PIN, then select Cancel booking.','cancelled'],
+  'The record stays under Cancelled and is excluded from monthly sales.']);
+ page(3,['キャンセルを取り消す',
+  ['キャンセル','絞り込みで「キャンセル」を選び、予約の「詳細」を開きます。','cancelled'],
+  ['受付済みに戻す','パスコードを入力し、「受付済み」に戻します。','pending'],
+  ['未承認','予約が戻ったことを確認します。再確定は内容を確認してから。','pending'],
+  '通常予約を「受付済み」に戻すと、月別の売上集計にも戻ります。'],
+ ['Reopen a cancelled booking',
+  ['Cancelled','Filter by Cancelled and open Details for that booking.','cancelled'],
+  ['Mark pending','Enter your PIN to return the booking to Pending.','pending'],
+  ['Pending','Check the booking is back. Review it before confirming again.','pending'],
+  'Regular orders count toward monthly sales again when reopened.']);
+ page(4,['ゴミ箱に移す',
+  ['キャンセル','テスト予約も先に取り消し、「キャンセル」で「詳細」を開きます。','cancelled'],
+  ['ゴミ箱へ','対象を確認し、「ゴミ箱へ」を押します。'],
+  ['ゴミ箱に移す','パスコードを入力し、移動を確定します。','trash'],
+  '手動の完全削除（管理者認証）は管理者用のみ。60日後には自動削除されます。'],
+ ['Move a booking to Trash',
+  ['Cancelled','Cancel test orders first, too. Open Details under Cancelled.','cancelled'],
+  ['Move to Trash','Check the booking and select Move to Trash.'],
+  ['Confirm the move','Enter your PIN and select Move to Trash.','trash'],
+  'Delete permanently (Admin PIN) or automatic deletion after 60 days.']);
+ page(4,['ゴミ箱から元に戻す',
+  ['ゴミ箱','絞り込みから「ゴミ箱」を選びます。','trash'],
+  ['詳細 → 復元する','対象の予約を確認し、「復元する」を押して認証します。'],
+  ['キャンセル','復元先は「キャンセル」です。まだ予約は再開されていません。','cancelled'],
+  '再開する場合は「キャンセルを取り消す」へ。完全削除後は復元できません。'],
+ ['Restore a booking from Trash',
+  ['Trash','Select Trash in the booking filter.','trash'],
+  ['Details → Restore','Check the order, select Restore and enter your PIN.'],
+  ['Cancelled','The booking returns to Cancelled. It is still inactive.','cancelled'],
+  'To reactivate it, see “Reopen a cancelled booking”.']);
+ page(5,['臨時休業にする',
+  ['臨時設定','対象日の既存予約を確認し、「臨時設定」を開きます。'],
+  ['臨時休業','同じ日付を押して「臨時休業」を表示します。','pending'],
+  ['保存','日付を確認し、パスコードを入力して1日ずつ保存します。','confirmed'],
+  '既存予約の自動キャンセルや自動連絡はありません。お客様に個別に連絡します。'],
+ ['Close for a specific date',
+  ['Special dates','Review existing orders first. Open Special dates.'],
+  ['Closed','Tap the same date until it shows Closed.','pending'],
+  ['Save','Verify the date, enter your PIN and save one day at a time.','confirmed'],
+  'Contact each customer. No automatic cancellations or notifications.']);
+ page(5,['臨時休業を取り消す',
+  ['臨時設定','休業を取り消す日付を確認します。'],
+  ['元の予定','同じ日付を押して「元の予定」を表示します。'],
+  ['保存','元の営業予定を確認し、パスコードを入力して保存します。','confirmed'],
+  'ネット予約全体も停止した場合は、別途「ネット予約を再開する」を行います。'],
+ ['Undo a temporary closure',
+  ['Special dates','Find the date to change.'],
+  ['Original schedule','Tap the date until you see Original schedule.'],
+  ['Save','Check the original opening status, enter your PIN and save.','confirmed'],
+  'If online bookings are also paused, resume them separately.']);
+ page(6,['ネット予約を一時停止する',
+  ['予約受付中','一覧上部の「予約受付中」を押します。','confirmed'],
+  ['一時停止する','パスコードを入力し、「一時停止する」を押します。'],
+  ['予約受付停止中','上部の表示が「予約受付停止中」に変わったら完了です。','pending'],
+  '全日程の新規ネット予約が止まります。手動予約や予約変更はできます。'],
+ ['Pause online bookings',
+  ['Online open','Select Online open above the booking list.','confirmed'],
+  ['Pause','Enter your PIN and select Pause.'],
+  ['Online paused','Check that the status now reads Online paused.','pending'],
+  'This pauses all dates. Manual bookings and edits still work.']);
+ page(6,['ネット予約を再開する',
+  ['予約受付停止中','営業日を確認し、一覧上部の「予約受付停止中」を押します。','pending'],
+  ['再開する','パスコードを入力し、「再開する」を押します。'],
+  ['予約受付中','上部の表示が「予約受付中」に変わったら完了です。','confirmed'],
+  '臨時休業にした日付は、ネット予約を再開しても休業のままです。'],
+ ['Resume online bookings',
+  ['Online paused','Check the calendar, then select Online paused.','pending'],
+  ['Resume','Enter your PIN and select Resume.'],
+  ['Online open','Check that the status now reads Online open.','confirmed'],
+  'Dates marked Closed stay closed when online booking resumes.']);
+ if(role==='admin'){
+  page(7,['1件を完全削除する',
+   ['ゴミ箱 → 詳細','ゴミ箱で対象の1件だけを開き、受付番号を確認します。','trash'],
+   ['完全削除（管理者認証）','対象をもう一度確認して、管理者用パスコードを入力します。','purge'],
+   ['この1件を完全削除','復元する必要がないことを確認してから押します。','purge'],
+   'この予約と変更履歴は完全に削除され、元に戻せません。'],
+  ['Permanently delete one booking',
+   ['Trash → Details','Open the intended booking and check the booking number.','trash'],
+   ['Delete permanently (Admin PIN)','Verify the booking again and enter the admin PIN.','purge'],
+   ['Delete this booking permanently','Only proceed if you will not need to restore it.','purge'],
+   'This permanently removes the booking and its change history.']);
+  page(7,['ゴミ箱を空にする',
+   ['ゴミ箱','検索欄を空にして、ゴミ箱の全件を確認します。','trash'],
+   ['ゴミ箱を空にする','通常予約とテスト予約の件数を確認し、管理者認証を行います。','purge'],
+   ['全件を完全削除','ボタンに表示された件数が正しい場合だけ、押します。','purge'],
+   'ゴミ箱にあるすべての予約と変更履歴が削除され、復元できません。'],
+  ['Empty Trash',
+   ['Trash','Clear the search field and review every booking in Trash.','trash'],
+   ['Empty Trash','Check regular and test order counts. Enter the admin PIN.','purge'],
+   ['Permanently delete all','Check the number on the final button before pressing it.','purge'],
+   'All bookings and change histories in Trash will be permanently deleted.']);
+ }
+ return pages;
 }
 
-function staffGuidePages(t){
- const overview=bookingFlowData(t);
- overview.short=t('概要','Flow');
- const page=(title,short,intro,rows,note,tip)=>{
-  const labels={...overview.labels};
-  const tone=new Map(Object.entries(labels).map(([key,label])=>[label,key]));
-  const steps=rows.map(([name,route,a,b],i)=>{
-   const [from,via,middle,how,to]=route.split('|');
-   const states=[from,middle,to].map((label,j)=>{
-    const key=tone.get(label)||('node'+i+j);
-    labels[key]=label;
-    return key;
-   });
-   return {title:name,states,actions:[via,how],lines:[a,b]};
-  });
-  return {title,short,intro,steps,labels,note,tip};
- };
- return [overview,
- page(t('予約受付フロー','Taking bookings'),t('受付','Intake'),
- t('ネット予約は一覧で確認します。電話・Instagram・店頭のご注文は手動で登録します。','Check web bookings in the list. Enter phone, Instagram and in-store orders manually.'),
- t([
- ['ネット予約を確認する','ネット予約|自動で登録|受付済み|未承認から|詳細','「未承認」を押すと「受付済み」の予約が表示されます。','「詳細」で受取日時・ケーキの種類・サイズ・台数・備考を確認します。'],
- ['手動予約を始める','予約一覧|名前で検索|重複なし|＋ 手動予約|受付方法','同じ予約が入っていないか、名前と受取日時で確認してから「＋ 手動予約」を押します。','「電話」「Instagram DM」「店頭用紙受取」「店頭受付」から受付方法を選びます。'],
- ['注文内容を入力する','ケーキ|受取日を選ぶ|お客様情報|時間・連絡先|内容確認','ケーキは1台ずつ、サイズ・フルーツ増量・プレートの有無と文字を確認します。','受取日と時間、名前、電話番号を入力して、台数と合計金額を読み合わせます。'],
- ['手動予約を登録する','登録する状態|状態を選ぶ|パスコード|台帳に登録|予約一覧','確認が必要なら「受付済み」、お客様と合意済みなら「確定」を選びます。','パスコードを入力して「台帳に登録する」を押し、受付番号を確認します。'],
- ['受付済みの予約を確定する','受付済み|詳細を開く|製造・受取可|予約を確定する|確定','製造できることと受取日時を確認し、「予約を確定する」を押して認証します。','調整が必要なら確定を保留し、お客様に連絡してから内容を変更します。']
- ],[
- ['Review a web booking','Web booking|Automatic|Pending|Select order|Details','Select Pending, then open Details for the order you want to review.','Check the pickup date and time, cake type, size, quantity and notes.'],
- ['Start a manual booking','Booking list|Search name|No duplicate|Manual booking|Order source','Check the name and pickup time before pressing + Manual booking.','Select Phone, Instagram DM, Paper form or In person as the order source.'],
- ['Enter the order','Cake|Pick a date|Customer info|Time & contact|Review order','Enter each cake separately. Check size, extra fruit, plate and message.','Confirm pickup date and time, name, phone number, quantity and total.'],
- ['Save the booking','Booking status|Select status|Passcode|Save booking|Booking list','Choose Pending approval or, if already agreed, Confirmed with customer.','Enter your passcode, select Save booking and check the booking number.'],
- ['Confirm a pending order','Pending|Open Details|Ready to book|Confirm booking|Confirmed','Check capacity and pickup time, select Confirm booking and enter your PIN.','If a change is needed, contact the customer before editing or confirming.']
- ]),t('登録できたか分からないときは、再入力する前に一覧を検索してください。','If you are unsure whether a booking was saved, search the list before re-entering it.'),
- t('必要な連絡は店舗から行います。テスト予約は製造・連絡とも不要です。','Contact customers as needed. Test orders require no baking or customer contact.')),
- page(t('予約変更フロー','Changing a booking'),t('変更','Edit'),
- t('「受付済み」と「確定」の予約は、キャンセルせずに内容を変更できます。','You can edit pending and confirmed bookings without cancelling them.'),
- t([
- ['対象の予約を開く','予約一覧|名前・番号|詳細|予約内容を変更|変更理由','受付番号や名前などで検索し、受取日時と商品を照合して「予約内容を変更」を押します。','「電話」「Instagram DM」「店頭」「店舗都合」から変更理由を選びます。'],
- ['受取日時を変更する','変更画面|日付を選ぶ|新しい受取日|時刻を選ぶ|新しい受取時間','日付を変えるときはカレンダーで新しい受取日を選びます。','お客様情報の画面で受取時間を確認し、変更後の日時をお客様と照合します。'],
- ['商品や台数を変更する','対象のケーキ|変更・種類変更|新しい内容|台数を調整|注文内容','サイズやプレートは「変更」、別の商品への入れ替えは「種類を変更」を押します。','台数を増やす場合は次のケーキを追加し、減らす場合は対象の1台だけを削除します。'],
- ['変更を保存する','変更内容の確認|変更前後を照合|パスコード|変更を保存|元の受付状態','受取日時、ケーキ、プレートの文字、台数と合計金額を確認して認証します。','「受付済みのまま変更を保存」または「確定のまま変更を保存」を押します。'],
- ['保存結果を確認する','予約一覧|詳細|更新後の予約|変更履歴|変更前後を確認','一覧に戻り、予約の「詳細」を開きます。「変更履歴」で変更前の内容を確認できます。','お客様に変更後の受取日時・商品・金額を伝えます。']
- ],[
- ['Find the booking','Booking list|Search|Details|Edit booking|Change reason','Search by name or number. Check the pickup and order before selecting Edit booking.','Choose a reason for change: Phone, Instagram DM, In store or Bakery request.'],
- ['Change the pickup','Edit booking|Select date|Pickup date|Select time|Pickup time','Choose a new pickup date on the calendar if needed.','Check the time on the customer details screen and agree on it with the customer.'],
- ['Change cakes or quantity','Cake|Edit or switch|New options|Adjust quantity|Order','Use Edit for size or plate changes. Use Switch cake for a different product.','Add another cake to increase quantity. Use Remove on a specific cake to reduce it.'],
- ['Save changes','Review changes|Check details|Passcode|Save changes|Same status','Check pickup, cake details, plate text, quantity and total. Enter your passcode.','Select Save and keep pending or Save and keep confirmed.'],
- ['Verify the result','Booking list|Details|Updated order|Change history|Compare','Open Details again to check the new order. Change history shows earlier details.','Tell the customer the updated pickup time, order and total.']
- ]),t('予約を変更しても、受付番号と確認コードは変わりません。','The booking number and code stay the same after an edit.'),
- t('最後の1台を取り消す場合は、1ページ目のキャンセル手順を確認してください。','To cancel the last cake, follow the cancellation steps on page 1.')),
- page(t('受け渡しフロー','Handing over an order'),t('受渡','Pickup'),
- t('予約内容と商品を照合し、実際にケーキを渡した後で「お渡し済み」にします。','Match the order to the customer. Mark it Collected only after handing over the cakes.'),
- t([
- ['受け渡し予定を確認する','予約一覧|受渡予定|対象日|日付を押す|未渡しの予約','「受渡予定」で対象の日付を押します。当日分は一覧の「本日」からも開けます。','「受付済み」と「確定」が含まれます。未確定の予約を見落とさないようにします。'],
- ['来店したお客様の予約を探す','予約一覧|名前・番号|候補の予約|詳細|お客様と照合','名前・受付番号・確認コードで検索できます。見つからないときは絞り込みを確認します。','同姓や似た注文に注意し、名前だけでなく受取日時と商品も照合します。'],
- ['商品を照合する','詳細|商品を確認|サイズ・台数|文字と金額|お客様と確認','1台ずつ商品名・サイズ・フルーツ増量・プレートの文字・備考を照合します。','台数と税込合計をお客様と確認し、内容が違う場合は渡す前に確認します。'],
- ['お渡しを記録する','確定|商品を照合|商品を渡す|押して確認|お渡し済み','「受付済み」のままなら内容を確認し、先に「予約を確定する」を押して認証します。','商品を渡した後、「お渡し済み」を押して確認画面で了承します。パスコードは不要です。'],
- ['誤って完了にしたとき','お渡し済み|すべてで検索|詳細|確定・認証|確定','「すべて」で予約を検索し、「詳細」から「確定」を押して認証します。','一覧で「確定」に戻り、未渡しの予約として表示されることを確認します。']
- ],[
- ['Review pickups','Booking list|Pickups|Date|Select date|Open orders','In Pickups, select a date. Use Today to view pickups due today.','Both pending and confirmed orders appear. Check for unconfirmed orders.'],
- ['Find the customer’s order','Booking list|Search|Matches|Details|Match customer','Search by name, booking number or code. Check your filter if there is no match.','Verify the pickup date, time and cakes as well as the name.'],
- ['Check each cake','Details|Check cakes|Size & quantity|Text & total|Verify order','Check each cake, its size, extra fruit, plate text and notes.','Confirm quantity and total with the customer. Resolve discrepancies before pickup.'],
- ['Record the handover','Confirmed|Check order|Hand over|Mark collected|Collected','If still Pending, review the booking and select Confirm booking first.','After handing over the cakes, select Collected and confirm. No PIN is needed.'],
- ['Correct a mistaken pickup','Collected|Search All|Details|Confirmed + PIN|Confirmed','Select All, find the order and open Details. Select Confirmed and enter your PIN.','Verify that it is back in the list of orders awaiting pickup.']
- ]),t('テスト予約は製造・受け渡しの対象外です。','Do not prepare or hand over cakes for test orders.'),
- t('お渡し済みの予約は「本日」から外れます。「すべて」か「お渡し済み」で探せます。','Completed pickups leave Today. Find them under All or Collected.')),
- page(t('臨時休業フロー','Temporary closures'),t('休業','Dates'),
- t('特定の日の休業は「臨時設定」、ネット予約全体を止めるときは「予約受付中」を使います。','Use Special dates for one day. Use Online open to pause all new online bookings.'),
- t([
- ['対象日の予約を確認する','すべて|受取日時順|対象日の予約|詳細|連絡先を確認','「すべて」で検索欄を空にし、「受取日時」で並べて対象日を探します。','「受付済み」「確定」の予約を確認し、テスト予約を除いて連絡対象を確認します。'],
- ['1日だけ休業にする','臨時設定|日付を押す|臨時休業|認証・保存|日付を再確認','「臨時設定」で同じ日を押すたびに表示が変わります。「臨時休業」を選びます。','日付と既存予約の件数を確認し、パスコードを入力して1日ずつ「保存」します。'],
- ['既存予約を調整する','対象の予約|詳細|お客様に連絡|日時を相談|変更・取り消し','既存予約は自動でキャンセルされません。対象のお客様へ個別に連絡します。','日程の変更は3ページ目、キャンセルは1ページ目の手順で処理します。'],
- ['ネット予約全体を止める場合','予約受付中|押して認証|一時停止する|表示を確認|予約受付停止中','全日程の新規ネット予約を一時停止する場合だけ「予約受付中」を押します。','パスコードを入力し「一時停止する」を押します。手動予約や既存予約の変更は可能です。'],
- ['営業予定とネット受付を戻す','臨時設定|予定を確認|元の予定|認証・保存|営業日を確認','休業設定を取り消す場合は「元の予定」に戻して保存します。','ネット受付も止めた場合は「予約受付停止中」から認証し、「再開する」を押します。']
- ],[
- ['Find affected bookings','All|Sort by Pickup|Affected date|Details|Check contacts','Clear the search field in All. Sort by Pickup and find the date.','Check pending and confirmed bookings. Exclude test orders from customer calls.'],
- ['Close for one day','Special dates|Tap the date|Closed|PIN + Save|Check date','In Special dates, tap the same date repeatedly until it shows Closed.','Check the date and existing orders. Enter your PIN and save one day at a time.'],
- ['Contact customers','Booking|Details|Call customer|Agree on plan|Edit or cancel','Existing orders are not automatically cancelled. Contact each customer.','For changes, see page 3. For cancellations, see page 1.'],
- ['Pause all online bookings','Online open|Enter PIN|Pause|Check status|Online paused','Select Online open only to stop new online bookings for all dates.','Enter your PIN and select Pause. Manual entry and existing edits still work.'],
- ['Reopen and check','Special dates|Select date|Original schedule|PIN + Save|Check calendar','To undo a closure, choose Original schedule and save it.','If you paused online bookings, select Online paused, enter your PIN and press Resume.']
- ]),t('休業設定や受付停止だけでは、お客様に自動で連絡されません。','Closing a date or pausing bookings does not notify customers automatically.'),
- t('日付の設定と受付の停止は別々です。再開時は営業日と「予約受付中」の両方を確認します。','Check both the date and Online open. Changing one does not reset the other.'))
- ];
-}
-
-function bookingFlowArtwork(data,index,count){
- // A fixed viewBox keeps this staff handout on one sheet, even when printed from a phone.
- const ink='#30282a',wine='#8b2946',muted='#68565b',rule='#decfd1';
- const colors={pending:['#fff4d5','#734a05'],confirmed:['#e4f5ed','#14583e'],done:['#e6f0fc','#235580'],fulfilled:['#eef3f7','#344e65'],purge:['#fbe9ed','#8b2946']};
+function taskArtwork(data,index,count,t,role){
+ const ink='#342828',wine='#922d48',muted='#67575a',rule='#dfd2d2';
+ const colors={plain:['#fffbf9','#cfaeb5',wine],pending:['#fff5db','#dcb35c','#74500b'],confirmed:['#e8f6ef','#78b199','#145c44'],done:['#e9f2fc','#87aacd','#225683'],cancelled:['#f1f3f6','#9da6b2','#414854'],trash:['#f1f3f6','#9da6b2','#414854'],purge:['#ffedf0','#ca7f8b','#8b243d']};
  const textAt=(x,y,str,size,fill=ink,bold=false,anchor='start')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${bold?700:400}" fill="${fill}" text-anchor="${anchor}">${escape(str)}</text>`;
  const line=(x1,y1,x2,y2,stroke=rule,width=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}"/>`;
- const box=(x,y,w,h,r,fill,stroke)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="0.85"/>`;
- let art=textAt(1,25,data.title,22,wine,true)+textAt(475,24,'Matariya Bakery',13,wine,true,'end')+line(487,11,487,26)+textAt(539,24,(index+1)+' / '+count,12,wine,true,'end')+line(1,36,539,36,wine,1.6)+textAt(1,56,data.intro,11.2,muted);
- data.steps.forEach(({title,states,actions,lines},i)=>{
-  const y=72+i*120;
-  art+=textAt(1,y+14,'0'+(i+1),12,wine,true)+textAt(26,y+14,title,14,ink,true);
-  states.forEach((key,j)=>{
-   const x=1+j*209,[fill,fg]=colors[key]||['#f1f2f4','#414854'];
-   const labelLines=data.labels[key].split('\n');
-   art+=box(x,y+24,120,35,6,fill,fg);
-   labelLines.forEach((word,k)=>{art+=textAt(x+60,y+(labelLines.length===1?46:39+k*13),word,labelLines.length===1?12:10.5,fg,true,'middle')});
-   if(j===2)return;
-   const end=x+198,h=y+47;
-   art+=textAt(x+164.5,y+38,actions[j],9.7,wine,true,'middle')+
-    line(x+131,h,end,h,wine,1.3)+line(end-5,h-4,end,h,wine,1.3)+line(end-5,h+4,end,h,wine,1.3);
-  });
-  lines.forEach((s,k)=>{art+=textAt(1,y+78+k*16,s,11.2)});
-  if(i<data.steps.length-1)art+=line(1,y+108,539,y+108);
+ const box=(x,y,w,h,r,fill,stroke)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.15"/>`;
+ const section=role==='admin'?t('管理者用','Admin'):t('店主用','Owner');
+ const guide=t('操作ガイド','Staff guide');
+ let art=textAt(1,23,'Matariya Bakery',16,wine,true)+textAt(539,23,section+'   /   '+data.group,12.5,muted,true,'end')+line(1,37,539,37,wine,1.6);
+ art+=textAt(1,80,data.title,25,ink,true);
+ data.steps.forEach(({label,hint,tone},i)=>{
+  const y=108+171*i,[fill,edge,fg]=colors[tone];
+  art+=box(1,y,538,124,12,fill,edge)+box(18,y+22,39,39,12,fg,fg)+textAt(37.5,y+49,String(i+1),20,'#ffffff',true,'middle');
+  const lines=hint.split('\n');
+  art+=textAt(73,y+49,label,label.length>28?21:23,fg,true);
+  lines.forEach((l,j)=>{art+=textAt(74,y+83+j*21,l,14.1)});
+  if(i<2){
+   const end=y+159;
+   art+=line(270,y+134,270,end,wine,3.5)+line(259,end-11,270,end,wine,3.5)+line(281,end-11,270,end,wine,3.5);
+  }
  });
- art+=box(1,674,538,64,6,'#fdf6f5',rule)+textAt(13,699,data.note,11.2,wine,true)+textAt(13,721,data.tip,11.2);
+ const notes=data.note.split('\n');
+ art+=box(1,606,538,77,10,'#fff6f6','#edd5da')+line(16,621,16,667,wine,3);
+ notes.forEach((l,k)=>{art+=textAt(30,notes.length===1?650:640+21*k,l,13.2,wine,true)});
+ art+=line(1,707,539,707)+textAt(1,731,guide,12,muted,true)+textAt(539,731,(index+1)+' / '+count,13,wine,true,'end');
  return `<svg viewBox="0 0 540 744" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">${art}</svg>`;
 }
 
-function showBookingFlow(){
- const t=calText,pages=staffGuidePages(t),total=pages.length;
+function showBookingFlow(role){
+ const t=calText,pages=staffGuidePages(t,role),total=pages.length;
  const heading=t('操作ガイド','Staff guide');
- const toc=pages.map(({title,short},i)=>`<button type="button" data-topic="${i}" aria-label="${i+1}. ${escape(title)}" aria-controls="guidePage"><span class="topicNo">0${i+1}</span><span class="topicFull">${escape(title)}</span><span class="topicShort">${escape(short)}</span></button>`).join('');
+ const toc=pages.map(({title,group},i)=>{
+  const section=group!==pages[i-1]?.group?'<span class="guideGroup">'+escape(group)+'</span>':'';
+  return section+'<button type="button" data-topic="'+i+'" aria-controls="guidePage"><span class="topicNo">'+String(i+1).padStart(2,'0')+'</span><span>'+escape(title)+'</span></button>';
+ }).join('');
  const arrow=side=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${side<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
  showPop(heading,`<div class="guideLayout" translate="no">
- <nav class="guideToc" aria-label="${t('目次','Contents')}"><b>${t('目次','Contents')}</b>${toc}</nav>
+ <nav id="guideToc" class="guideToc" aria-label="${t('目次','Contents')}"><b>${t('何をしたいですか？','What do you need to do?')}</b>${toc}</nav>
  <div class="guideRight">
  <article class="flowGuide" id="guidePage" tabindex="0" aria-labelledby="guideTitle"></article>
  <div class="guidePager">
@@ -3072,7 +3152,10 @@ function showBookingFlow(){
  const close=pop.querySelector('.dialogHead .close');
  close.insertAdjacentHTML('beforebegin',`<div class="guidePrint" translate="no">
  <button type="button" id="guidePrintOne">${icon('print',17)}${t('このページを印刷','Print this page')}</button>
- <button type="button" id="guidePrintAll">${icon('print',17)}${t('全5ページを印刷','Print all 5 pages')}</button></div>`);
+ <button type="button" id="guidePrintAll">${icon('print',17)}${t('全'+total+'ページを印刷','Print all '+total+' pages')}</button></div>`);
+ pop.querySelector('.dialogHead h2').insertAdjacentHTML('beforebegin',
+  `<button type="button" id="guideMenu" aria-controls="guideToc" aria-expanded="false" translate="no"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 4h18M1 10h18M1 16h18"/></svg>${t('目次','Contents')}</button>`);
+ const menu=$('guideMenu'),compact=window.matchMedia('(max-width:760px)');
  const view=$('guidePage'),back=$('guideBack'),next=$('guideNext'),pos=pop.querySelector('.guidePosition');
  const tabs=[...pop.querySelectorAll('[data-topic]')];
  const sheet=document.createElement('div');
@@ -3082,7 +3165,7 @@ function showBookingFlow(){
  document.body.append(sheet);
  document.body.classList.add('printingBookingFlow');
  let current=0,start=null;
- const art=pages.map((data,i)=>`<div class="guidePaper">${bookingFlowArtwork(data,i,total)}</div>`);
+ const art=pages.map((data,i)=>`<div class="guidePaper">${taskArtwork(data,i,total,t,role)}</div>`);
  const currentSheet=()=>{sheet.innerHTML=art[current]};
  const printGuide=all=>{
   sheet.innerHTML=all?art.join(''):art[current];
@@ -3091,22 +3174,27 @@ function showBookingFlow(){
  };
  $('guidePrintOne').onclick=()=>printGuide(false);
  $('guidePrintAll').onclick=()=>printGuide(true);
+ function showTopics(visible,focus=false){
+  const open=visible&&compact.matches;
+  pop.classList.toggle('guideChoosing',open);
+  menu.setAttribute('aria-expanded',String(open));
+  $('guidePrintOne').disabled=open;
+  if(focus)(open?tabs[current]:view).focus({preventScroll:true});
+  if(open)tabs[current].scrollIntoView({block:'nearest'});
+ }
+ const resize=()=>showTopics(false);
+ compact.addEventListener?.('change',resize);
+ menu.onclick=()=>showTopics(!pop.classList.contains('guideChoosing'),true);
  function goTo(index,focusTab=false){
   if(!Number.isInteger(index)||index<0||index>=total)return;
   const direction=Math.sign(index-current);
   current=index;
   const data=pages[index];
-  const routes=data.steps.map(({title,states,actions,lines},i)=>{
-   const path=states.map((key,j)=>{
-    const connector=j===0?'':`<span class="guideLink"><span>${escape(actions[j-1])}</span></span>`;
-    return connector+`<span class="flowState flow-${key}"><span>${escape(data.labels[key]).replace('\n','<br>')}</span></span>`;
-   }).join('');
-   const note=lines.map(line=>escape(line).replace(/「([^」]+)」|60日後|\b(Mark pending|Move to Trash|Restore|Confirm booking|Collected|Cancel|60 days|Online paused|Online open|Special dates|Edit booking|Details|Change history|Manual booking)\b/g,'<b>$&</b>')).join('<br>');
-   return `<section class="flowRoute"><h4><span class="flowStep">${i+1}</span>${escape(title)}</h4><div class="flowPath">${path}</div><p>${note}</p></section>`;
-  }).join('');
-  view.innerHTML=`<div class="guideLeaf"><h3 id="guideTitle">${escape(data.title)}</h3>
-   <p class="flowIntro">${escape(data.intro)}</p>${routes}
-   <div class="flowNote"><p>${escape(data.note)}</p><p>${escape(data.tip)}</p></div></div>`;
+  const steps=data.steps.map(({label,hint,tone},i)=>`<li class="taskCard task-${tone}">
+   <span class="taskNumber" aria-hidden="true">${i+1}</span><div><strong>${escape(label)}</strong><p>${escape(hint)}</p></div></li>`).join('');
+  view.innerHTML=`<div class="guideLeaf"><div class="taskCaption">${escape(data.group)}<span>${index+1} / ${total}</span></div>
+   <h3 id="guideTitle">${escape(data.title)}</h3>
+   <ol class="taskPath">${steps}</ol><p class="taskTip">${escape(data.note)}</p></div>`;
   view.scrollTop=0;
   if(direction&&view.firstElementChild.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    view.firstElementChild.animate([{opacity:.45,transform:`translateX(${direction*24}px)`},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
@@ -3115,16 +3203,22 @@ function showBookingFlow(){
   pos.innerHTML=`<b>${index+1} / ${total}</b><span>${t('左右にスワイプ','Swipe left or right')}</span><span class="guideReadout">${escape(data.title)}</span>`;
   const moveFocus=focusTab||(index===0&&document.activeElement===back)||(index===total-1&&document.activeElement===next);
   back.disabled=index===0;next.disabled=index===total-1;
-  if(moveFocus)tabs[index].focus({preventScroll:true});
+  if(moveFocus)(compact.matches&&!pop.classList.contains('guideChoosing')?view:tabs[index]).focus({preventScroll:true});
   const tocBox=tabs[index].parentElement;
   if(tabs[index].offsetTop<tocBox.scrollTop||tabs[index].offsetTop+tabs[index].offsetHeight>tocBox.scrollTop+tocBox.clientHeight)tabs[index].scrollIntoView({block:'nearest',inline:'nearest'});
   currentSheet();
  }
- tabs.forEach((tab,i)=>{tab.onclick=()=>goTo(i)});
+ tabs.forEach((tab,i)=>{tab.onclick=()=>{
+  goTo(i);
+  if(compact.matches)showTopics(false,true);
+ }});
  back.onclick=()=>goTo(current-1);
  next.onclick=()=>goTo(current+1);
  function key(e){
   if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  if(e.key==='Escape'&&pop.classList.contains('guideChoosing')){
+   e.preventDefault();showTopics(false,true);return;
+  }
   const isToc=e.target.hasAttribute?.('data-topic');
   let dest;
   if(e.key==='ArrowRight'||(isToc&&e.key==='ArrowDown'))dest=current+1;
@@ -3149,6 +3243,8 @@ function showBookingFlow(){
  },{passive:true});
  pop.addEventListener('close',()=>{
   pop.removeEventListener('keydown',key);
+  compact.removeEventListener?.('change',resize);
+  pop.classList.remove('guideChoosing');
   window.removeEventListener('afterprint',currentSheet);
   sheet.remove();
   if(!$('bookingFlowSheet')){
@@ -3157,6 +3253,7 @@ function showBookingFlow(){
   }
  },{once:true});
  goTo(0);
+ showTopics(compact.matches);
 }
 function workspace(role,auth,rows){
  const quickLabels={today:'本日',tomorrow:'明日',pending:'未承認'};
@@ -3946,7 +4043,7 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  $('manualSource').onchange=()=>{if(manual)manual.source=$('manualSource').value};
  $('bookingFlow').onclick=()=>{
  if(manual||brief.open||gate.open||pop.open)return;
- hidePhone();showBookingFlow();
+ hidePhone();showBookingFlow(role);
  };
  $('addManual').onclick=()=>{
  if(manual||brief.open||gate.open||sending)return;
