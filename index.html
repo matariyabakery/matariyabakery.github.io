@@ -1196,6 +1196,28 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 #staffCalGrid button.booked small{font-weight:700}
 #staffCalNote{margin-top:10px}
 @media(max-width:740px){#staffCalendarButton{min-height:44px}#staffCalGrid button{min-height:61px}}
+/* Full-width staff calendar on touch phones and tablets; keep the desktop dialog unchanged. */
+@media(max-width:740px),(pointer:coarse) and (max-width:1366px){
+ #pop.staffCalendarWindow{width:min(97vw,1140px);max-width:none;max-height:96vh;max-height:96dvh;box-sizing:border-box;border-radius:17px}
+ #pop.staffCalendarWindow .dialogBody{padding:clamp(9px,2vw,22px)}
+ #pop.staffCalendarWindow .dialogHead{padding:10px clamp(13px,2.5vw,24px)}
+ #staffCalNav{margin-bottom:7px}
+ #staffCalNav b{font-size:clamp(17px,2.7vw,25px)}
+ #staffCalNav button{min-height:44px;min-width:48px}
+ #staffCalWeek,#staffCalGrid{gap:clamp(3px,.6vw,8px)}
+ #staffCalWeek{font-size:clamp(12px,1.9vw,18px);margin:5px 0}
+ #staffCalGrid button{min-height:clamp(56px,calc((100dvh - 245px)/6),115px);justify-content:center;gap:3px;padding:4px 1px}
+ #staffCalGrid button strong{font-size:clamp(16px,2.6vw,25px)}
+ #staffCalGrid button small{font-size:clamp(11px,2vw,17px);white-space:normal;overflow-wrap:anywhere}
+ #staffCalendar .legend{padding:8px 0 5px;gap:12px}
+ #staffCalNote{font-size:.8rem;margin:6px 0 9px;line-height:1.4}
+ #staffCalendar>button.full{min-height:44px}
+}
+@media(max-width:480px){
+ #pop.staffCalendarWindow{width:calc(100vw - 8px);max-height:calc(100dvh - 10px);border-radius:14px}
+ #pop.staffCalendarWindow .dialogBody{padding:9px}
+}
+
 
 @media(min-width:821px) and (max-width:930px){.staffTitleBox{flex-direction:column;gap:4px;align-items:flex-start}}
 </style><style>#pickupBrief .briefDay[hidden],#briefUnpublished[hidden]{display:none!important}#briefUnpublished{color:#86480a}</style><style>
@@ -4121,6 +4143,7 @@ if(role==='admin'){
  staffCalendarSignature='';
  const t=calText;
  showPop(t('予約カレンダー','Booking calendar'),'<div id="staffCalendar" translate="no"><div id="staffCalNav"><button type="button" class="white" id="staffCalPrev" aria-label="'+t('前月','Previous month')+'">‹</button><b id="staffCalMonthLabel" aria-live="polite"></b><button type="button" class="white" id="staffCalNext" aria-label="'+t('翌月','Next month')+'">›</button></div><div id="staffCalWeek">'+t('日 月 火 水 木 金 土','Su Mo Tu We Th Fr Sa').split(' ').map(w=>'<span>'+w+'</span>').join('')+'</div><div id="staffCalGrid"></div><div class="legend"><span><i class="open"></i>'+t('営業日','Pickup day')+'</span><span><i class="closed"></i>'+t('休業日・未発表','Closed / TBD')+'</span></div><p class="small" id="staffCalNote"></p><button type="button" class="white full" data-act="close">'+t('閉じる','Close')+'</button></div>');
+ pop.classList.add('staffCalendarWindow');
  const root=$('staffCalendar');
  function move(delta){
  const [y,m]=staffCalendarMonth.split('-').map(Number);
