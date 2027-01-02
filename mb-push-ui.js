@@ -1,6 +1,6 @@
 /* Only invoked inside an authenticated staff workspace. */
 window.mbPushSetup=function(auth){
- const button=document.getElementById('mbPushButton'),label=document.getElementById('mbPushLabel');
+ const button=document.getElementById('mbPushButton'),label=document.getElementById('mbPushLabel'),testButton=document.getElementById('mbPushTest');
  const role=auth.role;
  let snapshot=null, disposed=false, chain=Promise.resolve();
  const lang=()=>document.documentElement.lang==='en'?'en':'ja';
@@ -11,6 +11,7 @@ window.mbPushSetup=function(auth){
   if(disposed||!button.isConnected)return;
   button.textContent=snapshot?.enabled?t('通知を停止','Disable push'):t('通知を有効にする','Enable push');
   button.disabled=!snapshot?.enabled&&(!snapshot?.key||!supported());
+  testButton.hidden=!snapshot?.enabled;testButton.textContent=t('通知を試す','Test push');
   status(!supported()?t('対応端末でホーム画面から起動してください','Open the installed app on a supported device'):snapshot?.enabled?t('未確認 '+snapshot.count+'件','Unread: '+snapshot.count):snapshot?.key?t('新着ネット予約の通知（この端末）','New online booking alerts (this device)'):t('通知準備中','Push not ready'));
  }
  async function rpc(action,fields={}){
@@ -57,6 +58,7 @@ window.mbPushSetup=function(auth){
    }catch(e){if(made)await made.unsubscribe().catch(()=>{});draw();status(e.message==='endpoint_in_use'?t('このブラウザは別の役割で登録済みです','This browser is already enrolled for another staff role'):e.message==='permission'?t('通知の許可が必要です','Notification permission is required'):t('通知を有効にできません。再試行してください','Could not enable alerts. Please retry.'))}
   });
  };
+ testButton.onclick=()=>{testButton.disabled=true;enqueue(async()=>{try{await accept(await rpc('test'));status(t('テスト通知を送信待ち（通常1分以内）','Test alert queued (usually within a minute)'))}catch(e){status(e.message==='rate_limited'?t('2分後にもう一度お試しください','Try again after two minutes'):t('テスト通知を予約できません','Could not queue test alert'))}finally{testButton.disabled=false}})};
  const observer=new MutationObserver(draw);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  draw();update();
  return {update,read,dispose(){disposed=true;observer.disconnect()}};
