@@ -3102,6 +3102,26 @@ function staffGuidePages(t,role){
    ['Empty Trash','Check regular and test order counts. Enter the admin PIN.','purge'],
    ['Permanently delete all','Check the number on the final button before pressing it.','purge'],
    'All bookings and change histories in Trash will be permanently deleted.']);
+  page(7,['端末管理で承認・拒否・登録解除をする',
+   ['端末管理','予約一覧の上にある「端末管理」を開きます。\n申請番号を本人と照合し、不明な申請は承認しません。'],
+   ['管理者用パスコードを入力','4桁を入力し、申請を「承認」または「拒否」します。\n登録済みの端末を外すときは「登録解除」を押します。','pending'],
+   ['端末と操作を確認','確認画面で端末名と操作を確かめてから実行します。\n「更新しました。」と表示されたら完了です。','confirmed'],
+   '承認後は、申請した人に同じブラウザで再ログインしてもらいます。\n今使っている端末の登録は解除できません。'],
+  ['Manage device access',
+   ['Devices','Open Devices above the booking list. Check the Request ID\nwith the applicant. Reject any request you do not recognize.'],
+   ['Enter the admin passcode','Enter the four digits. Select Approve or Reject for a request.\nSelect Revoke to remove a registered device.','pending'],
+   ['Confirm the device and action','Check the device name and action, then confirm.\nLook for the message “Updated.”','confirmed'],
+   'After approval, ask the applicant to sign back in using the same browser.\nYou cannot revoke access for the device you are using.']);
+  page(7,['予約台帳をバックアップする',
+   ['バックアップ','画面上部の「ログアウト」の左にあるボタンを押します。\n小さな画面では、下向き矢印の黄色いボタンが目印です。'],
+   ['Excelに保存する台帳','「現在の予約一覧」か、過去の保存日時を選びます。\n自動保存は毎日午前3時（日本時間）で、直近30日分を選べます。','done'],
+   ['Excelで保存','管理者用パスコードを入力し、「Excelで保存」を押します。\nダウンロードしたファイル（.xlsx）を確認します。','confirmed'],
+   '氏名や電話番号を含むため、管理者専用の端末に保存してください。\nゴミ箱は対象外です。金額は現在の価格表で計算されます。'],
+  ['Back up bookings to Excel',
+   ['Backups','Select Backups next to Sign out. On small screens,\nlook for the yellow button with a downward arrow.'],
+   ['Export to Excel','Select Current bookings or a backup from the last 30 days.\nBackups are saved daily at 3 a.m. Japan time.','done'],
+   ['Download Excel','Enter the admin passcode and select Download Excel.\nCheck the downloaded .xlsx file.','confirmed'],
+   'The file contains names and phone numbers. Use a private admin device.\nThe export excludes Trash and uses current prices.']);
  }
  page(8,['管理者だけができること',
   ['端末管理','新しい端末の申請を承認・拒否します。\n今使っている端末以外は、登録を解除できます。','pending'],
