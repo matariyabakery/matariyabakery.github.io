@@ -3672,7 +3672,7 @@ function workspace(role,auth,rows){
  count++;
  for(const x of r.order.items){const q=quote(safeCake(x));pieces++;sum+=q.amt;if(q.notes.length)estimate=true}
  }
- figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b><small>テスト･キャンセル･削除は対象外</small>';
+ figures.innerHTML='<span>月計 '+count+'件・'+pieces+'台</span><b>'+(estimate?'概算 ':'')+yen(sum)+'</b>';
  }
  const brief=$('pickupBrief');
  const historyBox=$('authHistory'),briefSecurity=$('briefSecurity');
