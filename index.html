@@ -1731,6 +1731,50 @@ body.staffView #staffTodaySummary{display:flex;align-items:center;justify-conten
 #staffTodaySummary .staffTodayState[data-kind=pickup]{background:#fff1cc;color:#80530a}
 @media screen and (max-width:979px){body.staffView #staffTodaySummary{order:2;flex:1 0 100%;justify-content:center;padding:2px 0;font-size:.85rem}}
 @media print{#staffTodaySummary{display:none!important}}
+
+/* Staff-only theme chooser. Status colors and arrival animations remain semantic. */
+body.staffView .monitor>.deskBar #staffThemeButton{min-height:44px;min-width:94px;padding:3px 6px;white-space:nowrap;justify-content:center;font-size:.83rem}
+@media screen and (min-width:980px){
+ body.staffView .monitor>.deskBar .deskPushTools{grid-column:7/8}
+ body.staffView .monitor>.deskBar .deskPushTools #mbPushButton{font-size:clamp(11px,1.13vw,13px);padding-inline:2px}
+ body.staffView .monitor>.deskBar #staffThemeButton{grid-column:8/9;width:100%;min-width:0;min-height:34px;height:34px;padding:3px 2px;font-size:clamp(11px,1.13vw,13px)}
+}
+#staffThemeOptions{display:grid;gap:8px;margin-bottom:14px}
+#staffThemeOptions .staffThemeOption{display:grid;grid-template-columns:54px minmax(0,1fr) 20px;align-items:center;text-align:left;gap:12px;width:100%;min-height:55px;padding:8px 12px;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:11px;font-size:.94rem}
+#staffThemeOptions .staffThemeOption[aria-pressed=true]{border:2px solid var(--red);padding:7px 11px;font-weight:700;background:var(--milk)}
+.themeSwatch{height:34px;border-radius:6px;background:var(--swatch-bg);border:1px solid #a7a3a8;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;align-items:stretch}
+.themeSwatch i:first-child{background:var(--swatch-accent);border-radius:3px}
+.themeSwatch i:last-child{background:var(--swatch-soft);border-radius:3px}
+.themeCheck{color:var(--red);font-weight:800;text-align:center}
+body.staffView[data-staff-theme=night]{--paper:#171c24;--ink:#f0f3f7;--dim:#bac6d7;--staff-panel:#242a34;--staff-alt:#2c3542;--pink:#3b485b;--line:#4e5d71;--red:#b8d4f5;--staff-solid:#496b99;--milk:#344257;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=mint]{--paper:#edf8f3;--ink:#203d35;--dim:#4c7164;--staff-panel:#ffffff;--staff-alt:#e5f2ed;--pink:#d2e9df;--line:#a7cbbd;--red:#286b5a;--staff-solid:#236b59;--milk:#e1f2eb;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=sepia]{--paper:#f9f0df;--ink:#453522;--dim:#7a644b;--staff-panel:#fffbf2;--staff-alt:#f1e5d0;--pink:#ebd8b8;--line:#d3bb96;--red:#79532e;--staff-solid:#805b35;--milk:#f3e4cc;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme=lavender]{--paper:#f6f2fc;--ink:#3b304a;--dim:#746383;--staff-panel:#fefcff;--staff-alt:#eee7f7;--pink:#e4d8f1;--line:#c9b9dc;--red:#684785;--staff-solid:#72518f;--milk:#eee5f9;background:var(--paper);color:var(--ink)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) header,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) dialog,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) .dialogHead,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #deskList,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .orderCard,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief{background:var(--staff-panel);color:var(--ink);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) .logo span,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #staffTodaySummary,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #monthFigures b,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief .briefDay b,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief .briefCounts>span:not(.briefDone){color:var(--red)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #monthFigures{background:var(--pink);border-color:var(--line);color:var(--ink)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #monthFigures small,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #reportDesk,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief small{color:var(--dim)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger thead,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger thead tr,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger th{background:var(--pink);color:var(--red)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow{border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow:not(.freshBooking){background:var(--staff-panel);color:var(--ink)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow.alternateRow:not(.freshBooking){background:var(--staff-alt)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow:not(.freshBooking):is(:hover,:focus-within,.expanded){background:var(--milk)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow:not(.freshBooking) :is(.placedCell,.refCell){color:var(--dim)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow:not(.freshBooking) :is(.phoneCell button,.phoneMask,.sourceTag){color:var(--red)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow.freshBooking{color:#352827}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger .lineRow.freshBooking .placedCell{color:#715e5b}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) :is(#staffFind,#filterDesk,#monthBasis,dialog input:not([type=radio]):not([type=checkbox]),dialog select,dialog textarea){background:var(--staff-panel);color:var(--ink);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) :is(#openBrief,#staffCalendarButton,#specialDays,#openCustomerView,#bookingFlow,#staffThemeButton,#reloadDesk,#prevPeriod,#nextPeriod,#exit,#deskChime,.deskHeaderTools .langSwitch,.quickDesk button,#ledger .dateHeading button){background:var(--staff-panel);color:var(--red);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) :is(#addManual,#ledger button[data-row],#ledger .dateHeading button[aria-pressed=true],.quickDesk button[aria-pressed=true],dialog .primary){background:var(--staff-solid);color:white;border-color:var(--staff-solid)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) .quickDesk button:not([aria-pressed=true]) b:not(#quickCount_pending){background:var(--pink);color:var(--red)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #ledger button[data-row][aria-expanded=true]{background:var(--pink);color:var(--red)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief .briefDay,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #staffCalGrid button:not(.closed):not(.unknown):not(.booked){background:var(--staff-panel);color:var(--ink);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #pickupBrief #briefToday,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #staffCalGrid button.booked{background:var(--pink);color:var(--red);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #staffCalGrid button.closed,body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #staffCalGrid button.unknown{background:var(--staff-alt);color:var(--dim);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) dialog .white:not(.staffThemeOption),body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) dialog .close{background:var(--staff-panel);color:var(--red);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) #mbPushLabel:not([hidden]){background:var(--staff-panel);color:var(--ink);border-color:var(--line)}
+body.staffView[data-staff-theme]:not([data-staff-theme=bakery]) input::placeholder{color:var(--dim)}
+@media print{#staffThemeButton{display:none!important}}
 /* The staff toolbar stays in place while the ledger has its own scrollport. */
 @media screen{
  body.staffView:has(#deskList){height:100vh;height:100dvh;min-height:0;overflow:hidden}
@@ -2776,6 +2820,40 @@ async function staffProof(role,code,pin){
  const h=await crypto.subtle.digest('SHA-256',bytes);
  return {role,token:Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,'0')).join('')};
 }
+function setupStaffTheme(role){
+ const button=$('staffThemeButton'),key='mb.staff-theme.1.'+role;
+ const modes=[
+  ['bakery','マタリヤベーカリーカラー','Matariya Bakery','#fffaf8','#91334d','#f3e3e7'],
+  ['night','ナイトモード','Night','#242a34','#496b99','#334050'],
+  ['mint','ミントカラー','Mint','#edf8f3','#236b59','#cce9de'],
+  ['sepia','セピアカラー','Sepia','#f9f0df','#805b35','#ebd8b8'],
+  ['lavender','ラベンダーカラー','Lavender','#f6f2fc','#72518f','#e6daf3']
+ ];
+ let selected='bakery';
+ try{const stored=localStorage.getItem(key);if(modes.some(m=>m[0]===stored))selected=stored}catch{}
+ const label=m=>calText(m[1],m[2]);
+ function draw(){
+  document.body.dataset.staffTheme=selected;
+  button.textContent=calText('カラーモード','Color mode');
+  button.title=calText('カラーモード：','Color mode: ')+label(modes.find(m=>m[0]===selected));
+  button.setAttribute('aria-label',button.title);
+  const options=$('staffThemeOptions');
+  if(options)for(const b of options.querySelectorAll('button[data-mode]')){
+   const active=b.dataset.mode===selected;b.setAttribute('aria-pressed',String(active));
+   b.querySelector('.themeCheck').textContent=active?'✓':'';
+  }
+ }
+ button.onclick=()=>{
+  if(pop.open||manual||document.querySelector('dialog[open]'))return;
+  showPop(calText('カラーモード','Color mode'),'<div id="staffThemeOptions" translate="no">'+modes.map(m=>'<button type="button" class="staffThemeOption" data-mode="'+m[0]+'" aria-pressed="'+String(m[0]===selected)+'"><span class="themeSwatch" style="--swatch-bg:'+m[3]+';--swatch-accent:'+m[4]+';--swatch-soft:'+m[5]+'"><i></i><i></i></span><span>'+label(m)+'</span><span class="themeCheck" aria-hidden="true">'+(m[0]===selected?'✓':'')+'</span></button>').join('')+'</div><p class="small">'+calText('この端末の'+(role==='admin'?'管理者用':'店主用')+'に保存します。','Saved for this staff role on this device.')+'</p>',false,btn('close',calText('閉じる','Close'),'white full'));
+  $('staffThemeOptions').onclick=e=>{
+   const option=e.target.closest('button[data-mode]');if(!option||!modes.some(m=>m[0]===option.dataset.mode))return;
+   selected=option.dataset.mode;try{localStorage.setItem(key,selected)}catch{}draw();
+  };
+ };
+ draw();
+ return {draw,dispose(){delete document.body.dataset.staffTheme;button.onclick=null}};
+}
 function setupChimes(role,initial,repaint){
  const t=calText,button=$('deskChime'),badge=$('quickCount_pending'),pending=$('quick_pending');
  const key='mb.chime.1.'+role,seen=new Set(initial.map(r=>String(r.num)));
@@ -3609,7 +3687,7 @@ function workspace(role,auth,rows){
  ${role==='owner'?'<section id="ideaPanel" aria-labelledby="ownerIdeas" hidden></section>':''}
  <div id="editSaved" role="status" hidden></div><div id="pinBanner" class="authNoticeWrap" translate="no" hidden><details id="authHistory" class="authNotice" style="margin:0"><summary id="authSummary"></summary><div id="authEntries"></div></details><button id="dismissPin" type="button" aria-label="警告を閉じる">×</button></div>
  <div class="monitor"><div class="deskBar"><label class="deskSearch"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L21 21"/></svg><input type="search" id="staffFind" aria-label="予約を検索" placeholder="名前・受付番号・確認コード"></label><select id="filterDesk" aria-label="予約の絞り込み"><option value="">すべて</option><option value="specific" id="specificDate" hidden>指定日</option><option value="today">本日受渡</option><option value="tomorrow">明日受渡</option><option value="pending">未承認</option><option value="confirmed">確定</option><option value="done">お渡し済み</option><option value="trial">テスト予約</option><option value="cancelled">キャンセル</option><option value="trash">ゴミ箱</option></select>
- <span class="deskBookingActions"><button class="primary" type="button" id="addManual">＋ 手動予約</button><button class="white" type="button" id="bookingFlow" aria-haspopup="dialog" aria-controls="pop">${icon("book",17)}操作ガイド</button></span><span class="deskTools"><span class="deskPushTools" translate="no"><button type="button" class="white" id="mbPushButton" disabled>通知停止中</button><small id="mbPushLabel" role="status" hidden></small></span><span class="deskHeaderTools" id="deskHeaderTools"><button type="button" id="deskChime" translate="no" aria-haspopup="dialog">♪ 通知音 OFF</button><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button></span><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（1分ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
+ <span class="deskBookingActions"><button class="primary" type="button" id="addManual">＋ 手動予約</button><button class="white" type="button" id="bookingFlow" aria-haspopup="dialog" aria-controls="pop">${icon("book",17)}操作ガイド</button></span><span class="deskTools"><span class="deskPushTools" translate="no"><button type="button" class="white" id="mbPushButton" disabled>通知停止中</button><small id="mbPushLabel" role="status" hidden></small></span><button type="button" id="staffThemeButton" class="white" translate="no" aria-haspopup="dialog">カラーモード</button><span class="deskHeaderTools" id="deskHeaderTools"><button type="button" id="deskChime" translate="no" aria-haspopup="dialog">♪ 通知音 OFF</button><button type="button" class="langSwitch" data-mb-lang lang="en" title="Switch to English">English</button></span><button type="button" class="white" id="reloadDesk" aria-label="予約一覧を再読み込み" title="予約一覧をリロード（1分ごとに自動更新）"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></svg></button></span></div>
  <section id="trashNotice" class="small trashGuide" hidden aria-labelledby="trashGuideTitle">
  <b id="trashGuideTitle">ゴミ箱の使い方</b>
  <ol class="trashSteps">
@@ -3661,6 +3739,7 @@ function workspace(role,auth,rows){
  let busy=false,last=Date.now(),version='',lastViewKey='',timer;
  const resetIdle=()=>{if(!document.body.classList.contains('staffCustomerPreview'))last=Date.now()};
  const chimes=setupChimes(role,rows,paint);
+ const staffTheme=setupStaffTheme(role);
  const backups=role==='admin'?adminBackups(auth,list):null;
 
  const gate=$('ownerGate'),search=$('staffFind');
@@ -4027,7 +4106,7 @@ if(role==='admin'){
  loadDevices();
 }
 
- const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw();backups?.draw();drawIdeas();drawViewButtons();drawStaffToday()});
+ const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw();backups?.draw();drawIdeas();drawViewButtons();drawStaffToday();staffTheme.draw()});
  pinLanguage.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
  function briefCard(id,title,ms,orders,note,completed,isToday){
@@ -4556,7 +4635,7 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  document.addEventListener('visibilitychange',tick);
  list.addEventListener('wheel',resetIdle,{passive:true});
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{removeListZoom();list.removeEventListener('wheel',resetIdle);mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();staffTodaySummary.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{removeListZoom();list.removeEventListener('wheel',resetIdle);mbNotice?.dispose();backups?.remove();chimes.dispose();staffTheme.dispose();deskHeading.remove();staffTodaySummary.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
