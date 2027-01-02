@@ -3200,7 +3200,8 @@ function showBookingFlow(role){
    view.firstElementChild.animate([{opacity:.45,transform:`translateX(${direction*24}px)`},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
   }
   tabs.forEach((tab,i)=>{if(i===index)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')});
-  pos.innerHTML=`<b>${index+1} / ${total}</b><span>${t('左右にスワイプ','Swipe left or right')}</span><span class="guideReadout">${escape(data.title)}</span>`;
+  const hint=window.matchMedia('(any-pointer: fine) and (min-width:761px)').matches?t('ホイール上下で移動','Scroll to turn pages'):t('左右にスワイプ','Swipe left or right');
+  pos.innerHTML=`<b>${index+1} / ${total}</b><span>${hint}</span><span class="guideReadout">${escape(data.title)}</span>`;
   const moveFocus=focusTab||(index===0&&document.activeElement===back)||(index===total-1&&document.activeElement===next);
   back.disabled=index===0;next.disabled=index===total-1;
   if(moveFocus)(compact.matches&&!pop.classList.contains('guideChoosing')?view:tabs[index]).focus({preventScroll:true});
@@ -3229,6 +3230,30 @@ function showBookingFlow(role){
   e.preventDefault();goTo(dest,isToc);
  }
  pop.addEventListener('keydown',key);
+ // A continuous wheel gesture either scrolls the current text or turns one page.
+ let wheelTime=-Infinity,wheelDir=0,wheelDistance=0,wheelAction='';
+ function turnWithWheel(e){
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||pop.classList.contains('guideChoosing'))return;
+  const mode=e.deltaMode,dy=e.deltaY;
+  if(!dy||Math.abs(e.deltaX)>=Math.abs(dy))return;
+  const dir=Math.sign(dy);
+  if(e.timeStamp-wheelTime>170||dir!==wheelDir){
+   wheelDistance=0;wheelAction='';wheelDir=dir;
+  }
+  wheelTime=e.timeStamp;
+  const room=dir>0?view.scrollHeight-view.clientHeight-view.scrollTop:view.scrollTop;
+  if(wheelAction!=='page'&&room>1){
+   wheelAction='scroll';
+   return;
+  }
+  if(e.cancelable)e.preventDefault();
+  if(wheelAction)return;
+  wheelDistance+=Math.abs(dy)*(mode===1?32:mode===2?view.clientHeight:1);
+  if(wheelDistance<32)return;
+  wheelAction='page';
+  goTo(current+dir);
+ }
+ view.addEventListener('wheel',turnWithWheel,{passive:false});
  view.addEventListener('touchstart',e=>{
   const p=e.touches[0];
   start=e.touches.length===1?{id:p.identifier,x:p.clientX,y:p.clientY,scroll:view.scrollTop}:null;
@@ -3243,6 +3268,7 @@ function showBookingFlow(role){
  },{passive:true});
  pop.addEventListener('close',()=>{
   pop.removeEventListener('keydown',key);
+  view.removeEventListener('wheel',turnWithWheel);
   compact.removeEventListener?.('change',resize);
   pop.classList.remove('guideChoosing');
   window.removeEventListener('afterprint',currentSheet);
