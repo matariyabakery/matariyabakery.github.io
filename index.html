@@ -1719,6 +1719,13 @@ body.staffCustomerPreview .head .righthead{display:flex;flex-wrap:wrap;gap:5px;m
  body.staffCustomerPreview .head .righthead{justify-content:flex-end}
 }
 @media print{#openCustomerView,#returnStaffView{display:none!important}}
+/* Current JST date and elapsed/total business days, on both staff views. */
+#staffTodaySummary{display:none}
+body.staffView #staffTodaySummary{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;flex-wrap:wrap;gap:2px 9px;font-size:clamp(.75rem,1.2vw,.86rem);line-height:1.4;font-weight:600;color:#70344a;font-variant-numeric:tabular-nums}
+#staffTodaySummary span{white-space:nowrap}
+#staffTodaySummary span+span{font-weight:700}
+@media screen and (max-width:979px){body.staffView #staffTodaySummary{order:2;flex:1 0 100%;justify-content:center;padding:2px 0;font-size:.85rem}}
+@media print{#staffTodaySummary{display:none!important}}
 /* The staff toolbar stays in place while the ledger has its own scrollport. */
 @media screen{
  body.staffView:has(#deskList){height:100vh;height:100dvh;min-height:0;overflow:hidden}
@@ -2048,6 +2055,16 @@ function januaryDay(d) {
   return {kind: 'open', deadline, reason: ''};
 }
 
+function staffBusinessProgress(ms){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(ms).map(p=>[p.type,p.value]));
+ const year=Number(parts.year),month=Number(parts.month),day=Number(parts.day);
+ let elapsed=null,total=null;
+ if(year===2027&&month===1&&!calOffline){
+  elapsed=0;total=0;
+  for(let d=1;d<=31;d++)if(januaryDay(d).kind==='open'){total++;if(d<=day)elapsed++}
+ }
+ return {year,month,day,weekday:parts.weekday,elapsed,total};
+}
 function staffMonday(d){return !!manual&&Number.isInteger(d)&&d>=4&&d<=31&&d%7===4&&(!janChanges[d]||janChanges[d].kind==='reset');}
 const $=id=>document.getElementById(id);
 const paths={
@@ -3614,6 +3631,18 @@ function workspace(role,auth,rows){
 `;
  const deskHeading=$('heading');
  document.querySelector('header .logo').after(deskHeading);
+ const staffTodaySummary=document.createElement('div');
+ staffTodaySummary.id='staffTodaySummary';staffTodaySummary.setAttribute('translate','no');
+ const staffTodayDate=document.createElement('span'),staffTodayDays=document.createElement('span');
+ staffTodaySummary.append(staffTodayDate,staffTodayDays);deskHeading.after(staffTodaySummary);
+ function drawStaffToday(ms=Date.now()){
+  const p=staffBusinessProgress(ms),en=document.documentElement.lang==='en';
+  const date=en?new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'short',day:'numeric',weekday:'short'}).format(ms):p.year+'年'+p.month+'月'+p.day+'日（'+p.weekday+'）';
+  const days=p.total===null?(calOffline?calText('営業日 取得不可','Open days unavailable'):calText('営業日 未発表','Open days unannounced')):calText('営業日 '+p.elapsed+'／'+p.total+'日','Open days '+p.elapsed+'/'+p.total);
+  if(staffTodayDate.textContent!==date)staffTodayDate.textContent=date;
+  if(staffTodayDays.textContent!==days)staffTodayDays.textContent=days;
+ }
+
  const deskHeaderTools=$('deskHeaderTools');
  $('privacy').before(deskHeaderTools);
  const list=$('deskList'),report=$('reportDesk'),filter=$('filterDesk');
@@ -3987,7 +4016,7 @@ if(role==='admin'){
  loadDevices();
 }
 
- const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw();backups?.draw();drawIdeas();drawViewButtons()});
+ const pinLanguage=new MutationObserver(()=>{renderPinStatus();drawDevices();chimes.draw();backups?.draw();drawIdeas();drawViewButtons();drawStaffToday()});
  pinLanguage.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const fullDay=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'long'});
  function briefCard(id,title,ms,orders,note,completed,isToday){
@@ -4039,6 +4068,7 @@ if(role==='admin'){
  }
  function paint(){
  const now=Date.now(),today=dayKey(now),tomorrow=dayKey(now+86400000);
+ drawStaffToday(now);
  const query=search.value.trim().normalize('NFKC').toLowerCase();
  const trash=filter.value==='trash';
  filter.classList.toggle('optionGray',['cancelled','trial','trash'].includes(filter.value));
@@ -4319,7 +4349,7 @@ if(role==='admin'){
  busy=true;$('openBrief').disabled=true;loadPinStatus();loadDevices();
  try{
  if(change)await desk({...auth,...change});
- const newer=await desk({...auth,action:'list',includeTrash:true});
+ const [newer]=await Promise.all([desk({...auth,action:'list',includeTrash:true}),loadCalendar()]);
  if(list.isConnected)receiveBookings(newer,openAfterRefresh);
  }catch(e){if(list.isConnected&&e.message===deskErrors.expired){home(role);return}report.textContent=e.message+'　更新してください。';if(change&&list.isConnected)mbAlert(report.textContent)}
  finally{busy=false;openAfterRefresh=false;if(list.isConnected)$('openBrief').disabled=false}
@@ -4515,7 +4545,7 @@ $('editReason').onchange=()=>{if(manual?.original)manual.source=$('editReason').
  document.addEventListener('visibilitychange',tick);
  list.addEventListener('wheel',resetIdle,{passive:true});
  for(const event of ['pointerdown','keydown','scroll'])document.addEventListener(event,resetIdle);
- stopDesk=()=>{removeListZoom();list.removeEventListener('wheel',resetIdle);mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
+ stopDesk=()=>{removeListZoom();list.removeEventListener('wheel',resetIdle);mbNotice?.dispose();backups?.remove();chimes.dispose();deskHeading.remove();staffTodaySummary.remove();deskHeaderTools.remove();returnStaff.hidden=true;returnStaff.onclick=null;if(pop.open&&!previewActive())pop.close();pinLanguage.disconnect();document.removeEventListener('pointerdown',outsidePhone,true);document.removeEventListener('focusin',outsidePhone,true);window.removeEventListener('blur',hidePhone);if(brief.open)brief.close();hidePhone();dismissGate();desk({...auth,action:'logout'}).catch(()=>{});clearInterval(timer);document.removeEventListener('visibilitychange',tick);for(const event of ['pointerdown','keydown','scroll'])document.removeEventListener(event,resetIdle);stopDesk=()=>{}};
 }
 let lastEntry='',previousY=0;
 const customerTitle=document.title;
