@@ -1,6 +1,7 @@
 /* Only invoked inside an authenticated staff workspace. */
 window.mbPushSetup=function(auth){
  const button=document.getElementById('mbPushButton'),label=document.getElementById('mbPushLabel'),testButton=document.getElementById('mbPushTest');
+ testButton?.remove();
  const role=auth.role;
  let snapshot=null, disposed=false, chain=Promise.resolve(), workerChecked=false;
  const lang=()=>document.documentElement.lang==='en'?'en':'ja';
@@ -9,9 +10,16 @@ window.mbPushSetup=function(auth){
  function status(msg){if(!disposed&&label.isConnected)label.textContent=msg}
  function draw(){
   if(disposed||!button.isConnected)return;
-  button.textContent=snapshot?.enabled?t('通知を停止','Disable push'):t('通知を有効にする','Enable push');
-  button.disabled=!snapshot?.enabled&&(!snapshot?.key||!supported());
-  testButton.hidden=!snapshot?.enabled;testButton.textContent=t('通知を試す','Test push');
+  const running=!!snapshot?.enabled;
+  button.textContent=running?t('通知稼働中','Push active'):t('通知停止中','Push stopped');
+  button.disabled=!running&&(!snapshot?.key||!supported());
+  button.setAttribute('aria-pressed',String(running));
+  button.title=running?t('押すと通知を停止します','Tap to stop push alerts'):t('押すと通知を有効にします','Tap to enable push alerts');
+  button.classList.toggle('primary',running);
+  button.classList.toggle('white',!running);
+  button.style.backgroundColor=running?'var(--red)':'#fff';
+  button.style.color=running?'#fff':'var(--red)';
+  button.style.borderColor=running?'var(--red)':'#d4b1b5';
   status(!supported()?t('対応端末でホーム画面から起動してください','Open the installed app on a supported device'):snapshot?.enabled?t('未承認 '+snapshot.count+'件','Pending: '+snapshot.count):snapshot?.key?t('未承認予約の通知（この端末）','Pending booking alerts (this device)'):t('通知準備中','Push not ready'));
  }
  async function rpc(action,fields={}){
@@ -58,7 +66,6 @@ window.mbPushSetup=function(auth){
    }catch(e){if(made)await made.unsubscribe().catch(()=>{});draw();status(e.message==='endpoint_in_use'?t('このブラウザは別の役割で登録済みです','This browser is already enrolled for another staff role'):e.message==='permission'?t('通知の許可が必要です','Notification permission is required'):t('通知を有効にできません。再試行してください','Could not enable alerts. Please retry.'))}
   });
  };
- testButton.onclick=()=>{testButton.disabled=true;enqueue(async()=>{try{await accept(await rpc('test'));status(t('テスト通知を送信待ち','Test alert queued'))}catch(e){status(e.message==='rate_limited'?t('2分後にもう一度お試しください','Try again after two minutes'):t('テスト通知を予約できません','Could not queue test alert'))}finally{testButton.disabled=false}})};
  const observer=new MutationObserver(draw);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  draw();update();
  return {update,dispose(){disposed=true;observer.disconnect()}};
