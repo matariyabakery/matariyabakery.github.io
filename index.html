@@ -1238,6 +1238,12 @@ body.staffView .staffTop p{margin:0;padding:0;border:0;flex:1;min-width:175px;fo
 @media screen{
  #ledger .deskBar button.confirmBooking{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:58px;min-width:min(100%,260px);padding:12px 20px;margin-right:8px;border:1px solid #12603e;border-radius:12px;background:#176b47;color:white;font-size:1.18rem;font-weight:700;line-height:1.35;cursor:pointer}
  #ledger .deskBar button[data-to="cancelled"]{margin-left:auto;color:#645459;border-color:#d7cccf;background:#fff;font-size:.88rem;min-height:42px}
+ #ledger .deskBar button.moveToTrash{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;max-width:100%;padding:7px 12px;border:1px solid #bfc5cd;border-radius:10px;background:#e8eaed;color:#39414b;font-size:.88rem;font-weight:600;line-height:1.35;cursor:pointer}
+ #ledger .deskBar button.moveToTrash svg{flex:none;pointer-events:none}
+ #ledger .deskBar button.moveToTrash:hover{background:#dce0e5;border-color:#929ba6}
+ #ledger .deskBar button.moveToTrash:focus-visible{outline:3px solid #515964;outline-offset:2px}
+ #ledger .deskBar button.moveToTrash:active{background:#cfd5dd}
+ #ledger .deskBar button:not([data-to="cancelled"])+button.moveToTrash{margin-left:auto}
  #ledger .confirmBooking small{font-size:.83rem;font-weight:600}
  #ledger .confirmBooking span{font-size:1.3em}
  #ledger .deskBar button.confirmBooking:hover{background:#105337}
@@ -3280,7 +3286,7 @@ if(role==='admin'){
  <button class="white" data-num="${r.num}" data-to="history">変更履歴</button>
  <button class="white" data-num="${r.num}" data-to="print">印刷</button>
  ${r.status==='cancelled'?'':'<button class="white" data-num="'+r.num+'" data-to="cancelled">キャンセル（要認証）</button>'}
- <button class="text danger" data-num="${r.num}" data-to="delete">ゴミ箱へ（要認証）</button>`}</div></div></td></tr>`
+ <button type="button" class="moveToTrash" data-num="${r.num}" data-to="delete" aria-haspopup="dialog" aria-controls="ownerGate"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg><span>ゴミ箱へ（要認証）</span></button>`}</div></div></td></tr>`
  }).join(''):'<tr><td colspan="10" class="moreCell"><p class="panel">該当する予約はありません。</p></td></tr>')+'</tbody></table>';
  version=signature;
  if(focusedSort)list.querySelector('button[data-desk-sort="'+focusedSort+'"]')?.focus({preventScroll:true});
