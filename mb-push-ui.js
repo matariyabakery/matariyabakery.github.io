@@ -12,7 +12,7 @@ window.mbPushSetup=function(auth){
   button.textContent=snapshot?.enabled?t('通知を停止','Disable push'):t('通知を有効にする','Enable push');
   button.disabled=!snapshot?.enabled&&(!snapshot?.key||!supported());
   testButton.hidden=!snapshot?.enabled;testButton.textContent=t('通知を試す','Test push');
-  status(!supported()?t('対応端末でホーム画面から起動してください','Open the installed app on a supported device'):snapshot?.enabled?t('未確認 '+snapshot.count+'件','Unread: '+snapshot.count):snapshot?.key?t('新着ネット予約の通知（この端末）','New online booking alerts (this device)'):t('通知準備中','Push not ready'));
+  status(!supported()?t('対応端末でホーム画面から起動してください','Open the installed app on a supported device'):snapshot?.enabled?t('未承認 '+snapshot.count+'件','Pending: '+snapshot.count):snapshot?.key?t('未承認予約の通知（この端末）','Pending booking alerts (this device)'):t('通知準備中','Push not ready'));
  }
  async function rpc(action,fields={}){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
@@ -32,7 +32,6 @@ window.mbPushSetup=function(auth){
  async function accept(r,force=false){snapshot=r;draw();if(supported())await badge(r,force)}
  function enqueue(fn){chain=chain.catch(()=>{}).then(async()=>{if(!disposed)await fn()}).catch(()=>{status(t('通知情報を更新できません。再試行してください','Unable to update push alerts. Please retry.'))});return chain}
  function update(){return enqueue(async()=>accept(await rpc('status')))}
- function read(num){if(snapshot&&!snapshot.enabled)return;return enqueue(async()=>accept(await rpc('read',{num:String(num)})))}
  async function applicationKey(key){const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(key.length/4)*4,'='));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
  button.onclick=()=>{
   if(disposed||button.disabled)return;
@@ -59,8 +58,8 @@ window.mbPushSetup=function(auth){
    }catch(e){if(made)await made.unsubscribe().catch(()=>{});draw();status(e.message==='endpoint_in_use'?t('このブラウザは別の役割で登録済みです','This browser is already enrolled for another staff role'):e.message==='permission'?t('通知の許可が必要です','Notification permission is required'):t('通知を有効にできません。再試行してください','Could not enable alerts. Please retry.'))}
   });
  };
- testButton.onclick=()=>{testButton.disabled=true;enqueue(async()=>{try{await accept(await rpc('test'));status(t('テスト送信待ち（バッジ1）','Test queued (sample badge)'))}catch(e){status(e.message==='rate_limited'?t('2分後にもう一度お試しください','Try again after two minutes'):t('テスト通知を予約できません','Could not queue test alert'))}finally{testButton.disabled=false}})};
+ testButton.onclick=()=>{testButton.disabled=true;enqueue(async()=>{try{await accept(await rpc('test'));status(t('テスト通知を送信待ち','Test alert queued'))}catch(e){status(e.message==='rate_limited'?t('2分後にもう一度お試しください','Try again after two minutes'):t('テスト通知を予約できません','Could not queue test alert'))}finally{testButton.disabled=false}})};
  const observer=new MutationObserver(draw);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  draw();update();
- return {update,read,dispose(){disposed=true;observer.disconnect()}};
+ return {update,dispose(){disposed=true;observer.disconnect()}};
 };
